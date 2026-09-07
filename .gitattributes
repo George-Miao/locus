@@ -1,0 +1,4 @@
+# Preserve CAD inputs and generated review images as complete assets.
+hardware/imports/**/*.step binary
+hardware/imports/**/*.obj binary
+hardware/src/__snapshots__/*.svg binary
