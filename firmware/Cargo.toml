@@ -1,0 +1,74 @@
+[package]
+name = "gnss"
+version = "0.1.0"
+edition = "2024"
+default-run = "gnss-host"
+
+[[bin]]
+name = "embed"
+path = "src/bin/embed.rs"
+required-features = ["embedded"]
+
+[[bin]]
+name = "gnss-host"
+path = "src/bin/host.rs"
+required-features = ["host"]
+
+[dependencies]
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"], optional = true }
+cortex-m-rt = { version = "0.7.5", optional = true }
+defmt = { version = "1.0.1", optional = true }
+defmt-rtt = { version = "1.0.0", optional = true }
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread", "defmt"], optional = true }
+embassy-futures = { version = "0.1.2", optional = true }
+embassy-nrf = { version = "0.11.0", features = ["defmt", "gpiote", "nrf52840", "time-driver-rtc1"], optional = true }
+embassy-sync = { version = "0.8.0", features = ["defmt"], optional = true }
+embassy-time = { version = "0.5.1", features = ["defmt", "tick-hz-32_768"], optional = true }
+embedded-hal-async = { version = "1.0.0", optional = true }
+embedded-hal-bus = { version = "0.3.0", optional = true }
+embedded-sdmmc = { version = "0.10.0", default-features = false, features = ["defmt-log"], optional = true }
+heapless = "0.9.3"
+nmea = { version = "0.8.0", default-features = false, features = [
+  "GGA",
+  "GLL",
+  "GNS",
+  "GSA",
+  "GSV",
+  "RMC",
+  "TXT",
+  "VTG",
+  "ZDA",
+] }
+panic-probe = { version = "1.0.0", features = ["print-defmt"], optional = true }
+serialport = { version = "4.10.0", default-features = false, optional = true }
+static_cell = { version = "2.1.1", optional = true }
+ublox = { version = "0.10.0", default-features = false, features = ["ubx_proto33"] }
+
+[features]
+# Keep the serial host utility as the default development program.
+default = ["host"]
+embedded = [
+  "dep:cortex-m",
+  "dep:cortex-m-rt",
+  "dep:defmt",
+  "dep:defmt-rtt",
+  "dep:embassy-executor",
+  "dep:embassy-futures",
+  "dep:embassy-nrf",
+  "dep:embassy-sync",
+  "dep:embassy-time",
+  "dep:embedded-hal-async",
+  "dep:embedded-hal-bus",
+  "dep:embedded-sdmmc",
+  "dep:panic-probe",
+  "dep:static_cell",
+]
+host = ["dep:serialport"]
+
+# do NOT modify these features
+defmt-default = []
+defmt-trace = []
+defmt-debug = []
+defmt-info = []
+defmt-warn = []
+defmt-error = []
