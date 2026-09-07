@@ -1,7 +1,7 @@
 {
-  "name": "gnss-logger-hardware",
+  "name": "locus-hardware",
   "version": "0.1.0",
-  "description": "GNSS logger schematic and PCB source",
+  "description": "Locus GNSS logger schematic and PCB source",
   "main": "src/index.circuit.tsx",
   "keywords": [
     "tscircuit",

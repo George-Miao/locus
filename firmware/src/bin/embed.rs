@@ -6,5 +6,5 @@ use panic_probe as _;
 
 #[embassy_executor::main]
 async fn main(spawner: embassy_executor::Spawner) {
-    gnss::firmware::run(spawner).await
+    locus::firmware::run(spawner).await
 }

@@ -171,7 +171,7 @@ const criticalRouteConnections = [
 
 export default () => (
   <board
-    title="GNSS Logger MAX"
+    title="Locus"
     schX={0.45}
     schY={-4.4}
     width="47mm"
@@ -199,7 +199,7 @@ export default () => (
   >
     <schematicsheet
       name="Main"
-      displayName="GNSS Logger MAX"
+      displayName="Locus"
       sheetIndex={0}
       sheetSize="ANSI_B"
       sheetWidth="485mm"

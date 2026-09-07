@@ -1,4 +1,4 @@
-# GNSS Logger MAX
+# Locus
 
 A battery-powered GNSS logger design with Rust firmware and a tscircuit schematic.
 
@@ -45,13 +45,13 @@ Run these commands from `firmware/`, inside the development shell:
 
 ```sh
 cargo test --locked
-cargo run --locked --bin gnss-host -- --help
+cargo run --locked --bin locus-host -- --help
 ```
 
 Monitor a receiver, with a port name that matches your system:
 
 ```sh
-cargo run --locked --bin gnss-host -- /dev/ttyACM0 38400
+cargo run --locked --bin locus-host -- /dev/ttyACM0 38400
 ```
 
 Serial mode sends a RAM-only receiver configuration. It selects 5 Hz UBX-NAV-PVT output and disables NMEA output. It waits for an acknowledgement; it is not a passive serial monitor.
@@ -59,7 +59,7 @@ Serial mode sends a RAM-only receiver configuration. It selects 5 Hz UBX-NAV-PVT
 Recover records from a copied microSD log:
 
 ```sh
-cargo run --locked --bin gnss-host -- --file GNSSLOG.BIN
+cargo run --locked --bin locus-host -- --file GNSSLOG.BIN
 ```
 
 The decoder validates record checksums, skips corrupt or incomplete bytes, and reports the number of recovered records.

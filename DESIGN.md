@@ -1,8 +1,8 @@
-# Design
+# Locus design
 
 ## Product and current status
 
-The intended product is a battery-powered GNSS logger with removable microSD storage, a low-update-rate e-paper status display, a user event button, and USB-C power. It records navigation fixes and observed timing events for later decoding on a computer. The board title is `GNSS Logger MAX`.
+Locus is a battery-powered GNSS logger with removable microSD storage, a low-update-rate e-paper status display, a user event button, and USB-C power. It records navigation fixes and observed timing events for later decoding on a computer. The board title is `Locus`.
 
 The repository contains a tscircuit schematic and PCB definition, a `no_std` Rust library, an Embassy-based nRF52840 application, and a host serial/file decoder. These are implemented source paths, not evidence of a working assembled product. Hardware bring-up, sustained logging, battery life, RF performance, and power-loss durability remain unverified on physical hardware. Several known inconsistencies are listed below.
 
@@ -88,7 +88,7 @@ GNSS RX/TX names describe the module's direction, not the MCU's. PMIC GPIO1 cont
 
 ### Build boundaries
 
-`firmware/Cargo.toml` defaults to the `host` feature and `gnss-host` binary. The library is `no_std`; embedded-only drivers and task modules are feature-gated. `src/bin/embed.rs` starts the Embassy executor with RTT logging and `panic-probe`.
+`firmware/Cargo.toml` defines the `locus` crate and defaults to the `host` feature and `locus-host` binary. The library is `no_std`; embedded-only drivers and task modules are feature-gated. `src/bin/embed.rs` starts the Embassy executor with RTT logging and `panic-probe`.
 
 `firmware/.cargo/config.toml` defines `cargo embed` as a release build for `thumbv7em-none-eabihf` with only `embedded` enabled. Its runner is `probe-rs run --chip nRF52840_xxAA`. `memory.x` assigns 1024 KiB flash from address zero and 256 KiB RAM from `0x20000000`. There is no reserved bootloader/SoftDevice region in this map. `build.rs` supplies the linker search path; target flags include `link.x` and `defmt.x`. Having `uf2conv` in the Nix shell does not establish a UF2 bootloader or update path.
 
@@ -137,9 +137,9 @@ Pulse and gap records leave unused navigation fields zero. Sequence and monotoni
 
 ### Host tools and recovery
 
-`gnss-host <serial-port> [baud]` opens an 8N1 serial device, defaulting to 38400 baud, sends the same RAM-only 5 Hz configuration, requires an ACK within two seconds, and prints NAV-PVT summaries. Unlike the embedded path, it returns an error on configuration rejection or timeout rather than resetting the receiver. This command actively changes the receiver configuration; it is not a passive terminal.
+`locus-host <serial-port> [baud]` opens an 8N1 serial device, defaulting to 38400 baud, sends the same RAM-only 5 Hz configuration, requires an ACK within two seconds, and prints NAV-PVT summaries. Unlike the embedded path, it returns an error on configuration rejection or timeout rather than resetting the receiver. This command actively changes the receiver configuration; it is not a passive terminal.
 
-`gnss-host --file <GNSSLOG.BIN>` scans a file with a 72-byte window, validates magic/version/CRC, and advances one byte after an invalid candidate. It prints recovered records and counts skipped corrupt or torn bytes. Valid unknown kinds remain skippable by fixed size. `storage::Recovery` provides analogous recovery over a byte slice. Recovery cannot reconstruct missing bytes or repair a damaged FAT filesystem. There is no USB mass-storage, USB serial bridge, wireless transfer, GPX exporter, or firmware update service implemented in the embedded application.
+`locus-host --file <GNSSLOG.BIN>` scans a file with a 72-byte window, validates magic/version/CRC, and advances one byte after an invalid candidate. It prints recovered records and counts skipped corrupt or torn bytes. Valid unknown kinds remain skippable by fixed size. `storage::Recovery` provides analogous recovery over a byte slice. Recovery cannot reconstruct missing bytes or repair a damaged FAT filesystem. There is no USB mass-storage, USB serial bridge, wireless transfer, GPX exporter, or firmware update service implemented in the embedded application.
 
 ## Power and failure limits
 

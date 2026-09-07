@@ -8,8 +8,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-use gnss::{
-    record::{Kind, PulseKind, Record, RECORD_LEN},
+use locus::{
+    record::{Kind, PulseKind, RECORD_LEN, Record},
     ubx::{self, PacketRef, UbxPacket},
 };
 use serialport::{DataBits, FlowControl, Parity, StopBits};
@@ -20,7 +20,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("gnss-host: {error}");
+            eprintln!("locus-host: {error}");
             ExitCode::FAILURE
         }
     }
@@ -96,8 +96,7 @@ fn monitor_serial(port_name: String, baud: u32) -> Result<(), Error> {
                         }
                         Ok(_) => {}
                         Err(error) => {
-                            writeln!(err, "Discarded UBX data: {error}")
-                                .map_err(Error::Output)?;
+                            writeln!(err, "Discarded UBX data: {error}").map_err(Error::Output)?;
                         }
                     }
                 }
@@ -160,7 +159,10 @@ fn decode_records(mut input: impl Read, out: &mut impl Write) -> Result<DecodeSt
             Err(_) => {
                 window.copy_within(1..RECORD_LEN, 0);
                 stats.skipped += 1;
-                match input.read(&mut window[RECORD_LEN - 1..]).map_err(Error::FileRead)? {
+                match input
+                    .read(&mut window[RECORD_LEN - 1..])
+                    .map_err(Error::FileRead)?
+                {
                     0 => {
                         stats.skipped += (RECORD_LEN - 1) as u64;
                         return Ok(stats);
@@ -277,8 +279,8 @@ impl Command {
 }
 
 fn print_usage() {
-    println!("Usage: gnss-host <serial-port> [baud]");
-    println!("       gnss-host --file <GNSSLOG.BIN>");
+    println!("Usage: locus-host <serial-port> [baud]");
+    println!("       locus-host --file <GNSSLOG.BIN>");
     println!("Serial mode configures 5 Hz UBX-NAV-PVT. File mode recovers binary records.");
 }
 
@@ -290,7 +292,10 @@ enum Error {
         port: String,
         source: serialport::Error,
     },
-    FileOpen { path: String, source: io::Error },
+    FileOpen {
+        path: String,
+        source: io::Error,
+    },
     ConfigurationWrite(io::Error),
     ConfigurationRejected,
     ConfigurationTimeout,
@@ -303,7 +308,7 @@ enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Usage => f.write_str("usage: gnss-host <serial-port> [baud] or --file <path>"),
+            Self::Usage => f.write_str("usage: locus-host <serial-port> [baud] or --file <path>"),
             Self::InvalidBaud(value) => write!(f, "invalid baud rate: {value}"),
             Self::Open { port, source } => write!(f, "cannot open {port}: {source}"),
             Self::FileOpen { path, source } => write!(f, "cannot open {path}: {source}"),
@@ -346,7 +351,7 @@ mod tests {
 
     #[test]
     fn file_decoder_recovers_all_record_kinds_after_corruption() {
-        let nav = Record::navigation(gnss::record::Navigation {
+        let nav = Record::navigation(locus::record::Navigation {
             sequence: 1,
             monotonic_us: 10,
             utc: 20_260_907_123_456,
@@ -380,7 +385,13 @@ mod tests {
 
         let stats = decode_records(input.as_slice(), &mut output).unwrap();
 
-        assert_eq!(stats, DecodeStats { records: 4, skipped: 10 });
+        assert_eq!(
+            stats,
+            DecodeStats {
+                records: 4,
+                skipped: 10
+            }
+        );
         let output = String::from_utf8(output).unwrap();
         assert!(output.contains("NAV seq=1"));
         assert!(output.contains("PPS seq=2"));

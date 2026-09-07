@@ -1,7 +1,8 @@
-# Agent instructions
+# Locus agent instructions
 
 ## Scope and layout
 
+- The project and product name is Locus. Do not add a MAX suffix.
 - Enter the development shell with `nix develop` from the repository root. `.envrc` also uses this flake through direnv.
 - `firmware/` is the Rust 2024 Cargo crate. `src/lib.rs` is an allocation-free `no_std` library; `src/bin/host.rs` is the serial host tool; `src/bin/embed.rs` starts the Embassy nRF52840 firmware in `src/firmware/`.
 - `hardware/` is the pnpm tscircuit project. `src/index.circuit.tsx` assembles `power.circuit.tsx`, `mcu.circuit.tsx`, and `io.circuit.tsx`. `src/parts.tsx` and `imports/` define parts and physical footprints.
@@ -27,7 +28,7 @@ Run only checks relevant to the change, inside the development shell. These comm
 | ----------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Repository root   | `nix develop`                                                    | Enter the provisioned Rust, pnpm, and tscircuit environment      |
 | `firmware/`       | `cargo test --lib --locked`                                      | Host-executed library tests with default host features           |
-| `firmware/`       | `cargo check --bin gnss-host`                                    | Check the default host utility                                   |
+| `firmware/`       | `cargo check --bin locus-host`                                   | Check the default host utility                                   |
 | `firmware/`       | `cargo check --lib --no-default-features`                        | Check the shared library without host or embedded features       |
 | `firmware/`       | `cargo embed --locked`                                           | Release-build the embedded binary using the existing Cargo alias |
 | `hardware/`       | `pnpm install --frozen-lockfile`                                 | Install locked project dependencies when needed                  |

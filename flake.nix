@@ -1,5 +1,5 @@
 {
-  description = "gnss dev shell";
+  description = "Locus development shell";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

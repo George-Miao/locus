@@ -1,8 +1,8 @@
 [package]
-name = "gnss"
+name = "locus"
 version = "0.1.0"
 edition = "2024"
-default-run = "gnss-host"
+default-run = "locus-host"
 
 [[bin]]
 name = "embed"
@@ -10,7 +10,7 @@ path = "src/bin/embed.rs"
 required-features = ["embedded"]
 
 [[bin]]
-name = "gnss-host"
+name = "locus-host"
 path = "src/bin/host.rs"
 required-features = ["host"]
 
