@@ -1,0 +1,7 @@
+/firmware/target
+.direnv/
+
+# Machine-local agent settings and credentials
+/.omp/
+.env
+.env.*
