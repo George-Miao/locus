@@ -1,0 +1,56 @@
+# Agent instructions
+
+## Scope and layout
+
+- Enter the development shell with `nix develop` from the repository root. `.envrc` also uses this flake through direnv.
+- `firmware/` is the Rust 2024 Cargo crate. `src/lib.rs` is an allocation-free `no_std` library; `src/bin/host.rs` is the serial host tool; `src/bin/embed.rs` starts the Embassy nRF52840 firmware in `src/firmware/`.
+- `hardware/` is the pnpm tscircuit project. `src/index.circuit.tsx` assembles `power.circuit.tsx`, `mcu.circuit.tsx`, and `io.circuit.tsx`. `src/parts.tsx` and `imports/` define parts and physical footprints.
+- Read neighboring code and the applicable local skill before editing. Hardware guidance is in `.agents/skills/tscircuit/SKILL.md`; its generic PCB workflow is overridden by the schematic-only policy below.
+- Follow existing Rust modules, bounded buffers, explicit errors, and typed state transitions. Keep host-only dependencies behind `host` and hardware dependencies behind `embedded`. Do not change the reserved `defmt-*` features in `firmware/Cargo.toml`.
+- Keep TSX circuits split by function, with existing schematic sections, stable component references, and explicit net connectivity. Use brief technical English and ASCII hyphens in documentation.
+
+## Electrical source of truth
+
+- Edit circuit TSX and part definitions, not generated SVGs or circuit JSON, to change connectivity. Documentation describes intent; rendered diagrams are derived views, not proof of electrical correctness.
+- Verify electrical changes against the exact manufacturer's datasheet and reference circuit, including package variant and document revision. Record the source and relevant pin/table/page in the change explanation or nearby invariant comment. Distributor listings and imported symbols are not sufficient evidence.
+- Check the complete mapping from physical pad number through symbol label and net to MCU GPIO and firmware peripheral direction. Preserve exposed pads, multiple ground lands, connector contact orientation, reserved pins, and intentional no-connects. Never renumber physical pads just to improve a schematic.
+- Keep `firmware/src/pins.rs`, actual Embassy pin construction in `firmware/src/firmware/mod.rs`, and hardware MCU nets consistent. `GNSS_RX` names the receiver input and is the MCU TX output; `GNSS_TX` is the reverse.
+- Preserve power-domain boundaries: nPM1300 BUCK2 supplies V3V3; TPS62840 supplies switched 3.0 V VPERIPH from VSYS. BUCK1 has no output stage and must remain disabled. Maintain safe startup states, powered-off signal isolation, reverse-battery protection, USB protection, and flush/sleep-before-power-off ordering.
+- Charging remains disabled until the battery capacity, chemistry, and NTC curve are validated. Do not bypass voltage checks or protection to make a check pass.
+- The selected bare display panel is GDEY0213B74. Verify its FPC mapping, bias circuit, controller commands, and timing against that panel's documentation. The current firmware display module describes a Waveshare V4 driver; matching dimensions do not establish panel compatibility.
+
+## Checks and working directories
+
+Run only checks relevant to the change, inside the development shell. These commands are available paths, not a requirement to run every check for every edit.
+
+| Working directory | Command                                                          | Purpose                                                          |
+| ----------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Repository root   | `nix develop`                                                    | Enter the provisioned Rust, pnpm, and tscircuit environment      |
+| `firmware/`       | `cargo test --lib --locked`                                      | Host-executed library tests with default host features           |
+| `firmware/`       | `cargo check --bin gnss-host`                                    | Check the default host utility                                   |
+| `firmware/`       | `cargo check --lib --no-default-features`                        | Check the shared library without host or embedded features       |
+| `firmware/`       | `cargo embed --locked`                                           | Release-build the embedded binary using the existing Cargo alias |
+| `hardware/`       | `pnpm install --frozen-lockfile`                                 | Install locked project dependencies when needed                  |
+| `hardware/`       | `pnpm run typecheck`                                             | Check TypeScript without emitting output                         |
+| `hardware/`       | `pnpm exec tsci check netlist src/index.circuit.tsx`             | Partially build and check connectivity                           |
+| `hardware/`       | `pnpm exec tsci check schematic-placement src/index.circuit.tsx` | Check schematic placement after netlist checks                   |
+
+`cargo embed` is the alias in `firmware/.cargo/config.toml`, not a flashing command. It expands to `cargo build --release --target thumbv7em-none-eabihf --no-default-features --features embedded --bin embed`. Do not use default host features or `--all-features` as a substitute for this embedded build. Running or flashing the embedded binary needs suitable hardware and explicit scope.
+
+Without entering an interactive shell, run `nix develop -c cargo test --manifest-path firmware/Cargo.toml --locked` from the repository root, or `nix develop .. -c cargo embed --locked` from `firmware/`. Report known warnings rather than requiring unrelated warning cleanup.
+
+The Nix shell pins its `tsci` wrapper separately from the project's pnpm dependency resolution. Confirm unfamiliar flags with that command's `--help`; do not invent flags or assume another CLI version behaves identically.
+
+## Schematic-only default and verification limits
+
+- PCB routing is disabled by user request. Preserve `routingDisabled` on the board.
+- During schematic work, use type checking, netlist checks, schematic-placement checks, and schematic visual inspection. Do not run full `pnpm build`, `pnpm snapshot`, PCB placement/routing checks, or fabrication exports unless explicitly requested. Do not enable routing to satisfy a generic skill checklist.
+- Do not hand-edit snapshots to hide errors. Update only the requested derived views with a verified schematic-only command; inspect CLI help before using export or snapshot flags.
+- Report the exact checks run and unresolved failures. Passing compilation, netlist checks, or visual inspection does not prove signal integrity, RF performance, power safety, manufacturability, display compatibility, or successful operation on physical hardware.
+- Distinguish implemented code from planned and unverified behavior. Neither the firmware nor the hardware is established as production-ready or physically tested by source comments or generated artifacts.
+
+## Files and Git
+
+- Exclude generated dependencies, builds, caches, logs, and machine-local state from commits: `firmware/target/`, `hardware/node_modules/`, `hardware/dist/`, `hardware/build/`, `hardware/.tscircuit/`, `.direnv/`, and local environment files. Keep manifests, lockfiles, circuit imports, and intentionally maintained snapshots as source-controlled project inputs or review artifacts.
+- Do not publish `.omp/` configuration, OAuth settings, tokens, serial captures containing private data, or secrets. Ignore rules are not a security boundary; inspect the explicitly staged paths before committing.
+- Commit only when requested. Use unsigned commits with exactly one non-empty Conventional Commit subject line, such as `docs: describe development workflow`; no body, trailers, or co-author lines. Use `git -c commit.gpgsign=false commit -m "type: summary"` from the repository root after staging only the intended files. Push or publish only with explicit authorization.
