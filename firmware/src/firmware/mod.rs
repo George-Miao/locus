@@ -1,4 +1,4 @@
-//! Production task graph for the nRF52840 logger.
+//! Embassy task graph for the nRF52840 logger.
 
 mod display;
 mod gnss;
@@ -21,6 +21,7 @@ use embassy_sync::channel::Channel;
 use embassy_sync::signal::Signal;
 use static_cell::ConstStaticCell;
 
+use crate::power::ShutdownError;
 use crate::record::Record;
 
 bind_interrupts!(struct Irqs {
@@ -36,12 +37,16 @@ pub(super) static POWER_COMMAND: Signal<CriticalSectionRawMutex, PowerCommand> =
 pub(super) static GNSS_SHUTDOWN: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 pub(super) static GNSS_ASLEEP: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 pub(super) static PULSE_SHUTDOWN: Signal<CriticalSectionRawMutex, ()> = Signal::new();
+pub(super) static PULSE_ASLEEP: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 pub(super) static BUTTON_SHUTDOWN: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 pub(super) static BUTTON_ASLEEP: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 pub(super) static STORAGE_SHUTDOWN: Signal<CriticalSectionRawMutex, ()> = Signal::new();
 pub(super) static DISPLAY_SHUTDOWN: Signal<CriticalSectionRawMutex, ()> = Signal::new();
-pub(super) static DISPLAY_ASLEEP: Signal<CriticalSectionRawMutex, ()> = Signal::new();
-pub(super) static STORAGE_FLUSHED: Signal<CriticalSectionRawMutex, ()> = Signal::new();
+pub(super) static DISPLAY_ASLEEP: Signal<CriticalSectionRawMutex, Result<(), ShutdownError>> =
+    Signal::new();
+pub(super) static STORAGE_FLUSHED: Signal<CriticalSectionRawMutex, Result<(), ShutdownError>> =
+    Signal::new();
+pub(super) static SHUTDOWN_FAULT: Signal<CriticalSectionRawMutex, ShutdownError> = Signal::new();
 
 pub(super) static SEQUENCE: AtomicU32 = AtomicU32::new(0);
 pub(super) static FIX: AtomicBool = AtomicBool::new(false);
@@ -146,47 +151,43 @@ pub async fn run(spawner: Spawner) -> ! {
     match BOOT.wait().await {
         Boot::Ready => defmt::info!("VPERIPH enabled and verified"),
         Boot::Fault => {
-            defmt::error!("PMIC startup failed; VPERIPH remains disabled");
+            defmt::error!("PMIC startup failed; peripheral tasks withheld, rail state unverified");
             loop {
                 cortex_m::asm::wfi();
             }
         }
     }
 
-    let mut uart_config = uarte::Config::default();
-    uart_config.baudrate = uarte::Baudrate::Baud38400;
-    uart_config.parity = uarte::Parity::Excluded;
-    // UARTE constructor order is RXD, TXD. DAN TXD is P0.08 and DAN RXD is P0.06.
-    let uart = uarte::Uarte::new(p.UARTE1, p.P0_08, p.P0_06, Irqs, uart_config);
-
-    let pps = Input::new(p.P0_11, Pull::None);
     let button = Input::new(p.P1_11, Pull::Up);
 
-    let mut sd_config = spim::Config::default();
-    // Keep the bus inside the SD power-up limit. The logger rate does not need a faster clock.
-    sd_config.frequency = spim::Frequency::K250;
-    sd_config.mode = spim::MODE_0;
-    let sd_spi = spim::Spim::new(p.SPI3, Irqs, p.P0_19, p.P0_22, p.P0_20, sd_config);
     let sd_detect = Input::new(p.P0_25, Pull::None);
 
     let mut epd_config = spim::Config::default();
     epd_config.frequency = spim::Frequency::M2;
     epd_config.mode = spim::MODE_0;
     let epd_spi = spim::Spim::new_txonly(p.SPI2, Irqs, p.P0_17, p.P0_21, epd_config);
-    let epd_busy = Input::new(p.P0_14, Pull::None);
+    let epd_busy = p.P0_14;
 
-    if gnss::task(uart, gnss_reset, gnss_wdt)
+    if gnss::task(p.UARTE1, p.P0_08, p.P0_06, gnss_reset, gnss_wdt)
         .map(|task| spawner.spawn(task))
         .is_err()
-        || pulse::pps_task(pps, pps_wdt)
+        || pulse::pps_task(p.P0_11, pps_wdt)
             .map(|task| spawner.spawn(task))
             .is_err()
         || pulse::button_task(button, gnss_event, button_wdt)
             .map(|task| spawner.spawn(task))
             .is_err()
-        || storage::task(sd_spi, sd_cs, sd_detect, storage_wdt)
-            .map(|task| spawner.spawn(task))
-            .is_err()
+        || storage::task(
+            p.SPI3,
+            p.P0_19,
+            p.P0_22,
+            p.P0_20,
+            sd_cs,
+            sd_detect,
+            storage_wdt,
+        )
+        .map(|task| spawner.spawn(task))
+        .is_err()
         || display::task(epd_spi, epd_cs, epd_dc, epd_reset, epd_busy, display_wdt)
             .map(|task| spawner.spawn(task))
             .is_err()
@@ -200,7 +201,10 @@ pub async fn run(spawner: Spawner) -> ! {
     // Keep the watchdog peripheral and executor main future alive.
     let _watchdog = watchdog;
     loop {
-        embassy_time::Timer::after_secs(60).await;
-        defmt::trace!("supervisor alive");
+        let error = SHUTDOWN_FAULT.wait().await;
+        defmt::error!(
+            "shutdown fault latched ({=u8}); no safe-off claim or Ship request",
+            error as u8
+        );
     }
 }

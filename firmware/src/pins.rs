@@ -1,4 +1,4 @@
-//! Electrical pin contract for the nRF52840-QIAA board.
+//! Electrical pin contract for the nRF52840-QIAA-F board.
 //!
 //! Names describe the signal at the connected device. For example,
 //! [`GNSS_RX`] is the DAN-F10N RXD input and is therefore an MCU output.
@@ -19,6 +19,8 @@ impl Pin {
 }
 
 pub const I2C_SDA: Pin = Pin::new(0, 26);
+/// I2C clock on physical ball H2 (Nordic PS, aQFN73 ball assignments Table 1).
+/// Ball N24 is NC on Fxx+ silicon and must never be used for this signal.
 pub const I2C_SCL: Pin = Pin::new(0, 27);
 
 /// DAN-F10N RXD. Configure this pin as the MCU UARTE TX output.

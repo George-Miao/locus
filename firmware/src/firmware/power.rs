@@ -1,6 +1,7 @@
+use core::pin::pin;
 use core::sync::atomic::Ordering;
 
-use embassy_futures::select::{Either3, select3};
+use embassy_futures::select::{Either, Either3, select, select3};
 use embassy_nrf::gpio::Input;
 use embassy_nrf::twim::Twim;
 use embassy_nrf::wdt::WatchdogHandle;
@@ -8,11 +9,11 @@ use embassy_time::{Duration, Timer, with_timeout};
 
 use crate::power::npm1300::{Npm1300, POF_VSYS_MV};
 
-use crate::power::{Event, State};
+use crate::power::{Event, ShutdownError, State};
 
 use super::{
-    BOOT, BUTTON_ASLEEP, BUTTON_SHUTDOWN, Boot, DISPLAY_ASLEEP, DISPLAY_SHUTDOWN,
-    GNSS_ASLEEP, GNSS_SHUTDOWN, POWER_COMMAND, POWER_OK, PULSE_SHUTDOWN,
+    BOOT, BUTTON_ASLEEP, BUTTON_SHUTDOWN, Boot, DISPLAY_ASLEEP, DISPLAY_SHUTDOWN, GNSS_ASLEEP,
+    GNSS_SHUTDOWN, POWER_COMMAND, POWER_OK, PULSE_ASLEEP, PULSE_SHUTDOWN, SHUTDOWN_FAULT,
     STORAGE_FLUSHED, STORAGE_SHUTDOWN,
 };
 
@@ -75,16 +76,15 @@ pub(super) async fn task(
         }
     }
 
-
     state = state.next(Event::RailsVerified).unwrap_or(State::Fault);
     BOOT.signal(Boot::Ready);
     watchdog.pet();
 
-    // POF is active-low and PMIC_INT has an external pull-up. The 1 s ADC check
-    // remains an independent fallback.
+    // POF is active-high (PS v1.3). A level wait also catches a warning already
+    // asserted before this task waits; the 1 s ADC check is independent fallback.
     loop {
         match select3(
-            warning.wait_for_falling_edge(),
+            warning.wait_for_high(),
             POWER_COMMAND.wait(),
             Timer::after_secs(1),
         )
@@ -127,37 +127,62 @@ pub(super) async fn task(
     GNSS_SHUTDOWN.signal(());
     PULSE_SHUTDOWN.signal(());
     BUTTON_SHUTDOWN.signal(());
-    DISPLAY_SHUTDOWN.signal(());
-    STORAGE_SHUTDOWN.signal(());
-    state = state.next(Event::FlushStarted).unwrap_or(State::Fault);
 
-    if with_timeout(Duration::from_millis(3_000), async {
-        GNSS_ASLEEP.wait().await;
-        BUTTON_ASLEEP.wait().await;
-        STORAGE_FLUSHED.wait().await;
-        DISPLAY_ASLEEP.wait().await;
-    })
-    .await
-    .is_err()
-    {
-        defmt::error!("shutdown flush or display sleep deadline expired");
-    }
-
-    if pmic.disable_peripherals().await.is_err() {
-        state = state.next(Event::Error).unwrap_or(State::Fault);
-        defmt::error!("failed to disable VPERIPH");
-    } else {
-        state = state.next(Event::FlushComplete).unwrap_or(State::Fault);
-        defmt::info!("VPERIPH disabled after SD flush and display sleep; state={:?}", state as u8);
-    }
-    if state == State::Safe {
-        match pmic.enter_ship().await {
-            Ok(()) => defmt::info!("nPM1300 Ship mode requested"),
-            Err(_) => defmt::error!("nPM1300 Ship mode request failed"),
+    // 30 s is an observation deadline, NOT a forced power cut or an energy
+    // guarantee. Synchronous SD calls can block this executor and its timers.
+    let result = {
+        let mut shutdown = pin!(with_timeout(Duration::from_secs(30), quiesce(&mut state)));
+        loop {
+            match select(shutdown.as_mut(), Timer::after_secs(1)).await {
+                Either::First(result) => break result.unwrap_or(Err(ShutdownError::Deadline)),
+                Either::Second(_) => watchdog.pet(),
+            }
         }
+    };
+    if let Err(error) = result {
+        SHUTDOWN_FAULT.signal(error);
+        defmt::error!("shutdown not acknowledged; retaining VPERIPH, no Ship request");
+        safe_idle(&mut watchdog).await;
     }
-
+    if state != State::OffReady {
+        SHUTDOWN_FAULT.signal(ShutdownError::Deadline);
+        safe_idle(&mut watchdog).await;
+    }
+    if pmic.disable_peripherals().await.is_err() {
+        SHUTDOWN_FAULT.signal(ShutdownError::RailControl);
+        defmt::error!("VPERIPH disable failed; rail state unknown, no Ship request");
+        safe_idle(&mut watchdog).await;
+    }
+    state = state.next(Event::RailDisabled).unwrap_or(State::Fault);
+    if state == State::Safe {
+        defmt::info!(
+            "VPERIPH disabled after producer, SD, display and input-state acknowledgements"
+        );
+    }
+    // Keep BUCK2/V3V3 and the retained no-pull input states powered while
+    // VPERIPH and display bias rails decay. No measured upper decay bound exists,
+    // so do not request Ship mode or substitute an arbitrary discharge timer.
+    // This is peripheral-off standby, not the PMIC's lowest-power Ship state.
     safe_idle(&mut watchdog).await;
+}
+
+async fn quiesce(state: &mut State) -> Result<(), ShutdownError> {
+    GNSS_ASLEEP.wait().await;
+    PULSE_ASLEEP.wait().await;
+    BUTTON_ASLEEP.wait().await;
+    *state = state.next(Event::ProducersStopped).unwrap_or(State::Fault);
+    STORAGE_SHUTDOWN.signal(());
+    let storage = STORAGE_FLUSHED.wait().await;
+    *state = state
+        .next(Event::StorageStopped(storage))
+        .unwrap_or(State::Fault);
+    // Sleep the display even if storage failed; failure still forbids rail-off.
+    DISPLAY_SHUTDOWN.signal(());
+    let display = DISPLAY_ASLEEP.wait().await;
+    *state = state
+        .next(Event::DisplayStopped(display))
+        .unwrap_or(State::Fault);
+    storage.and(display)
 }
 
 async fn safe_idle(watchdog: &mut WatchdogHandle) -> ! {

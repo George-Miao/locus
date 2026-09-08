@@ -1,25 +1,33 @@
 use core::sync::atomic::Ordering;
 
 use embassy_futures::select::{Either3, select3};
-use embassy_nrf::gpio::Output;
-use embassy_nrf::uarte::Uarte;
+use embassy_nrf::gpio::{Input, Output, Pull};
+use embassy_nrf::uarte::{self, Uarte};
 use embassy_nrf::wdt::WatchdogHandle;
+use embassy_nrf::{Peri, peripherals};
 use embassy_time::{Duration, Instant, Timer};
 
 use crate::record::{Navigation, Record, packed_utc};
 use crate::ubx::{self, NavPvtFlags, NavPvtRef, NavPvtValidFlags, PacketRef, UbxPacket};
 
-use super::{FIX, GNSS_ASLEEP, GNSS_SHUTDOWN, ITOW_MS, SATELLITES, next_sequence, try_log};
+use super::{FIX, GNSS_ASLEEP, GNSS_SHUTDOWN, ITOW_MS, Irqs, SATELLITES, next_sequence, try_log};
 
 const ACK_RETRY_SECONDS: u64 = 2;
 const RESET_SETTLE_MS: u64 = 900;
 
 #[embassy_executor::task]
 pub(super) async fn task(
-    mut uart: Uarte<'static>,
+    peripheral: Peri<'static, peripherals::UARTE1>,
+    mut rx: Peri<'static, peripherals::P0_08>,
+    tx: Peri<'static, peripherals::P0_06>,
     mut reset: Output<'static>,
     mut watchdog: WatchdogHandle,
 ) {
+    let mut config = uarte::Config::default();
+    config.baudrate = uarte::Baudrate::Baud38400;
+    config.parity = uarte::Parity::Excluded;
+    // Embassy RXD, TXD order: receiver TXD is P0.08; receiver RXD is P0.06.
+    let mut uart = Uarte::new(peripheral, rx.reborrow(), tx, Irqs, config);
     reset.set_low();
     Timer::after_millis(50).await;
     reset.set_high();
@@ -48,6 +56,9 @@ pub(super) async fn task(
             Either3::First(_) => {
                 reset.set_low();
                 drop(uart);
+                // Embassy 0.11 Drop deconfigures GPIOs, not an input guarantee.
+                // The driver borrow has ended; explicitly retain RXD input/no pull.
+                Input::new(rx, Pull::None).persist();
                 GNSS_ASLEEP.signal(());
                 defmt::info!("GNSS held in reset and UART released for shutdown");
                 safe_idle(&mut watchdog).await;
@@ -88,7 +99,7 @@ pub(super) async fn task(
             Either3::Third(_) => {
                 watchdog.pet();
                 if configured {
-                    retry_at = Instant::now() + Duration::from_secs(60);
+                    retry_at = Instant::now() + Duration::from_secs(1);
                 } else if attempts < 3 {
                     attempts += 1;
                     if uart.write(configuration.as_slice()).await.is_err() {
@@ -154,7 +165,6 @@ fn navigation_record(pvt: &NavPvtRef<'_>) -> Record {
         utc_nanoseconds: pvt.nanosec(),
     })
 }
-
 
 async fn safe_idle(watchdog: &mut WatchdogHandle) -> ! {
     loop {

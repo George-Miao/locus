@@ -1,20 +1,22 @@
 use embassy_futures::select::{Either, Either3, select, select3};
-use embassy_nrf::gpio::{Input, Output};
+use embassy_nrf::gpio::{Input, Output, Pull};
 use embassy_nrf::wdt::WatchdogHandle;
+use embassy_nrf::{Peri, peripherals};
 use embassy_time::{Duration, Instant, Timer, with_timeout};
 
 use crate::record::{PulseKind, Record};
 
 use super::{
-    BUTTON_ASLEEP, BUTTON_SHUTDOWN, POWER_COMMAND, PULSE_SHUTDOWN, PowerCommand, next_sequence,
-    try_log,
+    BUTTON_ASLEEP, BUTTON_SHUTDOWN, POWER_COMMAND, PULSE_ASLEEP, PULSE_SHUTDOWN, PowerCommand,
+    next_sequence, try_log,
 };
 
 #[embassy_executor::task]
 pub(super) async fn pps_task(
-    mut pps: Input<'static>,
+    mut pin: Peri<'static, peripherals::P0_11>,
     mut watchdog: WatchdogHandle,
 ) {
+    let mut pps = Input::new(pin.reborrow(), Pull::None);
     loop {
         match select3(
             PULSE_SHUTDOWN.wait(),
@@ -23,7 +25,12 @@ pub(super) async fn pps_task(
         )
         .await
         {
-            Either3::First(_) => safe_idle(&mut watchdog).await,
+            Either3::First(_) => {
+                drop(pps);
+                Input::new(pin, Pull::None).persist();
+                PULSE_ASLEEP.signal(());
+                safe_idle(&mut watchdog).await;
+            }
             Either3::Second(_) => {
                 let edge_us = Instant::now().as_micros();
                 try_log(Record::pulse(next_sequence(), edge_us, PulseKind::Pps));

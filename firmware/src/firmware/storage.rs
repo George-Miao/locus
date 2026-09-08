@@ -1,18 +1,20 @@
 use core::sync::atomic::Ordering;
 
 use embassy_futures::select::{Either3, Either4, select3, select4};
-use embassy_nrf::gpio::{Input, Output};
-use embassy_nrf::spim::Spim;
+use embassy_nrf::gpio::{Input, Output, Pull};
+use embassy_nrf::spim::{self, Spim};
 use embassy_nrf::wdt::WatchdogHandle;
+use embassy_nrf::{Peri, peripherals};
 use embassy_time::{Delay, Duration, Instant, Timer};
 use embedded_hal_bus::spi::ExclusiveDevice;
 use embedded_sdmmc::{Mode, SdCard, TimeSource, Timestamp, VolumeIdx, VolumeManager};
 
+use crate::power::ShutdownError;
 use crate::record::Record;
 use crate::storage::FlushPolicy;
 
 use super::{
-    DROPPED, LOGS, STORAGE_FLUSHED, STORAGE_SHUTDOWN, STORAGE_STATE, WRITTEN, next_sequence,
+    DROPPED, Irqs, LOGS, STORAGE_FLUSHED, STORAGE_SHUTDOWN, STORAGE_STATE, WRITTEN, next_sequence,
     take_producer_drops,
 };
 
@@ -28,17 +30,43 @@ impl TimeSource for FatClock {
 
 #[embassy_executor::task]
 pub(super) async fn task(
-    spi: Spim<'static>,
+    peripheral: Peri<'static, peripherals::SPI3>,
+    sck: Peri<'static, peripherals::P0_19>,
+    mut miso: Peri<'static, peripherals::P0_22>,
+    mosi: Peri<'static, peripherals::P0_20>,
     cs: Output<'static>,
-    mut detect: Input<'static>,
+    detect: Input<'static>,
     mut watchdog: WatchdogHandle,
 ) {
+    let mut config = spim::Config::default();
+    config.frequency = spim::Frequency::K250;
+    config.mode = spim::MODE_0;
+    // Embassy 0.11 constructor order is SCK, MISO, MOSI.
+    let spi = Spim::new(peripheral, Irqs, sck, miso.reborrow(), mosi, config);
+    let result = run(spi, cs, detect, &mut watchdog).await;
+    // run owns and drops every filesystem/SPI handle before this reconfiguration.
+    Input::new(miso, Pull::None).persist();
+    STORAGE_FLUSHED.signal(result);
+    STORAGE_STATE.store(if result.is_ok() { 0 } else { 2 }, Ordering::Relaxed);
+    loop {
+        watchdog.pet();
+        Timer::after_secs(1).await;
+    }
+}
+
+async fn run(
+    spi: Spim<'_>,
+    cs: Output<'_>,
+    mut detect: Input<'_>,
+    watchdog: &mut WatchdogHandle,
+) -> Result<(), ShutdownError> {
     let device = match ExclusiveDevice::new(spi, cs, Delay) {
         Ok(device) => device,
         Err(_) => {
             defmt::error!("SD chip-select initialization failed");
             STORAGE_STATE.store(2, Ordering::Relaxed);
-            fault_loop(&mut watchdog).await;
+            fault_loop(watchdog).await;
+            return Err(ShutdownError::StorageUnavailable);
         }
     };
     let card = SdCard::new(device, Delay);
@@ -57,8 +85,8 @@ pub(super) async fn task(
             .await
             {
                 Either4::First(_) => {
-                    drop(volumes);
-                    shutdown_idle(&mut watchdog).await;
+                    discard_queue(&mut pending_drops);
+                    return Err(ShutdownError::StorageUnavailable);
                 }
                 Either4::Second(_) => {
                     watchdog.pet();
@@ -80,19 +108,18 @@ pub(super) async fn task(
         let Ok(volume) = volumes.open_volume(VolumeIdx(0)) else {
             STORAGE_STATE.store(2, Ordering::Relaxed);
             defmt::warn!("SD volume mount failed");
-            if wait_after_fault(&mut pending_drops, &mut watchdog).await {
-                drop(volumes);
-                shutdown_idle(&mut watchdog).await;
+            if wait_after_fault(&mut pending_drops, watchdog).await {
+                discard_queue(&mut pending_drops);
+                return Err(ShutdownError::StorageUnavailable);
             }
             continue;
         };
         let Ok(root) = volume.open_root_dir() else {
             STORAGE_STATE.store(2, Ordering::Relaxed);
             defmt::warn!("SD root directory open failed");
-            if wait_after_fault(&mut pending_drops, &mut watchdog).await {
-                drop(volume);
-                drop(volumes);
-                shutdown_idle(&mut watchdog).await;
+            if wait_after_fault(&mut pending_drops, watchdog).await {
+                discard_queue(&mut pending_drops);
+                return Err(ShutdownError::StorageUnavailable);
             }
             continue;
         };
@@ -100,11 +127,9 @@ pub(super) async fn task(
         else {
             STORAGE_STATE.store(2, Ordering::Relaxed);
             defmt::warn!("GNSSLOG.BIN open failed");
-            if wait_after_fault(&mut pending_drops, &mut watchdog).await {
-                drop(root);
-                drop(volume);
-                drop(volumes);
-                shutdown_idle(&mut watchdog).await;
+            if wait_after_fault(&mut pending_drops, watchdog).await {
+                discard_queue(&mut pending_drops);
+                return Err(ShutdownError::StorageUnavailable);
             }
             continue;
         };
@@ -117,11 +142,7 @@ pub(super) async fn task(
         loop {
             pending_drops = pending_drops.saturating_add(take_producer_drops());
             if pending_drops != 0 {
-                let gap = Record::gap(
-                    next_sequence(),
-                    Instant::now().as_micros(),
-                    pending_drops,
-                );
+                let gap = Record::gap(next_sequence(), Instant::now().as_micros(), pending_drops);
                 if file.write(gap.as_bytes()).is_err() {
                     STORAGE_STATE.store(2, Ordering::Relaxed);
                     defmt::warn!("SD recovery gap write failed; remounting");
@@ -138,41 +159,54 @@ pub(super) async fn task(
                     flush_at = Instant::now() + Duration::from_millis(1_000);
                 }
             }
-            match select3(
-                STORAGE_SHUTDOWN.wait(),
-                LOGS.receive(),
-                Timer::at(flush_at),
-            )
-            .await
-            {
+            match select3(STORAGE_SHUTDOWN.wait(), LOGS.receive(), Timer::at(flush_at)).await {
                 Either3::First(_) => {
-                    if policy.has_pending() && file.flush().is_err() {
-                        note_drops(&mut pending_drops, u32::from(policy.pending_records()));
-                        defmt::error!("final SD flush failed");
+                    // The supervisor has acknowledged ALL producers stopped.
+                    // Drain the stable queue before flush/close. Calls into
+                    // embedded-sdmmc are synchronous: no async timeout can
+                    // preempt a card call, and loss of energy can still lose data.
+                    let mut result = Ok(());
+                    while let Ok(record) = LOGS.try_receive() {
+                        if file.write(record.as_bytes()).is_err() {
+                            note_drop(&mut pending_drops);
+                            result = Err(ShutdownError::StorageWrite);
+                            discard_queue(&mut pending_drops);
+                            break;
+                        }
+                        WRITTEN.fetch_add(1, Ordering::Relaxed);
+                        watchdog.pet();
+                        Timer::after_millis(1).await;
                     }
-                    drop(file);
-                    drop(root);
-                    drop(volume);
-                    drop(volumes);
-                    shutdown_idle(&mut watchdog).await;
+                    pending_drops = pending_drops.saturating_add(take_producer_drops());
+                    if result.is_ok() && pending_drops != 0 {
+                        let gap =
+                            Record::gap(next_sequence(), Instant::now().as_micros(), pending_drops);
+                        if file.write(gap.as_bytes()).is_err() {
+                            result = Err(ShutdownError::StorageWrite);
+                        }
+                    }
+                    let flush = file.flush().map_err(|_| ShutdownError::StorageFlush);
+                    let close = file.close().map_err(|_| ShutdownError::StorageClose);
+                    let root_close = root.close().map_err(|_| ShutdownError::StorageClose);
+                    let volume_close = volume.close().map_err(|_| ShutdownError::StorageClose);
+                    // Preserve the first failure even if close retries a flush.
+                    return result
+                        .and(flush)
+                        .and(close)
+                        .and(root_close)
+                        .and(volume_close);
                 }
                 Either3::Second(record) => {
                     if detect.is_high() {
                         if policy.has_pending() && file.flush().is_err() {
-                            note_drops(
-                                &mut pending_drops,
-                                u32::from(policy.pending_records()),
-                            );
+                            note_drops(&mut pending_drops, u32::from(policy.pending_records()));
                         }
                         note_drop(&mut pending_drops);
                         STORAGE_STATE.store(0, Ordering::Relaxed);
                         break;
                     }
                     if file.write(record.as_bytes()).is_err() {
-                        note_drops(
-                            &mut pending_drops,
-                            u32::from(policy.pending_records()) + 1,
-                        );
+                        note_drops(&mut pending_drops, u32::from(policy.pending_records()) + 1);
                         STORAGE_STATE.store(2, Ordering::Relaxed);
                         defmt::warn!("SD write failed; closing and remounting");
                         break;
@@ -180,10 +214,7 @@ pub(super) async fn task(
                     WRITTEN.fetch_add(1, Ordering::Relaxed);
                     if policy.record_written() {
                         if file.flush().is_err() {
-                            note_drops(
-                                &mut pending_drops,
-                                u32::from(policy.pending_records()),
-                            );
+                            note_drops(&mut pending_drops, u32::from(policy.pending_records()));
                             STORAGE_STATE.store(2, Ordering::Relaxed);
                             defmt::warn!("periodic SD flush failed; remounting");
                             break;
@@ -196,20 +227,14 @@ pub(super) async fn task(
                     flush_at = Instant::now() + Duration::from_millis(1_000);
                     if detect.is_high() {
                         if policy.has_pending() && file.flush().is_err() {
-                            note_drops(
-                                &mut pending_drops,
-                                u32::from(policy.pending_records()),
-                            );
+                            note_drops(&mut pending_drops, u32::from(policy.pending_records()));
                         }
                         STORAGE_STATE.store(0, Ordering::Relaxed);
                         break;
                     }
                     if policy.time_elapsed(1_000) {
                         if file.flush().is_err() {
-                            note_drops(
-                                &mut pending_drops,
-                                u32::from(policy.pending_records()),
-                            );
+                            note_drops(&mut pending_drops, u32::from(policy.pending_records()));
                             STORAGE_STATE.store(2, Ordering::Relaxed);
                             defmt::warn!("timed SD flush failed; remounting");
                             break;
@@ -252,16 +277,13 @@ async fn wait_after_fault(pending: &mut u32, watchdog: &mut WatchdogHandle) -> b
     shutdown
 }
 
-async fn shutdown_idle(watchdog: &mut WatchdogHandle) -> ! {
-    STORAGE_FLUSHED.signal(());
-    STORAGE_STATE.store(0, Ordering::Relaxed);
-    loop {
-        watchdog.pet();
-        Timer::after_secs(1).await;
+fn discard_queue(pending: &mut u32) {
+    while LOGS.try_receive().is_ok() {
+        note_drop(pending);
     }
 }
 
-async fn fault_loop(watchdog: &mut WatchdogHandle) -> ! {
+async fn fault_loop(watchdog: &mut WatchdogHandle) {
     loop {
         match select3(
             STORAGE_SHUTDOWN.wait(),
@@ -270,7 +292,11 @@ async fn fault_loop(watchdog: &mut WatchdogHandle) -> ! {
         )
         .await
         {
-            Either3::First(_) => shutdown_idle(watchdog).await,
+            Either3::First(_) => {
+                let mut dropped = 0;
+                discard_queue(&mut dropped);
+                return;
+            }
             Either3::Second(_) => {
                 DROPPED.fetch_add(1, Ordering::Relaxed);
             }
