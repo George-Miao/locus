@@ -1,6 +1,6 @@
-import { A_2450AT18A100E } from "../imports/A_2450AT18A100E/A_2450AT18A100E";
+import { A_2450AT18A0100001E } from "../imports/A_2450AT18A100E/A_2450AT18A0100001E";
 import { ABS07_32_768KHZ_9_T } from "../imports/ABS07_32_768KHZ_9_T/ABS07_32_768KHZ_9_T";
-import { NRF52840_QIAA_R } from "../imports/NRF52840_QIAA_R/NRF52840_QIAA_R";
+import { NRF52840_QIAA_F } from "../imports/NRF52840_QIAA_R/NRF52840_QIAA_F";
 import {
   DevelopmentHeader,
   MainCrystal,
@@ -15,45 +15,41 @@ export const McuCircuit = () => (
     schSheetName="Main"
     pcbX={0}
     pcbY={0}
-    schX={12}
-    schY={19}
+    schX={0}
+    schY={0}
     schWidth={32}
     schHeight={32}
     schPadding="1mm"
   >
-    <schematicsection name="mcu-core" displayName="nRF52840 Core" />
-    <schematicsection name="radio" displayName="2.4 GHz Radio" />
-    <schematicsection name="debug" displayName="Programming and Expansion" />
-
-    <NRF52840_QIAA_R
+    <NRF52840_QIAA_F
       name="U5"
-      schX={-8.76044}
-      schY={1.98803}
+      schX={-0.01044}
+      schY={13.08803}
       schSectionName="mcu-core"
       pcbX={11}
       pcbY={3}
     />
     <MainCrystal
       name="X1"
-      schX={-11.61044}
-      schY={4.08803}
+      schX={-5.45}
+      schY={16.2}
       schSectionName="mcu-core"
       pcbX={5.2}
       pcbY={4.2}
     />
     <ABS07_32_768KHZ_9_T
       name="X2"
-      schX={-14.05044}
-      schY={2.31858}
+      schX={-5.30044}
+      schY={13.41858}
       schSectionName="mcu-core"
       loadCapacitance="9pF"
       pcbX={4.5}
       pcbY={-2.8}
     />
-    <A_2450AT18A100E
+    <A_2450AT18A0100001E
       name="A1"
-      schX={5.62456}
-      schY={5.695}
+      schX={15.75}
+      schY={15.85}
       schSectionName="radio"
       pcbX={21.3}
       pcbY={4.7}
@@ -61,8 +57,8 @@ export const McuCircuit = () => (
     />
     <SwdHeader
       name="J6"
-      schX={8.3}
-      schY={-0.8}
+      schX={18.5}
+      schY={11}
       schSectionName="debug"
       pcbX={18}
       pcbY={-46.5}
@@ -70,8 +66,8 @@ export const McuCircuit = () => (
     />
     <DevelopmentHeader
       name="J7"
-      schX={8.25}
-      schY={-4}
+      schX={18.45}
+      schY={8.8}
       schSectionName="debug"
       pcbX={-5}
       pcbY={-46.5}
@@ -79,8 +75,8 @@ export const McuCircuit = () => (
 
     <inductor
       name="L3"
-      schX={8.30294}
-      schY={8.12709}
+      schX={18.85294}
+      schY={18.57709}
       schSectionName="radio"
       inductance="4.7nH"
       maxCurrentRating="300mA"
@@ -92,8 +88,8 @@ export const McuCircuit = () => (
     />
     <inductor
       name="L4"
-      schX={-11.04253}
-      schY={5.96641}
+      schX={-2.29253}
+      schY={17.06641}
       schSectionName="mcu-core"
       inductance="10uH"
       maxCurrentRating="50mA"
@@ -105,8 +101,8 @@ export const McuCircuit = () => (
     />
     <inductor
       name="L5"
-      schX={-11.03728}
-      schY={7.72224}
+      schX={-2.28728}
+      schY={18.82224}
       schSectionName="mcu-core"
       inductance="15nH"
       maxCurrentRating="450mA"
@@ -119,8 +115,8 @@ export const McuCircuit = () => (
 
     <capacitor
       name="C14"
-      schX={-6.54044}
-      schY={2.45803}
+      schX={6.75}
+      schY={15.5}
       schSectionName="mcu-core"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -132,8 +128,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C15"
-      schX={-10.98044}
-      schY={-0.88197}
+      schX={-6.05}
+      schY={9.1}
       schSectionName="mcu-core"
       capacitance="100pF"
       maxVoltageRating="50V"
@@ -145,8 +141,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C16"
-      schX={-17.10044}
-      schY={4.08803}
+      schX={-8.35044}
+      schY={15.18803}
       schSectionName="mcu-core"
       capacitance="1uF"
       maxVoltageRating="10V"
@@ -158,8 +154,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C17"
-      schX={-15.86044}
-      schY={4.08803}
+      schX={-7.11044}
+      schY={15.18803}
       schSectionName="mcu-core"
       capacitance="47nF"
       maxVoltageRating="16V"
@@ -171,8 +167,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C18"
-      schX={-6.54044}
-      schY={0.88803}
+      schX={3.75}
+      schY={8.1}
       schSectionName="mcu-core"
       capacitance="4.7uF"
       maxVoltageRating="10V"
@@ -184,8 +180,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C19"
-      schX={-4.776}
-      schY={5.24483}
+      schX={3.974}
+      schY={16.34483}
       schSectionName="mcu-core"
       capacitance="4.7uF"
       maxVoltageRating="10V"
@@ -197,8 +193,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C20"
-      schX={-5.10044}
-      schY={0.88803}
+      schX={3.64956}
+      schY={11.98803}
       schSectionName="mcu-core"
       capacitance="4.7uF"
       maxVoltageRating="10V"
@@ -210,8 +206,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C21"
-      schX={-3.86044}
-      schY={0.88803}
+      schX={4.88956}
+      schY={11.98803}
       schSectionName="mcu-core"
       capacitance="1uF"
       maxVoltageRating="10V"
@@ -223,8 +219,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C22"
-      schX={-2.62044}
-      schY={0.88803}
+      schX={6.12956}
+      schY={11.98803}
       schSectionName="mcu-core"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -236,8 +232,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C23"
-      schX={-1.38044}
-      schY={0.88803}
+      schX={7.36956}
+      schY={11.98803}
       schSectionName="mcu-core"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -249,8 +245,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C24"
-      schX={-0.14044}
-      schY={0.88803}
+      schX={8.60956}
+      schY={11.98803}
       schSectionName="mcu-core"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -262,8 +258,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C25"
-      schX={1.09956}
-      schY={0.88803}
+      schX={9.84956}
+      schY={11.98803}
       schSectionName="mcu-core"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -274,10 +270,13 @@ export const McuCircuit = () => (
       pcbY={0}
     />
 
+    {/* Nordic QIAA Config5 reference Rev1.3 (2021-10-19), sheet1/BOM:
+        12 pF loads for 8 pF HFXO / 9 pF LFXO crystals. Effective load also
+        depends on pin/PCB capacitance; verify startup, drive, and frequency. */}
     <capacitor
       name="C26"
-      schX={-13.68044}
-      schY={3.88858}
+      schX={-8.25}
+      schY={17.3}
       schSectionName="mcu-core"
       capacitance="12pF"
       maxVoltageRating="50V"
@@ -289,8 +288,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C27"
-      schX={-12.59222}
-      schY={5.73803}
+      schX={-5.25}
+      schY={18.2}
       schSectionName="mcu-core"
       capacitance="12pF"
       maxVoltageRating="50V"
@@ -302,8 +301,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C28"
-      schX={-12.77044}
-      schY={0.67858}
+      schX={-4.02044}
+      schY={11.77858}
       schSectionName="mcu-core"
       capacitance="12pF"
       maxVoltageRating="50V"
@@ -315,8 +314,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C29"
-      schX={-10.98044}
-      schY={0.48803}
+      schX={-6.75}
+      schY={11.6}
       schSectionName="mcu-core"
       capacitance="12pF"
       maxVoltageRating="50V"
@@ -328,8 +327,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C30"
-      schX={11.30044}
-      schY={5.64771}
+      schX={21.85044}
+      schY={16.09771}
       schSectionName="radio"
       capacitance="0.8pF"
       maxVoltageRating="50V"
@@ -341,8 +340,8 @@ export const McuCircuit = () => (
     />
     <capacitor
       name="C31"
-      schX={10.45538}
-      schY={7.95}
+      schX={21.00538}
+      schY={18.25}
       schSectionName="radio"
       capacitance="0.5pF"
       maxVoltageRating="50V"
@@ -352,10 +351,13 @@ export const McuCircuit = () => (
       pcbX={15.95}
       pcbY={1.6}
     />
+    {/* Johanson 2450AT18A0100001E, Doc36S0021A Rev4.0 p3: evaluation-board
+        series/shunt/series matching values only. Retain all three tuning sites;
+        Locus requires corner placement, ground-clearance review, and VNA tuning. */}
     <capacitor
       name="C60"
-      schX={8.53039}
-      schY={5.33975}
+      schX={19.08039}
+      schY={15.78975}
       schSectionName="radio"
       capacitance="1pF"
       maxVoltageRating="50V"
@@ -367,8 +369,8 @@ export const McuCircuit = () => (
     />
     <inductor
       name="L10"
-      schX={8.97863}
-      schY={3.74137}
+      schX={19.52863}
+      schY={14.5}
       schSectionName="radio"
       inductance="2.7nH"
       maxCurrentRating="300mA"
@@ -380,8 +382,8 @@ export const McuCircuit = () => (
     />
     <inductor
       name="L11"
-      schX={7.00201}
-      schY={5.29416}
+      schX={17.05}
+      schY={13.85}
       schSectionName="radio"
       inductance="3.9nH"
       maxCurrentRating="300mA"
@@ -396,8 +398,8 @@ export const McuCircuit = () => (
 
     <resistor
       name="R16"
-      schX={-2.43044}
-      schY={2.64249}
+      schX={6.31956}
+      schY={13.74249}
       schSectionName="mcu-core"
       resistance="10k"
       tolerance="1%"
@@ -409,8 +411,8 @@ export const McuCircuit = () => (
     />
     <resistor
       name="R17"
-      schX={-4.58044}
-      schY={-1.08642}
+      schX={4.16956}
+      schY={10.01358}
       schSectionName="mcu-core"
       resistance="4.7k"
       tolerance="1%"
@@ -422,8 +424,8 @@ export const McuCircuit = () => (
     />
     <resistor
       name="R18"
-      schX={-6.26644}
-      schY={-3.71697}
+      schX={2.48356}
+      schY={7.38303}
       schSectionName="mcu-core"
       resistance="4.7k"
       tolerance="1%"
@@ -435,21 +437,25 @@ export const McuCircuit = () => (
     />
     <TactileSwitch
       name="SW2"
-      schX={-4.44544}
-      schY={2.65803}
+      schX={4.30456}
+      schY={13.75803}
       schSectionName="mcu-core"
       pcbX={19.5}
       pcbY={-3.8}
     />
     <TactileSwitch
       name="SW3"
-      schX={-11.08044}
-      schY={1.91803}
+      schX={-6.05}
+      schY={7.1}
       schSectionName="mcu-core"
       pcbX={-19.5}
       pcbY={-7}
     />
 
+    {/* Nordic PS v1.11 / QIAA Config5 reference Rev1.3 (2021-10-19), sheet1:
+        normal-voltage supply, REG1 LC populated, REG0 unused. DEC2/DCCH open.
+        DEC4/DEC6 tied. Reference C9 820 pF is explicitly not required on Fxx+;
+        do not add that legacy DEC5 capacitor to the selected NC ball N24. */}
     <trace from=".U5 > .VDD1" to="net.V3V3" thickness="0.3mm" />
     <trace from=".U5 > .VDD2" to="net.V3V3" thickness="0.3mm" />
     <trace from=".U5 > .VDD3" to="net.V3V3" thickness="0.3mm" />
@@ -595,6 +601,8 @@ export const McuCircuit = () => (
     <trace from=".SW3 > .pin1" to=".U5 > .P1_11" />
     <trace from=".SW3 > .pin2" to="net.GND" routingPhaseIndex={2} />
 
+    {/* Nordic PS Pin assignments Table 1: G1=P0.26, H2=P0.27. N24 is NC.
+        R18 remains the V3V3 pull-up on the H2/P0.27 SCL net. */}
     <trace from=".U5 > .P0_26" to="net.I2C_SDA" />
     <trace from=".U5 > .P0_27" to="net.I2C_SCL" />
     <trace from=".R17 > .pin1" to="net.I2C_SDA" />

@@ -9,7 +9,7 @@ import { TPS62840DLCR } from "../imports/TPS62840DLCR";
 import { nPM1300_QEAA_R as NPM1300 } from "../imports/nPM1300_QEAA_R7/nPM1300_QEAA_R7";
 import { USB4105_GF_A } from "../imports/USB4105_GF_A/USB4105_GF_A";
 import { USBLC6_2SC6 } from "../imports/USBLC6_2SC6/USBLC6_2SC6";
-import { BatteryConnector } from "./parts";
+import { BatteryCellConnector, BatteryPcmCircuit } from "./battery.circuit";
 
 export const PowerCircuit = () => (
   <group
@@ -18,33 +18,16 @@ export const PowerCircuit = () => (
     schSheetName="Main"
     pcbX={0}
     pcbY={0}
-    schX={-12}
-    schY={19}
+    schX={0}
+    schY={0}
     schWidth={38}
     schHeight={30}
     schPadding="1mm"
   >
-    <schematicsection
-      name="usb-input"
-      displayName="USB-C Input and Protection"
-    />
-    <schematicsection name="power-management" />
-    <schematictext
-      text="Power Management"
-      schX={-13.5}
-      schY={9.5}
-      anchor="top_left"
-      fontSize={0.18}
-    />
-    <schematicsection
-      name="battery-input"
-      displayName="Battery Input Protection"
-    />
-
     <USB4105_GF_A
       name="J1"
-      schX={-9}
-      schY={-4.3}
+      schX={16.4}
+      schY={4.8}
       schSectionName="usb-input"
       pcbX={0}
       pcbY={-58.27}
@@ -52,24 +35,24 @@ export const PowerCircuit = () => (
     />
     <USBLC6_2SC6
       name="U1"
-      schX={-2.8}
-      schY={-6.5}
+      schX={21.8}
+      schY={2.6}
       schSectionName="usb-input"
       pcbX={-5}
       pcbY={-50.5}
     />
     <USBLC6_2SC6
       name="U21"
-      schX={-2.8}
-      schY={-3.4}
+      schX={21.8}
+      schY={5.7}
       schSectionName="usb-input"
       pcbX={0}
       pcbY={-50.5}
     />
     <fuse
       name="F20"
-      schX={-11}
-      schY={-8.5}
+      schX={14.4}
+      schY={0.6}
       schSectionName="usb-input"
       currentRating="1.5A"
       voltageRating="24V"
@@ -81,16 +64,23 @@ export const PowerCircuit = () => (
     />
     <ESDA7P60_1U1M
       name="D20"
-      schX={-8.5}
-      schY={-8.5}
+      schX={16.9}
+      schY={0.6}
       schSectionName="usb-input"
       pcbX={11}
       pcbY={-50.5}
     />
+    <netlabel
+      net="VBUS_USB"
+      connectsTo=".D20 > .C"
+      schX={15.6}
+      schY={1.4}
+      anchorSide="bottom"
+    />
     <NPM1300
       name="U2"
-      schX={-2.5}
-      schY={3.5}
+      schX={-15}
+      schY={14}
       schSectionName="power-management"
       noConnect={["SW1", "VOUT1"]}
       pcbX={-16}
@@ -178,67 +168,69 @@ export const PowerCircuit = () => (
     />
     <TPS62840DLCR
       name="U20"
-      schX={-9.3}
-      schY={3.5}
+      schX={-21.8}
+      schY={14}
       schSectionName="power-management"
       pcbX={-16}
       pcbY={-12}
     />
-    <BatteryConnector
+    <BatteryCellConnector
       name="J2"
-      schX={-8}
-      schY={-12}
+      schX={-23.7}
+      schY={5}
+      schWidth={2.2}
+      schHeight={0.8}
       schSectionName="battery-input"
       pcbX={-21}
       pcbY={6}
       pcbRotation={90}
     />
-    {/* Common-source PMOS pair blocks reverse insertion even when USB powers VBAT. */}
+    {/* Reverse insertion isolation precedes the PCM BAT sense input. */}
     <BatteryFuse
       name="F21"
-      schX={-11}
-      schY={-12}
+      schX={-23}
+      schY={7}
       schSectionName="battery-input"
       pcbX={-18}
       pcbY={10.5}
     />
     <BatteryProtectionPmos
       name="Q20"
-      schX={-8}
-      schY={-14.8}
+      schX={-20}
+      schY={4.8}
       schSectionName="battery-input"
       pcbX={-17}
       pcbY={6}
     />
     <BatteryProtectionPmos
       name="Q21"
-      schX={-5}
-      schY={-14.8}
+      schX={-17}
+      schY={4.8}
       schSectionName="battery-input"
       pcbX={-12.8}
       pcbY={6}
     />
     <PolaritySenseNpn
       name="Q22"
-      schX={-1.5}
-      schY={-14}
+      schX={-13.5}
+      schY={5.6}
       schSectionName="battery-input"
       pcbX={-8.3}
       pcbY={6}
     />
     <BaseClampDiode
       name="D21"
-      schX={-3.5}
-      schY={-12}
+      schX={-16.2}
+      schY={7}
       schSectionName="battery-input"
       pcbX={-3}
       pcbY={5.5}
     />
-    {/* Q22 enables the pair only for positive BAT+; D21 clamps reverse VBE. */}
+    {/* Q22 senses CELL_NEG, not system GND: PCM cutoff must not disable recovery. */}
     <resistor
       name="R72"
-      schX={-10.5}
-      schY={-14.8}
+      schX={-23.5}
+      schY={2.8}
       schSectionName="battery-input"
       resistance="470k"
       tolerance="5%"
@@ -250,8 +242,8 @@ export const PowerCircuit = () => (
     />
     <resistor
       name="R73"
-      schX={-5}
-      schY={-16.5}
+      schX={-17}
+      schY={2.6}
       schSectionName="battery-input"
       resistance="470k"
       tolerance="5%"
@@ -263,8 +255,8 @@ export const PowerCircuit = () => (
     />
     <resistor
       name="R74"
-      schX={-1.5}
-      schY={-12}
+      schX={-11.6}
+      schY={7.3}
       schSectionName="battery-input"
       resistance="1M"
       tolerance="5%"
@@ -274,27 +266,43 @@ export const PowerCircuit = () => (
       pcbX={-4.8}
       pcbY={9}
     />
+    <BatteryPcmCircuit />
     <DFE252010F_2R2M_P2
       name="L2"
-      schX={-4.3}
-      schY={5.2}
+      schX={-17}
+      schY={16.9}
       schSectionName="power-management"
       pcbX={-21.1}
       pcbY={-26}
     />
     <DFE252010F_2R2M_P2
       name="L20"
-      schX={-7.2}
-      schY={3.5}
+      schX={-20.5}
+      schY={16}
       schSectionName="power-management"
       pcbX={-12.5}
       pcbY={-12}
     />
+    {/* Explicit output labels disambiguate folded automatic net routing. */}
+    <netlabel
+      net="V3V3"
+      connectsTo=".L2 > .pin1"
+      schX={-17.9}
+      schY={16.9}
+      anchorSide="right"
+    />
+    <netlabel
+      net="VPERIPH"
+      connectsTo=".L20 > .pin2"
+      schX={-19.3}
+      schY={16}
+      anchorSide="left"
+    />
 
     <capacitor
       name="C1"
-      schX={-6.5}
-      schY={-8.5}
+      schX={18.9}
+      schY={0.6}
       schSectionName="usb-input"
       capacitance="1uF"
       maxVoltageRating="10V"
@@ -309,8 +317,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C2"
-      schX={-11}
-      schY={8.2}
+      schX={-23.5}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="10uF"
       maxVoltageRating="25V"
@@ -325,8 +334,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C3"
-      schX={-9.6}
-      schY={8.2}
+      schX={-22.1}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="10uF"
       maxVoltageRating="25V"
@@ -341,8 +351,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C4"
-      schX={-8.2}
-      schY={8.2}
+      schX={-20.7}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="10uF"
       maxVoltageRating="25V"
@@ -357,8 +368,8 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C5"
-      schX={0.5}
-      schY={1.8}
+      schX={-12}
+      schY={12.7}
       schSectionName="power-management"
       capacitance="1uF"
       maxVoltageRating="10V"
@@ -374,8 +385,8 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C6"
-      schX={-1.5}
-      schY={-16.5}
+      schX={-13.5}
+      schY={3}
       schSectionName="battery-input"
       capacitance="2.2uF"
       maxVoltageRating="10V"
@@ -390,8 +401,8 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C8"
-      schX={0.5}
-      schY={4}
+      schX={-12}
+      schY={14.9}
       schSectionName="power-management"
       capacitance="10uF"
       maxVoltageRating="25V"
@@ -408,8 +419,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C9"
-      schX={-6.5}
-      schY={8.2}
+      schX={-19}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -421,8 +433,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C10"
-      schX={-5.1}
-      schY={8.2}
+      schX={-17.6}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -434,8 +447,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C11"
-      schX={-3.7}
-      schY={8.2}
+      schX={-16.2}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -447,8 +461,9 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C12"
-      schX={-2.3}
-      schY={8.2}
+      schX={-14.8}
+      schY={18.5}
+      schOrientation="vertical"
       schSectionName="power-management"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -458,11 +473,39 @@ export const PowerCircuit = () => (
       pcbX={-10.5}
       pcbY={-32.3}
     />
+    <netlabel
+      net="GND"
+      connectsTo=".C4 > .pin2"
+      schX={-22.7}
+      schY={17.3}
+      anchorSide="top"
+    />
+    {/* nPM1300 PS 1.3 GPIO Output/GPIOOPENDRAIN[0]: GPIO0 is open-drain
+        POF, active high. Pull up to its VDDIO rail (V3V3), not VPERIPH.
+        10k sinks 0.33mA nominal, below the default 1mA GPIO drive strength.
+        https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/core_components/gpio/doc/frontpage.html */}
+    <resistor
+      name="R105"
+      resistance="10k"
+      tolerance="1%"
+      manufacturerPartNumber="RC0402FR-0710KL"
+      supplierPartNumbers={{ jlcpcb: ["C60490"] }}
+      footprint="0402"
+      schX={-12}
+      schY={18.1}
+      schSectionName="power-management"
+      pcbX={-12}
+      pcbY={-33.5}
+    />
+    <trace from=".R105 > .pin1" to="net.V3V3" />
+    <trace from=".R105 > .pin2" to="net.PMIC_INT" />
 
+    {/* Nordic nPM1300 PS 1.3 BUCK Tables 1/2: grounded VSET1=OFF;
+        250..500k on VSET2=3.3V. Keep BUCK1 disabled in firmware. */}
     <resistor
       name="R1"
-      schX={-4.2}
-      schY={0.3}
+      schX={-16.7}
+      schY={10.9}
       schSectionName="power-management"
       resistance="0"
       manufacturerPartNumber="RC0402JR-070RL"
@@ -473,8 +516,8 @@ export const PowerCircuit = () => (
     />
     <resistor
       name="R2"
-      schX={-2.8}
-      schY={0.3}
+      schX={-15.3}
+      schY={10.9}
       schSectionName="power-management"
       resistance="330k"
       tolerance="1%"
@@ -484,10 +527,17 @@ export const PowerCircuit = () => (
       pcbX={-12.2}
       pcbY={-19.5}
     />
+    <netlabel
+      net="GND"
+      connectsTo=".R2 > .pin2"
+      schX={-14.75}
+      schY={9.9}
+      anchorSide="top"
+    />
     <capacitor
       name="C70"
-      schX={-10.7}
-      schY={5.7}
+      schX={-23.2}
+      schY={16}
       schSectionName="power-management"
       capacitance="4.7uF"
       maxVoltageRating="10V"
@@ -504,8 +554,8 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C71"
-      schX={-7.2}
-      schY={1.5}
+      schX={-19.7}
+      schY={12}
       schSectionName="power-management"
       capacitance="10uF"
       maxVoltageRating="25V"
@@ -522,8 +572,8 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C72"
-      schX={-4.7}
-      schY={-8.5}
+      schX={20.7}
+      schY={0.6}
       schSectionName="usb-input"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -535,8 +585,8 @@ export const PowerCircuit = () => (
     />
     <capacitor
       name="C73"
-      schX={-2.8}
-      schY={-8.5}
+      schX={22.6}
+      schY={0.6}
       schSectionName="usb-input"
       capacitance="100nF"
       maxVoltageRating="16V"
@@ -546,10 +596,11 @@ export const PowerCircuit = () => (
       pcbX={-10.5}
       pcbY={-50.5}
     />
+    {/* TI SLVSEC6D Table 1 p13: TPS62840DLC 52.3k selects 3.0V, not 3.3V. */}
     <resistor
       name="R70"
-      schX={-9.2}
-      schY={1.2}
+      schX={-21.7}
+      schY={11.7}
       schSectionName="power-management"
       resistance="52.3k"
       tolerance="1%"
@@ -561,8 +612,8 @@ export const PowerCircuit = () => (
     />
     <resistor
       name="R71"
-      schX={-10.8}
-      schY={2.7}
+      schX={-23.3}
+      schY={12.8}
       schSectionName="power-management"
       resistance="100k"
       tolerance="5%"
@@ -574,8 +625,8 @@ export const PowerCircuit = () => (
     />
     <B3U_1000P
       name="SW1"
-      schX={0.7}
-      schY={0.1}
+      schX={-11.8}
+      schY={11}
       schSectionName="power-management"
       pcbX={-19}
       pcbY={-1}
@@ -784,21 +835,26 @@ export const PowerCircuit = () => (
     <trace from=".R72 > .pin1" to="net.BAT_GATE" />
     <trace from=".R72 > .pin2" to="net.BAT_COMMON" />
     <trace from=".Q22 > .C" to="net.BAT_GATE" />
-    <trace from=".Q22 > .E" to="net.GND" routingPhaseIndex={1} />
+    <trace from=".Q22 > .E" to="net.CELL_NEG" />
     <trace from=".R73 > .pin1" to="net.BAT_FUSED" />
     <trace from=".R73 > .pin2" to="net.BAT_SENSE" />
     <trace from=".R74 > .pin1" to="net.BAT_SENSE" />
-    <trace from=".R74 > .pin2" to="net.GND" routingPhaseIndex={1} />
+    <trace from=".R74 > .pin2" to="net.CELL_NEG" />
     <trace from=".Q22 > .B" to="net.BAT_SENSE" />
     <trace from=".D21 > .pin1" to="net.BAT_SENSE" />
-    <trace from=".D21 > .pin2" to="net.GND" routingPhaseIndex={1} />
+    <trace from=".D21 > .pin2" to="net.CELL_NEG" />
     <trace from=".J2 > .NTC" to=".U2 > .NTC" />
     <trace
       from=".J2 > .BAT_NEG"
-      to="net.GND"
+      to="net.CELL_NEG"
       routingPhaseIndex={1}
       thickness="0.8mm"
     />
+    <trace from=".J2 > .NTC_RETURN" to="net.GND" />
+    {/* Offboard TH1 is electrically insulated from the cell can and terminals:
+        Eaton NRL3104F3380B1F, 10k +/-1%, B25/50=3380K +/-1%, cell-attached.
+        Its two leads connect ONLY to J2.2 NTC and J2.4 NTC_RETURN.
+        Four wires are mandatory: joining NTC_RETURN to CELL_NEG bypasses PCM. */}
     <trace from=".U2 > .VBAT" to="net.VBAT" thickness="0.8mm" />
     <trace from=".C6 > .pin1" to="net.VBAT" thickness="0.5mm" />
     <trace

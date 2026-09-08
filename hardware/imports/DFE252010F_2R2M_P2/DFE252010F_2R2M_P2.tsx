@@ -1,61 +1,14 @@
 import objPath from "./DFE252010F_2R2M_P2.obj";
 import stepPath from "./DFE252010F_2R2M_P2.step";
-import type { ChipProps } from "@tscircuit/props";
+import type { InductorProps } from "@tscircuit/props";
 
-const pinLabels = {
-  pin1: ["pin1"],
-  pin2: ["pin2"],
-} as const;
-
-export const DFE252010F_2R2M_P2 = (props: ChipProps<typeof pinLabels>) => {
+export const DFE252010F_2R2M_P2 = (
+  props: Omit<InductorProps, "inductance">,
+) => {
   return (
-    <chip
-      pinLabels={pinLabels}
-      symbol={
-        <symbol>
-          <port
-            name="pin2"
-            pinNumber={2}
-            aliases={["2"]}
-            direction="right"
-            schX={0.4}
-            schY={0}
-            schStemLength={0.08}
-          />
-          <port
-            name="pin1"
-            pinNumber={1}
-            aliases={["1"]}
-            direction="left"
-            schX={-0.4}
-            schY={0}
-            schStemLength={0.08}
-          />
-          <schematicpath
-            svgPath="M -0.32 0.0004 A 0.08 0.08 0 1 0 -0.16 -0.0004"
-            strokeColor="#880000"
-          />
-          <schematicpath
-            svgPath="M -0.16 0.0004 A 0.08 0.08 0 1 0 0 -0.0004"
-            strokeColor="#880000"
-          />
-          <schematicpath
-            svgPath="M 0.16 0.0004 A 0.08 0.08 0 1 0 0.32 -0.0004"
-            strokeColor="#880000"
-          />
-          <schematicpath
-            svgPath="M 0 0.0004 A 0.08 0.08 0 1 0 0.16 -0.0004"
-            strokeColor="#880000"
-          />
-          <schematictext
-            text="{NAME}"
-            schX={-0.18}
-            schY={0.22}
-            fontSize={0.12}
-          />
-          <schematictext text="2.2uH" schX={-0.2} schY={-0.22} fontSize={0.1} />
-        </symbol>
-      }
+    <inductor
+      inductance="2.2uH"
+      maxCurrentRating="2.3A"
       supplierPartNumbers={{
         jlcpcb: ["C488330"],
       }}

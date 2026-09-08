@@ -15,15 +15,17 @@
     "snapshot": "tsci snapshot src/index.circuit.tsx",
     "snapshot:update": "tsci snapshot src/index.circuit.tsx --update",
     "start": "tsci dev src/index.circuit.tsx",
+    "artifacts": "bun scripts/export-artifacts.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
-    "tscircuit": "latest",
+    "tscircuit": "0.0.2464",
     "typescript": "^5.0.0"
   },
   "dependencies": {
     "@tsci/tscircuit.ti": "1.0.102",
-    "@tscircuit/props": "0.0.644"
+    "@tscircuit/props": "0.0.644",
+    "react": "19.2.8"
   }
 }

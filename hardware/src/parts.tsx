@@ -150,6 +150,7 @@ const danGroundPads = danInnerOffsets.flatMap((x) =>
     .map((y) => ({ x, y })),
 );
 
+// Ground labels occupy the outer bands; the signal rows remain centered.
 export const DANF10N = (props: ChipProps<typeof danF10nLabels>) => (
   <chip
     pinLabels={danF10nLabels}
@@ -173,6 +174,8 @@ export const DANF10N = (props: ChipProps<typeof danF10nLabels>) => (
       topSide: danF10nGroundPins.slice(0, 40),
       bottomSide: danF10nGroundPins.slice(40),
     }}
+    schWidth={8.2}
+    schHeight={5.6}
     manufacturerPartNumber="DAN-F10N-00B"
     supplierPartNumbers={{ digikey: ["672-DAN-F10N-00B-ND"] }}
     footprint={
@@ -324,17 +327,75 @@ export const PeripheralInputBuffer = (
   />
 );
 
-// Symbol pins are A-K; physical MBR0530T1G pads are K-A.
+// onsemi MBR0530T1/D Rev9 (October 2024), pp1-2,4: SOD-123, 30 V,
+// 0.5 A at TL=100 C; physical pin1 K (stripe), pin2 A. Keep that numbering
+// in the symbol, source ports, and footprint rather than builtin A1/K2 artwork.
 export const EpaperChargePumpDiode = (props: DiodeProps) => (
   <diode
     {...props}
     schottky
+    pinLabels={{ pin1: ["cathode", "neg"], pin2: ["anode", "pos"] }}
+    datasheetUrl="https://www.onsemi.com/pdf/datasheet/mbr0530t1-d.pdf"
+    symbol={
+      <symbol>
+        <port
+          name="cathode"
+          pinNumber={1}
+          aliases={["neg"]}
+          direction="left"
+          schX={-0.8}
+          schY={0}
+          schStemLength={0}
+        />
+        <port
+          name="anode"
+          pinNumber={2}
+          aliases={["pos"]}
+          direction="right"
+          schX={0.8}
+          schY={0}
+          schStemLength={0}
+        />
+        <schematicpath
+          points={[
+            { x: -0.8, y: 0 },
+            { x: -0.18, y: 0 },
+          ]}
+        />
+        <schematicpath
+          points={[
+            { x: 0.18, y: 0 },
+            { x: 0.8, y: 0 },
+          ]}
+        />
+        <schematicpath
+          points={[
+            { x: -0.3, y: 0.14 },
+            { x: -0.3, y: 0.22 },
+            { x: -0.18, y: 0.22 },
+            { x: -0.18, y: -0.22 },
+            { x: -0.06, y: -0.22 },
+            { x: -0.06, y: -0.14 },
+          ]}
+        />
+        <schematicpath
+          points={[
+            { x: 0.18, y: -0.22 },
+            { x: -0.18, y: 0 },
+            { x: 0.18, y: 0.22 },
+            { x: 0.18, y: -0.22 },
+          ]}
+        />
+        <schematictext text={props.name} schX={0} schY={0.5} fontSize={0.18} />
+        <schematictext text="MBR0530T1G" schX={0} schY={-0.5} fontSize={0.16} />
+      </symbol>
+    }
     manufacturerPartNumber="MBR0530T1G"
     supplierPartNumbers={{ jlcpcb: ["C82046"] }}
     footprint={
       <footprint>
         <smtpad
-          portHints={["pin2", "cathode"]}
+          portHints={["pin1", "cathode"]}
           pcbX="-1.65mm"
           pcbY="0mm"
           width="1.2mm"
@@ -342,7 +403,7 @@ export const EpaperChargePumpDiode = (props: DiodeProps) => (
           shape="rect"
         />
         <smtpad
-          portHints={["pin1", "anode"]}
+          portHints={["pin2", "anode"]}
           pcbX="1.65mm"
           pcbY="0mm"
           width="1.2mm"
@@ -430,49 +491,6 @@ export const MicroSdEsdArray = (props: ChipProps<typeof microSdEsdLabels>) => (
   />
 );
 
-const batteryLabels = {
-  pin1: ["BAT_POS"],
-  pin2: ["NTC"],
-  pin3: ["BAT_NEG"],
-} as const;
-
-export const BatteryConnector = (props: ChipProps<typeof batteryLabels>) => (
-  <chip
-    pinLabels={batteryLabels}
-    manufacturerPartNumber="B3B-PH-K-S(LF)(SN)"
-    supplierPartNumbers={{ jlcpcb: ["C131339"] }}
-    footprint={
-      <footprint insertionDirection="from_above">
-        <platedhole
-          portHints={["pin1"]}
-          pcbX="-2mm"
-          pcbY="0mm"
-          holeDiameter="0.75mm"
-          outerDiameter="1.4mm"
-          shape="circle"
-        />
-        <platedhole
-          portHints={["pin2"]}
-          pcbX="0mm"
-          pcbY="0mm"
-          holeDiameter="0.75mm"
-          outerDiameter="1.4mm"
-          shape="circle"
-        />
-        <platedhole
-          portHints={["pin3"]}
-          pcbX="2mm"
-          pcbY="0mm"
-          holeDiameter="0.75mm"
-          outerDiameter="1.4mm"
-          shape="circle"
-        />
-      </footprint>
-    }
-    {...props}
-  />
-);
-
 const swdLabels = {
   pin1: ["VTREF"],
   pin2: ["SWDIO"],
@@ -486,9 +504,17 @@ const swdLabels = {
   pin10: ["RESET"],
 } as const;
 
+// Samtec FTSH drawing Rev BY, pp1,3: 2x5, 1.27 mm pitch, -01 3.05 mm
+// mating posts, -L 10 uin Au contact / matte-Sn tail, -K keyed housing.
+// -K is a housing key, NOT an omitted pin 7; pin7 and pin8 remain electrically NC.
+// Samtec FTSH THT catalog F-226 p1: -55 to +125 C; 280 VAC/396 VDC
+// component rating, 3.4 A/contact with two powered pins when mated to CLP.
+// This board's VTREF is a 3.3 V reference, not a target-power input.
 export const SwdHeader = (props: ChipProps<typeof swdLabels>) => (
   <chip
     pinLabels={swdLabels}
+    noConnect={["KEY", "NC"]}
+    datasheetUrl="https://suddendocs.samtec.com/prints/ftsh-1xx-xx-xxx-d-xxx-xx-mkt.pdf"
     manufacturerPartNumber="FTSH-105-01-L-D-K"
     supplierPartNumbers={{ digikey: ["SAM8798-ND"] }}
     footprint={
@@ -585,11 +611,15 @@ const devLabels = {
   pin10: ["SPI_MISO"],
 } as const;
 
+// Wurth 61301011121 Rev003.001 (2025-07-22), pp1-2: 1x10 THT,
+// 2.54 mm pitch, 1.10 mm finished holes; 3 A/250 VAC component rating,
+// -40 to +105 C, gold-plated copper-alloy contacts. Locus signals remain 3.3 V.
 export const DevelopmentHeader = (props: ChipProps<typeof devLabels>) => (
   <chip
     pinLabels={devLabels}
     manufacturerPartNumber="61301011121"
     supplierPartNumbers={{ digikey: ["732-2670-ND"] }}
+    datasheetUrl="https://www.we-online.com/components/products/datasheet/61301011121.pdf"
     footprint={
       <footprint insertionDirection="from_above">
         {Array.from({ length: 10 }, (_, index) => (
@@ -598,7 +628,7 @@ export const DevelopmentHeader = (props: ChipProps<typeof devLabels>) => (
               portHints={[`pin${index + 1}`]}
               pcbX={`${(index - 4.5) * 2.54}mm`}
               pcbY="0mm"
-              holeDiameter="1mm"
+              holeDiameter="1.1mm"
               outerDiameter="1.7mm"
               shape="circle"
             />
@@ -617,43 +647,49 @@ const crystalLabels = {
   pin4: ["CASE2"],
 } as const;
 
+// Abracon ABM11W Rev10.06.2020, pp1-2,5: 32 MHz, CL=8 pF,
+// D1X = -40 to +85 C, +/-10 ppm initial, +/-20 ppm temperature stability.
+// ESR <=50 ohm, drive 10 uW typical/100 uW max; T3 = 3000/reel.
+// Top-view land numbering mirrors the datasheet bottom view: 2 and 4 are GND.
 export const MainCrystal = (props: ChipProps<typeof crystalLabels>) => (
   <chip
     pinLabels={crystalLabels}
     manufacturerPartNumber="ABM11W-32.0000MHZ-8-D1X-T3"
     supplierPartNumbers={{ jlcpcb: ["C5189005"] }}
+    displayName="32 MHz / 8 pF"
+    datasheetUrl="https://abracon.com/Resonators/ABM11W.pdf"
     footprint={
       <footprint>
         <smtpad
           portHints={["pin1"]}
-          pcbX="-0.7mm"
-          pcbY="0.55mm"
-          width="0.65mm"
-          height="0.55mm"
+          pcbX="-0.6375mm"
+          pcbY="-0.4875mm"
+          width="0.875mm"
+          height="0.775mm"
           shape="rect"
         />
         <smtpad
           portHints={["pin2"]}
-          pcbX="-0.7mm"
-          pcbY="-0.55mm"
-          width="0.65mm"
-          height="0.55mm"
+          pcbX="0.6375mm"
+          pcbY="-0.4875mm"
+          width="0.875mm"
+          height="0.775mm"
           shape="rect"
         />
         <smtpad
           portHints={["pin3"]}
-          pcbX="0.7mm"
-          pcbY="-0.55mm"
-          width="0.65mm"
-          height="0.55mm"
+          pcbX="0.6375mm"
+          pcbY="0.4875mm"
+          width="0.875mm"
+          height="0.775mm"
           shape="rect"
         />
         <smtpad
           portHints={["pin4"]}
-          pcbX="0.7mm"
-          pcbY="0.55mm"
-          width="0.65mm"
-          height="0.55mm"
+          pcbX="-0.6375mm"
+          pcbY="0.4875mm"
+          width="0.875mm"
+          height="0.775mm"
           shape="rect"
         />
       </footprint>

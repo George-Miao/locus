@@ -14,12 +14,15 @@ importers:
       '@tscircuit/props':
         specifier: 0.0.644
         version: 0.0.644(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.2.8)(zod@3.25.76)
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
     devDependencies:
       '@types/react':
         specifier: ^19.2.18
         version: 19.2.18
       tscircuit:
-        specifier: latest
+        specifier: 0.0.2464
         version: 0.0.2464(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(bun-match-svg@0.0.17(typescript@5.9.3))(looks-same@9.0.1)(three@0.179.1)(typescript@5.9.3)
       typescript:
         specifier: ^5.0.0

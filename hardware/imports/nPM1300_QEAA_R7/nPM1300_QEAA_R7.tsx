@@ -43,6 +43,11 @@ const pinAttributes = {
   pin33: { requiresGround: true },
 } as const;
 
+// Assembly constraint: accept nPM1300 revision 2, build QEAA-D00 only.
+// The orderable MPN does not encode die revision; verify lot marking at receipt.
+// Nordic Rev1 erratum 36 limits PCM release to 0.95*VTERM. Do not raise the
+// P45B charging voltage to work around it. Rev2 fixes that release limitation.
+// https://docs.nordicsemi.com/r/bundle/errata_npm1300_rev2/page/err/npm1300/rev2/latest/err_300.html
 
 export const nPM1300_QEAA_R = (props: ChipProps<typeof pinLabels>) => {
   return (

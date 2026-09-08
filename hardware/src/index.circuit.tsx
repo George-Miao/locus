@@ -40,6 +40,7 @@ const routedNets = [
   ["SD_SCK", 13],
   ["SD_MOSI", 13],
   ["SD_MISO", 13],
+  ["SD_MISO_CARD", 13],
   ["SD_CS", 13],
   ["SD_DETECT", 13],
   ["EPD_SCK", 11],
@@ -131,12 +132,12 @@ const mountingHolePositions = [
 ] as const;
 
 const railTestPoints = [
-  ["TP1", "net.GND", -20, -38, -7],
-  ["TP2", "net.VBUS_USB", -16, -38, -3.5],
-  ["TP3", "net.VBAT", -12, -38, 0],
-  ["TP4", "net.VSYS", -8, -38, 3.5],
-  ["TP5", "net.V3V3", -4, -38, 7],
-  ["TP6", "net.VPERIPH", 0, -38, 10.5],
+  ["TP1", "net.GND", -20, -38],
+  ["TP2", "net.VBUS_USB", -16, -38],
+  ["TP3", "net.VBAT", -12, -38],
+  ["TP4", "net.VSYS", -8, -38],
+  ["TP5", "net.V3V3", -4, -38],
+  ["TP6", "net.VPERIPH", 0, -38],
 ] as const;
 
 const criticalRouteConnections = [
@@ -169,11 +170,32 @@ const criticalRouteConnections = [
   ".R23 > .pin1",
 ] as const;
 
+const schematicSheet = { width: 485, height: 380 } as const;
+// tscircuit schematic coordinates use a 1.1-unit, 10.16 mm resistor span.
+const schematicUnitsPerMm = 1.1 / 10.16;
+const frame = {
+  left: -(schematicSheet.width / 2 - 5) * schematicUnitsPerMm,
+  right: (schematicSheet.width / 2 - 5) * schematicUnitsPerMm,
+  top: (schematicSheet.height / 2 - 5) * schematicUnitsPerMm,
+  bottom: -(schematicSheet.height / 2 - 5) * schematicUnitsPerMm,
+};
+const columns = { powerRight: frame.left + 16, logicRight: frame.left + 37 };
+const rows = {
+  powerBottom: frame.top - 11,
+  batteryBottom: frame.top - 27,
+  coreBottom: frame.top - 14,
+  testsBottom: frame.top - 16,
+  gnssBottom: frame.top - 27,
+  radioBottom: frame.top - 7,
+  expansionBottom: frame.top - 13,
+  usbBottom: frame.top - 21,
+};
+
 export default () => (
   <board
     title="Locus"
-    schX={0.45}
-    schY={-4.4}
+    schX={0}
+    schY={0}
     width="47mm"
     height="125mm"
     material="fr4"
@@ -202,21 +224,48 @@ export default () => (
       displayName="Locus"
       sheetIndex={0}
       sheetSize="ANSI_B"
-      sheetWidth="485mm"
-      sheetHeight="470mm"
+      sheetWidth={`${schematicSheet.width}mm`}
+      sheetHeight={`${schematicSheet.height}mm`}
     />
-    {/* Join the section dividers to the inner sheet border. */}
-    <group name="SectionDividerEnds" schSheetName="Main">
+    {/* Component schSectionName values control placement. Draw all borders and
+        headings here so automatic section bounds cannot leave broken lines. */}
+    <group name="SchematicFrame" schSheetName="Main">
       {[
-        [-26.16358, 0.95, -24.565, 0.95],
-        [24.60044, 0.95, 25.26358, 0.95],
-        [-26.16358, 8.75, -24.565, 8.75],
-        [-26.16358, 17.37027, -24.565, 17.37027],
-        [-8.46175, 28.525, -8.46175, 29.30157],
-        [15.41206, 28.525, 15.41206, 29.30157],
-        [24.60044, 20.6557, 25.26358, 20.6557],
-        [-26.16358, -12.815, -12.79013, -12.815],
-        [14.04353, -12.815, 25.26358, -12.815],
+        [frame.left, rows.powerBottom, columns.powerRight, rows.powerBottom],
+        [
+          frame.left,
+          rows.batteryBottom,
+          columns.powerRight,
+          rows.batteryBottom,
+        ],
+        [
+          columns.powerRight,
+          rows.coreBottom,
+          columns.logicRight,
+          rows.coreBottom,
+        ],
+        [
+          columns.powerRight,
+          rows.testsBottom,
+          columns.logicRight,
+          rows.testsBottom,
+        ],
+        [
+          columns.powerRight,
+          rows.gnssBottom,
+          columns.logicRight,
+          rows.gnssBottom,
+        ],
+        [columns.logicRight, rows.radioBottom, frame.right, rows.radioBottom],
+        [
+          columns.logicRight,
+          rows.expansionBottom,
+          frame.right,
+          rows.expansionBottom,
+        ],
+        [columns.logicRight, rows.usbBottom, frame.right, rows.usbBottom],
+        [columns.powerRight, frame.top, columns.powerRight, frame.bottom],
+        [columns.logicRight, frame.top, columns.logicRight, frame.bottom],
       ].map(([x1, y1, x2, y2], index) => (
         <Fragment key={index}>
           <schematicline
@@ -230,6 +279,61 @@ export default () => (
           />
         </Fragment>
       ))}
+      {(
+        [
+          ["Power Management", frame.left + 0.4, frame.top - 0.5],
+          [
+            "Battery Protection and Temperature",
+            frame.left + 0.4,
+            rows.powerBottom - 0.35,
+          ],
+          [
+            "GDEY0213B74 - 2.13 inch, 122 x 250",
+            frame.left + 0.4,
+            rows.batteryBottom - 0.35,
+          ],
+          ["nRF52840 Core", columns.powerRight + 0.4, frame.top - 0.5],
+          [
+            "Production Test Points",
+            columns.powerRight + 0.4,
+            rows.coreBottom - 0.35,
+          ],
+          [
+            "DAN-F10N GNSS Receiver",
+            columns.powerRight + 0.4,
+            rows.testsBottom - 0.35,
+          ],
+          [
+            "E-paper Bias Generator",
+            columns.powerRight + 0.4,
+            rows.gnssBottom - 0.35,
+          ],
+          ["2.4 GHz Radio", columns.logicRight + 0.4, frame.top - 0.5],
+          [
+            "Programming and Expansion",
+            columns.logicRight + 0.4,
+            rows.radioBottom - 0.35,
+          ],
+          [
+            "USB-C Input and Protection",
+            columns.logicRight + 0.4,
+            rows.expansionBottom - 0.35,
+          ],
+          ["microSD Storage", columns.logicRight + 0.4, rows.usbBottom - 0.35],
+        ] as const
+      )
+        // The sheet-bounds calculation treats text positions as centers.
+        .map(([text, schX, schY]) => (
+          <Fragment key={text}>
+            <schematictext
+              text={text}
+              schX={schX + text.length * 0.05}
+              schY={schY}
+              anchor="top_center"
+              fontSize={0.18}
+            />
+          </Fragment>
+        ))}
     </group>
     {routedNets.map(([name, routingPhaseIndex]) => (
       <Fragment key={name}>
@@ -385,11 +489,7 @@ export default () => (
       fontSize="0.55mm"
     />
     <group name="ProductionTests" schSheetName="Main">
-      <schematicsection
-        name="test-points"
-        displayName="Production Test Points"
-      />
-      {railTestPoints.map(([name, target, pcbX, pcbY, schX]) => (
+      {railTestPoints.map(([name, target, pcbX, pcbY], index) => (
         <testpoint
           key={name}
           name={name}
@@ -398,8 +498,8 @@ export default () => (
           padDiameter="1.5mm"
           pcbX={pcbX}
           pcbY={pcbY}
-          schX={schX}
-          schY={3.5}
+          schX={columns.powerRight + 1.4 + index * 3.64}
+          schY={rows.testsBottom + 0.7}
           schSheetName="Main"
           connections={{ pin1: target }}
         />
