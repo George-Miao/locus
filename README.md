@@ -13,6 +13,9 @@ This repository is a development design, not a manufacturing release.
 - Host tests pass, and the embedded release target builds with the locked dependencies.
 - The firmware display driver still describes Waveshare V4 behavior. Compatibility with GDEY0213B74 has not been verified on hardware.
 - Watchdog timing, shutdown behavior, charging configuration, RF layout, and physical operation need further validation. See [DESIGN.md](DESIGN.md) for known limits.
+- The battery design uses a bare Molicel P45B, onboard PCM protection, and a separate cell-mounted NTC return. Charging remains disabled until assembly validation; the staged 100 mA profile is not a commissioned full-cycle charger.
+
+Generated deliverables: [BOM](hardware/BOM.csv), [ERC report](hardware/reports/erc.json), and [change log](CHANGELOG.md). See [DESIGN.md](DESIGN.md) for the protection, leakage, capacitor-bias, RF and manufacturing release gates.
 
 ## Repository layout
 
@@ -35,51 +38,26 @@ Install Nix with flakes enabled. From the repository root:
 nix develop
 ```
 
-The shell provides Rust with the `thumbv7em-none-eabihf` target, Cargo tools, probe-rs, Node.js, pnpm, Bun, tscircuit, and serial tools. If you use direnv, review `.envrc` before running `direnv allow`.
+Nix provides the Rust and JavaScript toolchains. Install hardware dependencies with `pnpm install --frozen-lockfile` inside `hardware/`. This installs the project's only tscircuit CLI, pinned to `0.0.2464` in `hardware/package.json`. Use `pnpm exec tsci` or the package scripts to run that installation. Nix does not install or download another copy.
 
-The Nix `tsci` wrapper and the hardware project's CLI have separate versions. Use `pnpm exec tsci` inside `hardware/` for project commands. The pnpm lockfile fixes the resolved dependencies even though the manifest uses `latest` for tscircuit.
-
-## Host tool
-
-Run these commands from `firmware/`, inside the development shell:
-
-```sh
-cargo test --locked
-cargo run --locked --bin locus-host -- --help
-```
-
-Monitor a receiver, with a port name that matches your system:
-
-```sh
-cargo run --locked --bin locus-host -- /dev/ttyACM0 38400
-```
-
-Serial mode sends a RAM-only receiver configuration. It selects 5 Hz UBX-NAV-PVT output and disables NMEA output. It waits for an acknowledgement; it is not a passive serial monitor.
-
-Recover records from a copied microSD log:
-
-```sh
-cargo run --locked --bin locus-host -- --file GNSSLOG.BIN
-```
-
-The decoder validates record checksums, skips corrupt or incomplete bytes, and reports the number of recovered records.
-
-## Embedded firmware
+## Firmware
 
 From `firmware/`, inside the development shell:
 
 ```sh
-cargo build --locked --release --target thumbv7em-none-eabihf \
-  --no-default-features --features embedded --bin embed
+cargo build --locked \
+  --release \
+  --no-default-features \
+  --target thumbv7em-none-eabihf \
+  --features embedded \
+  --bin embed
 ```
 
 This is the full form of the local `cargo embed` alias. The alias builds firmware; it does not flash a board. Its name also conflicts with an installed probe-rs subcommand, so the full command avoids that ambiguity.
 
-The embedded build uses the current Embassy configuration, interrupt, and task-spawn APIs, with the Cortex-M single-core critical-section implementation. A successful build does not establish safe operation on hardware; the known runtime risks in [DESIGN.md](DESIGN.md) remain.
+`firmware/memory.x` uses flash from address zero, with 1 MiB of flash and 256 KiB of RAM.
 
-`firmware/memory.x` uses flash from address zero, with 1 MiB of flash and 256 KiB of RAM. It does not reserve a SoftDevice or USB bootloader region. Do not flash it onto a board whose installed bootloader must be preserved without first changing and checking the memory layout.
-
-## Schematic workflow
+## Hardware
 
 From `hardware/`, inside the development shell:
 
@@ -87,22 +65,11 @@ From `hardware/`, inside the development shell:
 pnpm install --frozen-lockfile
 pnpm run typecheck
 pnpm exec tsci check netlist src/index.circuit.tsx
-pnpm exec tsci snapshot src/index.circuit.tsx --schematic-only --update
+pnpm run artifacts
 ```
 
-Open `hardware/src/__snapshots__/index.circuit-schematic.snap.svg` from the repository root to inspect the result. Change TSX source, not the generated SVG.
+Open `hardware/src/__snapshots__/index.circuit-schematic.snap.svg` from the repository root to inspect the result.
 
-Do not run a full PCB build or enable autorouting during schematic work. Netlist checks and a readable schematic do not prove physical pin mapping, RF performance, electrical safety, or manufacturability.
+`pnpm run artifacts` uses the same pinned tscircuit package to regenerate the schematic SVG, `BOM.csv`, `dist/src/index/circuit.json`, and `reports/erc.json`. It explicitly disables PCB generation. The BOM combines live source-component data with reviewed manufacturer and offboard-assembly metadata in `hardware/bom-metadata.json`. A zero-error ERC result is not a physical safety or manufacturing approval.
 
-## Validation status
-
-Checks run during documentation preparation:
-
-| Check                              | Result                                            |
-| ---------------------------------- | ------------------------------------------------- |
-| Host Rust tests                    | 24 library tests and 1 host-tool test passed      |
-| Hardware TypeScript check          | Passed                                            |
-| Native-system Nix flake evaluation | Passed                                            |
-| Embedded release build             | Passed; two existing unused-`mut` warnings remain |
-
-The panel update also passed a schematic netlist check with zero reported errors and warnings. All 24 panel pins and the boost control nodes were checked against the generated netlist. No physical hardware test or full PCB build is implied by these results.
+In the dev viewer, select `dist/src/index/circuit.json` and the **Schematic** tab. Run `pnpm run artifacts` after source changes, then reload the viewer. The viewer and SVG use the same generated circuit data.
