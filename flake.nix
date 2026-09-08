@@ -48,26 +48,6 @@
               "thumbv7em-none-eabihf"
             ];
           };
-          # tscircuit is not in nixpkgs. pnpm fetches this pinned CLI into its
-          # user cache on first use.
-          tscircuitVersion = "0.0.2465";
-          tsci = pkgs.writeShellApplication {
-            name = "tsci";
-            runtimeInputs = with pkgs; [
-              nodejs
-              pnpm
-            ];
-            text = ''
-              exec pnpm --silent dlx "tscircuit@${tscircuitVersion}" "$@"
-            '';
-          };
-          tscircuitCli = pkgs.symlinkJoin {
-            name = "tscircuit-${tscircuitVersion}";
-            paths = [ tsci ];
-            postBuild = ''
-              ln -s tsci "$out/bin/tscircuit"
-            '';
-          };
           uf2conv = pkgs.writeShellApplication {
             name = "uf2conv";
             text = ''
@@ -83,7 +63,6 @@
               rustToolchain
               nodejs
               pnpm
-              tscircuitCli
               uf2conv
               cargo-binutils
               cargo-generate
