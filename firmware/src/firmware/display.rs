@@ -8,7 +8,7 @@ use embassy_nrf::wdt::WatchdogHandle;
 use embassy_nrf::{Peri, peripherals};
 use embassy_time::{Instant, Timer};
 
-use crate::display::v4::Display;
+use crate::display::uc8253::Display;
 use crate::display::{FrameBuffer, Status, StorageState};
 use crate::power::ShutdownError;
 
@@ -50,11 +50,9 @@ pub(super) async fn task(
 }
 
 async fn run(display: &mut Display<'_>) -> Result<(), ShutdownError> {
-    let mut frame = FrameBuffer::new();
-    let mut failure = display.init().await.err().map(|_| ShutdownError::Display);
-    if failure.is_none() {
-        failure = refresh(display, &mut frame).await.err();
-    }
+    let mut previous = FrameBuffer::new();
+    let mut current = FrameBuffer::new();
+    let mut failure = refresh(display, &mut previous, &mut current).await.err();
     loop {
         match select(DISPLAY_SHUTDOWN.wait(), Timer::after_secs(60)).await {
             Either::First(_) => {
@@ -67,7 +65,7 @@ async fn run(display: &mut Display<'_>) -> Result<(), ShutdownError> {
                 return failure.map_or(sleep, Err);
             }
             Either::Second(_) if failure.is_none() => {
-                failure = refresh(display, &mut frame).await.err();
+                failure = refresh(display, &mut previous, &mut current).await.err();
                 if failure.is_some() {
                     defmt::error!("e-paper refresh failed; shutdown will retain VPERIPH");
                 }
@@ -77,13 +75,17 @@ async fn run(display: &mut Display<'_>) -> Result<(), ShutdownError> {
     }
 }
 
-async fn refresh(display: &mut Display<'_>, frame: &mut FrameBuffer) -> Result<(), ShutdownError> {
+async fn refresh(
+    display: &mut Display<'_>,
+    previous: &mut FrameBuffer,
+    current: &mut FrameBuffer,
+) -> Result<(), ShutdownError> {
     let storage = match STORAGE_STATE.load(Ordering::Relaxed) {
         1 => StorageState::Ready,
         2 => StorageState::Fault,
         _ => StorageState::Missing,
     };
-    frame.draw_status(Status {
+    current.draw_status(Status {
         fix: FIX.load(Ordering::Relaxed),
         satellites: SATELLITES.load(Ordering::Relaxed),
         records: WRITTEN.load(Ordering::Relaxed),
@@ -93,12 +95,15 @@ async fn refresh(display: &mut Display<'_>, frame: &mut FrameBuffer) -> Result<(
         uptime_seconds: Instant::now().as_secs(),
         power_ok: POWER_OK.load(Ordering::Relaxed),
     });
-    display
-        .start_full_refresh(frame)
-        .await
-        .map_err(|_| ShutdownError::Display)?;
-    display
-        .wait_refresh()
-        .await
-        .map_err(|_| ShutdownError::Display)
+    display.init().await.map_err(|_| ShutdownError::Display)?;
+    let update = async {
+        display.start_full_refresh(previous, current).await?;
+        display.wait_refresh().await
+    }
+    .await;
+    let power_off = display.power_off().await;
+    update.map_err(|_| ShutdownError::Display)?;
+    power_off.map_err(|_| ShutdownError::Display)?;
+    core::mem::swap(previous, current);
+    Ok(())
 }

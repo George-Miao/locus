@@ -1,0 +1,673 @@
+{
+  "project": "Locus",
+  "mode": "schematic-only",
+  "tscircuit": "0.0.2464",
+  "counts": {
+    "components": 122,
+    "ports": 563,
+    "nets": 60,
+    "bomRows": 124,
+    "errors": 0,
+    "warnings": 93,
+    "renderDiagnostics": 0
+  },
+  "checks": [
+    {
+      "name": "BUCK2 switch connects to L2",
+      "passed": true
+    },
+    {
+      "name": "BUCK2 output, feedback, and capacitor share V3V3",
+      "passed": true
+    },
+    {
+      "name": "BUCK2 output capacitor returns to GND",
+      "passed": true
+    },
+    {
+      "name": "TPS628502 switch connects to L20",
+      "passed": true
+    },
+    {
+      "name": "Peripheral output network shares VPERIPH",
+      "passed": true
+    },
+    {
+      "name": "Local peripheral output capacitors return to GND",
+      "passed": true
+    },
+    {
+      "name": "TPS628502 feedback selects 3.014 V nominal",
+      "passed": true
+    },
+    {
+      "name": "TPS628502 passive range and operating mode are preserved",
+      "passed": true
+    },
+    {
+      "name": "VPERIPH capacitor inventory totals 97.7 uF nominal",
+      "passed": true
+    },
+    {
+      "name": "U20 enable branch shows VPERIPH_EN",
+      "passed": true
+    },
+    {
+      "name": "GNSS supply branch shows VPERIPH",
+      "passed": true
+    },
+    {
+      "name": "PMIC GPIO1 controls VPERIPH enable with default-off pull-down",
+      "passed": true
+    },
+    {
+      "name": "BUCK1 and BUCK2 straps are preserved",
+      "passed": true
+    },
+    {
+      "name": "Shared I2C uses P0.26/P0.27 and 4.7k pull-ups to V3V3",
+      "passed": true
+    },
+    {
+      "name": "LPS25HBTR physical pins and I2C straps select 7-bit address 0x5c",
+      "passed": true
+    },
+    {
+      "name": "LPS25HBTR unused output pin 7 INT_DRDY stays intentionally open",
+      "passed": true
+    },
+    {
+      "name": "LPS25HBTR retains both 100nF supply bypasses",
+      "passed": true
+    },
+    {
+      "name": "Protected USB VBUS remains the MCU USB supply",
+      "passed": true
+    },
+    {
+      "name": "Raytac VDDH and DCCH pads stay unconnected",
+      "passed": true
+    },
+    {
+      "name": "C40 remains 4.7 uF",
+      "passed": true
+    },
+    {
+      "name": "Display bias capacitor and inductor ratings are preserved",
+      "passed": true
+    },
+    {
+      "name": "Panel logic supplies share VPERIPH",
+      "passed": true
+    },
+    {
+      "name": "Panel SPI selection and VSS are grounded",
+      "passed": true
+    },
+    {
+      "name": "Boost gate, drain, and source are separate nodes",
+      "passed": true
+    },
+    {
+      "name": "Raytac normal-voltage and USB pad numbers match their nets",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 2 connects to EPD_GDR",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 3 connects to EPD_RESE",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 5 connects to EPD_VSH2",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 8 connects to GND",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 9 connects to EPD_BUSY",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 10 connects to EPD_RESET_BUFFERED",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 11 connects to EPD_DC_BUFFERED",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 12 connects to EPD_CS_BUFFERED",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 13 connects to EPD_SCK_BUFFERED",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 14 connects to EPD_MOSI_BUFFERED",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 15 connects to VPERIPH",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 16 connects to VPERIPH",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 17 connects to GND",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 18 connects to EPD_VDD",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 19 connects to GND",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 20 connects to EPD_VSH1",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 21 connects to EPD_PREVGH",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 22 connects to EPD_VSL",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 23 connects to EPD_PREVGL",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 contact 24 connects to EPD_VCOM",
+      "passed": true
+    },
+    {
+      "name": "C47 bypasses EPD_VSH2 to GND",
+      "passed": true
+    },
+    {
+      "name": "C34 bypasses EPD_VDD to GND",
+      "passed": true
+    },
+    {
+      "name": "C35 bypasses EPD_VSH1 to GND",
+      "passed": true
+    },
+    {
+      "name": "C36 bypasses EPD_PREVGH to GND",
+      "passed": true
+    },
+    {
+      "name": "C37 bypasses EPD_VSL to GND",
+      "passed": true
+    },
+    {
+      "name": "C38 bypasses EPD_PREVGL to GND",
+      "passed": true
+    },
+    {
+      "name": "C39 bypasses EPD_VCOM to GND",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 unused contact 1 stays open",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 unused contact 4 stays open",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 unused contact 6 stays open",
+      "passed": true
+    },
+    {
+      "name": "GDEY037T03 unused contact 7 stays open",
+      "passed": true
+    },
+    {
+      "name": "Q1 uses physical G1/S2/D3 numbering",
+      "passed": true
+    },
+    {
+      "name": "Schottky diodes use physical K1/A2 numbering",
+      "passed": true
+    },
+    {
+      "name": "Fabricated battery lead termination has only positive and ground pins",
+      "passed": true
+    },
+    {
+      "name": "External thermistor is separate from the two-wire pack",
+      "passed": true
+    },
+    {
+      "name": "Obsolete raw-cell PCM parts are absent",
+      "passed": true
+    },
+    {
+      "name": "Reverse-polarity control uses protected pack return",
+      "passed": true
+    },
+    {
+      "name": "PMIC warning has a real external pull-up",
+      "passed": true
+    },
+    {
+      "name": "Reverse-polarity PMOS path remains fused",
+      "passed": true
+    },
+    {
+      "name": "SD MISO translator supplies and direction are correct",
+      "passed": true
+    },
+    {
+      "name": "Raw SD MISO is isolated from the MCU return",
+      "passed": true
+    },
+    {
+      "name": "Isolated SD return has a defined low state",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"J\" prefix is being used with a <chip />, try using it with a <connector /> or <jumper />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"J\" prefix is being used with a <chip />, try using it with a <connector /> or <jumper />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"Q\" prefix is being used with a <chip />, try using it with a <transistor />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"Q\" prefix is being used with a <chip />, try using it with a <transistor />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"Q\" prefix is being used with a <chip />, try using it with a <transistor />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"J\" prefix is being used with a <chip />, try using it with a <connector /> or <jumper />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"J\" prefix is being used with a <chip />, try using it with a <connector /> or <jumper />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"S\" prefix is being used with a <chip />, try using it with a <switch /> or <pushbutton />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"J\" prefix is being used with a <chip />, try using it with a <connector /> or <jumper />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"J\" prefix is being used with a <chip />, try using it with a <connector /> or <jumper />"
+    },
+    {
+      "type": "source_refdes_convention_warning",
+      "message": "The \"Q\" prefix is being used with a <chip />, try using it with a <transistor />"
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#645(from:.J1 > .CC1 to:.U21 > .IO11) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#646(from:.U21 > .IO12 to:.U2 > .CC1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#647(from:.J1 > .CC2 to:.U21 > .IO21) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#648(from:.U21 > .IO22 to:.U2 > .CC2) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#661(from:.F20 > .pin2 to:.D20 > .C) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#662(from:.F20 > .pin2 to:.C1 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#663(from:.U1 > .VBUS to:.C1 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#664(from:.U1 > .VBUS to:.C72 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#665(from:.U21 > .VBUS to:.C73 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#674(from:.U2 > .VBUSOUT to:.C5 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#689(from:.J2 > .BAT_POS to:.F21 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#709(from:.TH1 > .NTC to:.U2 > .NTC) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#723(from:.U2 > .SHPHLD to:.SW1 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#725(from:.U2 > .VSET1 to:.R1 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#726(from:.U2 > .VSET2 to:.R2 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#727(from:.U2 > .SW2 to:.L2 > .pin2) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#731(from:.U20 > .VIN to:.C70 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#749(from:.U20 > .SW to:.L20 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#750(from:.L20 > .pin2 to:.C71 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#956(from:.U5 > .XL1 to:.X2 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#957(from:.U5 > .XL2 to:.X2 > .pin2) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#958(from:.C28 > .pin1 to:.U5 > .XL1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#960(from:.C29 > .pin1 to:.U5 > .XL2) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#963(from:.SW3 > .CONTACT_1 to:.U5 > .P1_11) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#964(from:.SW3 > .CONTACT_1_DUP to:.U5 > .P1_11) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#991(from:.J6 > .SWDIO to:.U5 > .SWDIO) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#992(from:.J6 > .SWDCLK to:.U5 > .SWDCLK) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#993(from:.J6 > .SWO to:.U5 > .SWO) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2026(from:.U34 > .SD_CS to:.J8 > .DAT3_CS) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2027(from:.U34 > .SD_MOSI to:.J8 > .CMD) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2028(from:.U34 > .SD_SCK to:.J8 > .CLK) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2029(from:.U34 > .SD_MISO to:.J8 > .DAT0) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2030(from:.U34 > .SD_DAT1 to:.J8 > .DAT1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2031(from:.U34 > .SD_DAT2 to:.J8 > .DAT2) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2061(from:.C42 > .pin1 to:.J8 > .VDD) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2062(from:.C42 > .pin2 to:.J8 > .VSS) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2063(from:.C43 > .pin1 to:.J8 > .VDD) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2065(from:.R81 > .pin1 to:.J8 > .DAT1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2067(from:.R82 > .pin1 to:.J8 > .DAT2) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2082(from:.U7 > .VDDIO to:.C88 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_unnamed_trace_warning",
+      "message": "<trace#2083(from:.U7 > .VDD to:.C89 > .pin1) /> is missing a name. Add a name prop to make the trace easier to identify."
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on D20 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on J2 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on TH1 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on Q20 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on Q21 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on Q22 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on J7 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on SW3 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_component_pins_underspecified_warning",
+      "message": "All pins on Q1 are underspecified (no pinAttributes set)"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "J1 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "U1 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "U21 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "D20 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "U2 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "J2 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "TH1 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "Q20 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "Q21 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "Q22 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "U5 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "J6 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "J7 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "SW3 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "U6 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "J5 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "U34 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_power_pin_defined_warning",
+      "message": "Q1 has no pin with requires_power=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "J1 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "D20 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "J2 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "TH1 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "Q20 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "Q21 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "Q22 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "U5 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "J6 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "J7 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "SW3 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "U6 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "J5 has no pin with requires_ground=true"
+    },
+    {
+      "type": "source_no_ground_pin_defined_warning",
+      "message": "Q1 has no pin with requires_ground=true"
+    }
+  ],
+  "renderDiagnostics": [],
+  "layout": {
+    "dividers": 10,
+    "unjoined": [],
+    "overlaps": [],
+    "automaticDividers": 0,
+    "componentOverflows": [],
+    "componentOverlaps": [],
+    "netLabelOverflows": []
+  },
+  "limits": [
+    "Connectivity and metadata checks are not analog simulation or manufacturing approval.",
+    "PCB routing, antenna layout, power transients, off-state leakage, effective capacitance and battery protection recovery require the documented layout/bench checks."
+  ]
+}

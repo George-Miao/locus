@@ -54,6 +54,14 @@
               exec ${pkgs.python3}/bin/python3 ${uf2}/utils/uf2conv.py "$@"
             '';
           };
+          cadPython = pkgs.python314;
+          cadLibraries = with pkgs; [
+            stdenv.cc.cc.lib
+            expat
+            libGL
+            libX11
+            zlib
+          ];
 
         in
         {
@@ -62,9 +70,12 @@
               bun
               rustToolchain
               nodejs
+              cadPython
               pnpm
               uf2conv
               cargo-binutils
+              uv
+              ty
               cargo-generate
               flip-link
               probe-rs-tools
@@ -74,6 +85,15 @@
             nativeBuildInputs = with pkgs; [
               pkg-config
             ];
+
+            UV_PYTHON = "${cadPython}/bin/python3";
+            UV_PYTHON_DOWNLOADS = "never";
+            MPLBACKEND = "Agg";
+
+            # The OpenCascade wheels retain these system-library dependencies.
+            LD_LIBRARY_PATH = pkgs.lib.optionalString pkgs.stdenv.isLinux (
+              pkgs.lib.makeLibraryPath cadLibraries
+            );
 
             buildInputs =
               with pkgs;

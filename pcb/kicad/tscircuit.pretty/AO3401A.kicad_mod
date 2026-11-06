@@ -1,0 +1,138 @@
+(footprint "AO3401A"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -2.5 180)
+		(layer "F.Fab")
+		(uuid "880ee3ea-f503-40b4-baf7-d134f25f2812")
+		(effects
+			(font
+				(size 0.333333 0.333333)
+			)
+		)
+	)
+	(property "Value" "AO3401A"
+		(at 0 -3 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5c0bcf5f-b724-444b-895a-488117137cec")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0afc08eb-f8d1-449d-9173-6f2a67c51aa9")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f5dd197c-8d36-439f-8254-6ffc91f59c55")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C15127"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "75f307e5-5454-4aca-a970-35a73d24f15d")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.7 -1.65)
+		(end 1 -1.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "53e2193e-f7ac-4ac6-8805-96b67c9c0322")
+	)
+	(fp_line
+		(start -0.7 1.65)
+		(end 1 1.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "cd467090-2f19-47d3-b95f-060469e40b78")
+	)
+	(fp_line
+		(start 1 -1.65)
+		(end 1 -0.825)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c913a655-a8db-4175-a8b3-bccecbdb11b8")
+	)
+	(fp_line
+		(start 1 1.65)
+		(end 1 0.825)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "190f1fdc-d11d-4abb-b0cd-de3a14fe9ebe")
+	)
+	(pad "1" smd roundrect
+		(at -1.15 -0.95)
+		(size 1 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.125)
+		(uuid "489aee40-e0a2-4a59-b5f4-6f6646efc102")
+	)
+	(pad "2" smd roundrect
+		(at -1.15 0.95)
+		(size 1 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.125)
+		(uuid "77b35520-435a-4147-b9ca-ce452f8d9b7f")
+	)
+	(pad "3" smd roundrect
+		(at 1.15 0)
+		(size 1 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.125)
+		(uuid "876c1235-99e5-48dd-be92-7acc7abc967b")
+	)
+	(embedded_fonts no)
+	(model "https://modelcdn.tscircuit.com/easyeda_models/assets/C15127.step?uuid=d777607a152f4f3aac9bb0d0c14ed6fd&cachebust_origin="
+		(offset
+			(xyz -0.0000380999999976 0.0000381000000118 -0.050795)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 180 180)
+		)
+	)
+)

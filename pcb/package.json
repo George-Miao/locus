@@ -1,0 +1,33 @@
+{
+  "name": "locus-hardware",
+  "version": "0.1.0",
+  "description": "Locus GNSS logger schematic and PCB source",
+  "main": "src/index.circuit.tsx",
+  "keywords": [
+    "tscircuit",
+    "circuit",
+    "pcb",
+    "electronics"
+  ],
+  "scripts": {
+    "dev": "tsci dev src/index.circuit.tsx",
+    "build": "tsci build src/index.circuit.tsx",
+    "snapshot": "tsci snapshot src/index.circuit.tsx",
+    "snapshot:update": "tsci snapshot src/index.circuit.tsx --update",
+    "start": "tsci dev src/index.circuit.tsx",
+    "artifacts": "bun scripts/export-artifacts.mjs",
+    "export:kicad": "bun scripts/export-kicad.mjs",
+    "export:kicad:placement": "bun scripts/export-kicad-placement.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "tscircuit": "0.0.2464",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@tsci/tscircuit.ti": "1.0.102",
+    "@tscircuit/props": "0.0.644",
+    "react": "19.2.8"
+  }
+}

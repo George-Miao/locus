@@ -29,12 +29,18 @@ pub(super) async fn task(
     let mut pmic = Npm1300::new(i2c);
     let mut state = State::Starting;
 
-    if pmic.prepare().await.is_err() {
-        let _ = state.next(Event::Error);
-        BOOT.signal(Boot::Fault);
-        defmt::error!("nPM1300 register preparation failed");
-        safe_idle(&mut watchdog).await;
-    }
+    let mut usb_source = match pmic.prepare().await {
+        Ok(source) => {
+            defmt::info!("USB input limit {=u16} mA", source.limit_ma());
+            source
+        }
+        Err(_) => {
+            let _ = state.next(Event::Error);
+            BOOT.signal(Boot::Fault);
+            defmt::error!("nPM1300 register preparation failed");
+            safe_idle(&mut watchdog).await;
+        }
+    };
 
     match pmic.vsys_mv().await {
         Ok(mv) if mv >= STARTUP_VSYS_MV => {
@@ -98,27 +104,40 @@ pub(super) async fn task(
                 defmt::info!("clean shutdown requested");
                 break;
             }
-            Either3::Third(_) => match pmic.vsys_mv().await {
-                Ok(mv) if mv <= SHUTDOWN_VSYS_MV => {
-                    defmt::warn!("loaded VSYS low: {=u16} mV", mv);
-                    break;
-                }
-                Ok(_) => match pmic.charger_fault().await {
-                    Ok(None) => watchdog.pet(),
-                    Ok(Some(reason)) => {
-                        defmt::error!("nPM1300 charger fault reason={=u8:02x}", reason);
-                        break;
-                    }
+            Either3::Third(_) => {
+                let source = match pmic.refresh_usb_limit().await {
+                    Ok(source) => source,
                     Err(_) => {
-                        defmt::error!("nPM1300 status read failed");
+                        defmt::error!("nPM1300 USB source refresh failed");
                         break;
                     }
-                },
-                Err(_) => {
-                    defmt::error!("nPM1300 VSYS measurement failed");
-                    break;
+                };
+                if source != usb_source {
+                    usb_source = source;
+                    defmt::info!("USB input limit changed to {=u16} mA", source.limit_ma());
                 }
-            },
+                match pmic.vsys_mv().await {
+                    Ok(mv) if mv <= SHUTDOWN_VSYS_MV => {
+                        defmt::warn!("loaded VSYS low: {=u16} mV", mv);
+                        break;
+                    }
+                    Ok(_) => match pmic.charger_fault().await {
+                        Ok(None) => watchdog.pet(),
+                        Ok(Some(reason)) => {
+                            defmt::error!("nPM1300 charger fault reason={=u8:02x}", reason);
+                            break;
+                        }
+                        Err(_) => {
+                            defmt::error!("nPM1300 status read failed");
+                            break;
+                        }
+                    },
+                    Err(_) => {
+                        defmt::error!("nPM1300 VSYS measurement failed");
+                        break;
+                    }
+                }
+            }
         }
     }
 

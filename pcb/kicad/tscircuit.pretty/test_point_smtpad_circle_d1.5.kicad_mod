@@ -1,0 +1,72 @@
+(footprint "test_point_smtpad_circle_d1.5"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 1.25 180)
+		(layer "F.Fab")
+		(uuid "a04aba27-a37b-41a4-a9c4-f9ad4a7dc176")
+		(effects
+			(font
+				(size 0.266667 0.266667)
+			)
+		)
+	)
+	(property "Value" "test_point_smtpad_circle_d1.5"
+		(at 0 -3 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a6cc8fc7-4185-4841-bbce-59a49f8bf004")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a3e0c8be-d4cc-4b7c-ab31-1b8d307249d5")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "01205a6b-5200-4567-83de-c149b2ac0c1e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4a066bb3-b223-4172-b79d-a409227d7161")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd circle
+		(at 0 0)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "6c212cd0-970b-4881-a951-cbf8fbf6b09a")
+	)
+	(embedded_fonts no)
+)

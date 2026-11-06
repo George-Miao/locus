@@ -8,9 +8,9 @@ pub mod power;
 pub mod record;
 pub mod storage;
 
+mod decoder;
 #[cfg(feature = "embedded")]
 pub mod firmware;
-mod decoder;
 mod summary;
 pub mod ubx;
 

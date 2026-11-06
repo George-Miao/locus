@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "tscircuit")(type "KiCad")(uri "${KIPRJMOD}/tscircuit.pretty")(options "")(descr "Project-local embedded Locus footprints"))
+)

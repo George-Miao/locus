@@ -1,0 +1,108 @@
+(footprint "GRM31CR60J476KE19L"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 1.775 180)
+		(layer "F.Fab")
+		(uuid "c9d32b10-db43-4a46-b5a3-7eb0dfeb8a62")
+		(effects
+			(font
+				(size 0.266667 0.266667)
+			)
+		)
+	)
+	(property "Value" "GRM31CR60J476KE19L"
+		(at 0 -3 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b7b8f747-adc4-46b2-b2db-c26829a90772")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2d8e2d00-cfa1-4b18-8aeb-de90131aa0cf")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f480d5b5-7ba1-4ca8-a730-6746d1a66a2e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C97948"
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c5564da3-5a2b-46e8-a692-e623ae449dcb")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.4625 1.275)
+		(end 2.225 1.274999)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "5f8cd008-93ef-4b4a-951a-0f60c625f5ae")
+	)
+	(fp_line
+		(start 2.225 -1.275)
+		(end -1.4625 -1.275)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8451955d-5014-482d-bb86-ef3a8ec71f4a")
+	)
+	(fp_line
+		(start 2.225 1.274999)
+		(end 2.225 -1.275)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ab376e89-d037-4fd3-a0d0-6167517aefb7")
+	)
+	(pad "1" smd rect
+		(at 1.4625 0 270)
+		(size 1.75 1.125)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "f2154c37-8eca-4d65-9dba-932cac5d5eed")
+	)
+	(pad "2" smd rect
+		(at -1.4625 0 270)
+		(size 1.75 1.125)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "abd851a9-80e6-45a1-8948-20def9af408f")
+	)
+	(embedded_fonts no)
+)

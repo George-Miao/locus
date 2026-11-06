@@ -1,0 +1,79 @@
+(footprint "MBR0530T1G"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -5.6 8.14 270)
+		(layer "F.Fab")
+		(uuid "9e342ac3-a29c-408b-8682-bec8acc191b0")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "MBR0530T1G"
+		(at 0 -3 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d6f5e9ad-23ab-413f-adae-8b2cde338dc3")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "25ee3b96-6687-4364-80c3-31b58dc83430")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0ec63712-6694-48e0-9fa7-783dc120e85f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C82046"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3aca3546-9881-47a7-b8a5-93da32bf880f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd rect
+		(at 1.65 0)
+		(size 1.2 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "532c79ec-0f45-4ac9-976c-5d2f953d0fa1")
+	)
+	(pad "2" smd rect
+		(at -1.65 0)
+		(size 1.2 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e9b1d0b4-5a71-45eb-9502-b3837a29507d")
+	)
+	(embedded_fonts no)
+)

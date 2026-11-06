@@ -1,0 +1,643 @@
+{
+  "byMpn": {
+    "LPS25HBTR": {
+      "manufacturer": "STMicroelectronics",
+      "footprint": "HLGA-10L; 2.5x2.5mm nominal body, 2.6x2.6x0.8mm maximum; trial lands 0.4x0.55mm on top/bottom and 0.55x0.4mm on sides.",
+      "ratings": "1.7-3.6V supply; board VDD/VDDIO 3.3V; 260-1260hPa; -30..105C; I2C address 0x5c",
+      "notes": "ST DocID027112 Rev4 Figure 2/Table 2 pp7-8 and Figure 12 p22 define physical pins, I2C straps and 100nF VDD decoupling. Pin 3 is reserved and grounded; pin 7 INT_DRDY stays open. C88/C89 both remain 100nF. Figure 22/Table 24 p46 and TN1198 DocID027255 Rev1 pp3-6 give terminal geometry and land formulas. The 0.125mm outward land-center shifts are project trial values, not ST-qualified. Supplier and assembly-process approval were not obtained.",
+      "datasheet": "https://www.st.com/resource/en/datasheet/lps25hb.pdf"
+    },
+    "246524": {
+      "manufacturer": "Jauch",
+      "ratings": "3.7V;4820mAh typical/4800mAh minimum;4.2V charge;0.2C standard/0.5C maximum charge;+10..45C charge",
+      "datasheet": "https://www.jauch.com/downloadfile/68a40e0c799cb55ca5455575fe4bbb5c1/jauch_db_lp735977jh.pdf"
+    },
+    "CL10A105KP8NNNC": {
+      "manufacturer": "Samsung Electro-Mechanics"
+    },
+    "CL21A106KAYNNNE": {
+      "manufacturer": "Samsung Electro-Mechanics"
+    },
+    "CL10A225KP8NNNC": {
+      "manufacturer": "Samsung Electro-Mechanics"
+    },
+    "GRM155R71C104KA88D": {
+      "manufacturer": "Murata"
+    },
+    "GRM1555C1H101JA01D": {
+      "manufacturer": "Murata"
+    },
+    "GRM1555C1H100JA01D": {
+      "manufacturer": "Murata",
+      "ratings": "10pF +/-5%; 50V; C0G; 0402",
+      "datasheet": "https://www.murata.com/en-us/products/productdetail?partno=GRM1555C1H100JA01D"
+    },
+    "GRM188R71A105KA61D": {
+      "manufacturer": "Murata"
+    },
+    "GRM155R71C473KA01D": {
+      "manufacturer": "Murata"
+    },
+    "GRM188Z71A475KE15D": {
+      "manufacturer": "Murata"
+    },
+    "GRM1555C1H120GA01D": {
+      "manufacturer": "Murata"
+    },
+    "GJM1555C1HR80BB01D": {
+      "manufacturer": "Murata"
+    },
+    "GJM1555C1HR50BB01D": {
+      "manufacturer": "Murata"
+    },
+    "GRM31CR71H475KA12L": {
+      "manufacturer": "Murata"
+    },
+    "GRM155R71H104KE14D": {
+      "manufacturer": "Murata"
+    },
+    "GRM31CR72A105KA01L": {
+      "manufacturer": "Murata"
+    },
+    "GRM31CR60J476KE19L": {
+      "manufacturer": "Murata"
+    },
+    "GRM155R61A225KE95D": {
+      "manufacturer": "Murata"
+    },
+    "GRM188R60J226MEA0D": {
+      "manufacturer": "Murata"
+    },
+    "CL10A475KP8NNNC": {
+      "manufacturer": "Samsung Electro-Mechanics"
+    },
+    "MBR0530T1G": {
+      "manufacturer": "onsemi"
+    },
+    "ESDA7P60-1U1M": {
+      "manufacturer": "STMicroelectronics"
+    },
+    "1N4148WS-7-F": {
+      "manufacturer": "Diodes Incorporated"
+    },
+    "MF-MSMF150/24X-2": {
+      "manufacturer": "Bourns"
+    },
+    "0467002.NRHF": {
+      "manufacturer": "Littelfuse"
+    },
+    "USB4110-GF-A": {
+      "manufacturer": "GCT"
+    },
+    "B4B-PH-K-S(LF)(SN)": {
+      "manufacturer": "JST"
+    },
+    "SPH-002T-P0.5S": {
+      "manufacturer": "JST"
+    },
+    "PHR-4": {
+      "manufacturer": "JST"
+    },
+    "FH12-24S-0.5SH(55)": {
+      "manufacturer": "Hirose"
+    },
+    "FTSH-105-01-L-D-K": {
+      "manufacturer": "Samtec"
+    },
+    "61301011121": {
+      "manufacturer": "Wurth Elektronik"
+    },
+    "1040310811": {
+      "manufacturer": "Molex",
+      "ratings": "0.5A maximum; 10V AC RMS/DC; -25..85C; connector rating, not card current guarantee.",
+      "datasheet": "https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/104/104031/PS-104031-001-001.pdf"
+    },
+    "DFE252010F-2R2M=P2": {
+      "manufacturer": "Murata"
+    },
+    "DFE252012PD-R47M=P2": {
+      "manufacturer": "Murata",
+      "ratings": "0.47uH +/-20%; DCR 27mohm maximum; 5.2A at 30% inductance loss; 4.0A at 40C rise; -40..125C",
+      "notes": "Murata DFE252012P page 1. Current limits use the smaller of 30% inductance loss or 40C coil rise at 20C ambient. Recommended land: two 0.8x2.0mm pads on 2.0mm centers, 1.2mm inner gap, 2.8mm overall.",
+      "datasheet": "https://www.murata.com/-/media/webrenewal/products/inductor/chip/tokoproducts/wirewoundmetalalloychiptype/m_dfe252012pd.ashx?la=en"
+    },
+    "LQG15HS4N7B02D": {
+      "manufacturer": "Murata"
+    },
+    "LQM18FN100M00D": {
+      "manufacturer": "Murata"
+    },
+    "LQG15HS15NJ02D": {
+      "manufacturer": "Murata"
+    },
+    "SPM5010T-100M-LR": {
+      "manufacturer": "TDK",
+      "ratings": "10uH+/-20%;1.2A rated;1.6A typical saturation;5.4x5.1x1.0mm",
+      "datasheet": "https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=SPM5010T-100M-LR"
+    },
+    "Si1308EDL-T1-GE3": {
+      "manufacturer": "Vishay Siliconix"
+    },
+    "AO3401A": {
+      "manufacturer": "Alpha & Omega Semiconductor"
+    },
+    "MMBT3904LT1G": {
+      "manufacturer": "onsemi"
+    },
+    "AO3400A": {
+      "manufacturer": "Alpha & Omega Semiconductor"
+    },
+    "RC0402JR-070RL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Zero-ohm jumper: <50mohm; 1A rated current.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-07330KL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-0710KL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-074K7L": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "CRCW06031M00FKEA": {
+      "manufacturer": "Vishay"
+    },
+    "CRCW0805R470FKEA": {
+      "manufacturer": "Vishay"
+    },
+    "RC0402FR-0752K3L": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-0713KL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402JR-07100KL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance5%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402JR-07470KL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance5%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402JR-071ML": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance5%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-0747KL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-07330RL": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0402FR-072K2L": {
+      "manufacturer": "Yageo",
+      "ratings": "0.063W at70C; maximum working voltage50V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "RC0603FR-075M1L": {
+      "manufacturer": "Yageo",
+      "ratings": "0.10W at70C; maximum working voltage75V; voltage also limited by sqrt(P*R). Tolerance1%.",
+      "datasheet": "https://www.mouser.com/catalog/specsheets/RC0603.pdf"
+    },
+    "WSL2512R1800FEA": {
+      "manufacturer": "Vishay Dale"
+    },
+    "B3U-1000P": {
+      "manufacturer": "Omron",
+      "ratings": "1-50mA at3-12VDC resistive load; verify low-current PMIC wake-contact behavior.",
+      "datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf"
+    },
+    "TS-1187A-B-A-B": {
+      "manufacturer": "XKB Connectivity",
+      "ratings": "50mA at12VDC; SPST-NO tactile switch.",
+      "datasheet": "https://www.helloxkb.com/Home/Goods/goodsInfo/id/34.html"
+    },
+    "EVPAEBB2A": {
+      "manufacturer": "Panasonic Industry",
+      "ratings": "20mA at15VDC;1.6N;0.15mm travel;200000 cycles;-40..85C",
+      "datasheet": "https://industry.panasonic.com/ac/cdn/e/control/switch/light-touch/catalog/sw_lt_eng_4522s_side_eg.pdf"
+    },
+    "NRL3104F3380B1F": {
+      "manufacturer": "Eaton Electronics"
+    },
+    "USBLC6-2SC6": {
+      "manufacturer": "STMicroelectronics",
+      "ratings": "At25C: leakage10nA typical/150nA max at5.25V; VBUS-GND breakdown6V min at1mA; I/O-GND clamp17V max at5A8/20us; capacitance2.5pF typical/3.5pF max at1.65V.",
+      "datasheet": "https://www.st.com/content/st_com/en/technical-documents/DS4260.html"
+    },
+    "nPM1300-QEAA-R": {
+      "manufacturer": "Nordic Semiconductor",
+      "ratings": "Application BUCK2=3.3V, BUCK1off; staged4.2V/100mA charging disabled; requireQEAA-D00 revision2.",
+      "datasheet": "https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/charger.html"
+    },
+    "DAN-F10N-00B": {
+      "manufacturer": "u-blox",
+      "ratings": "Application main supply3.0V and backup3.3V; digital pins must not be driven atVCC0; absolute digital input limitVCC+0.3V.",
+      "datasheet": "https://content.u-blox.com/sites/default/files/documents/DAN-F10N_DataSheet_UBXDOC-963802114-13074.pdf"
+    },
+    "TPS628502DRLR": {
+      "manufacturer": "Texas Instruments",
+      "ratings": "Application VPERIPH 3.01385V nominal; resistor-only 1% range 2.966-3.063V; with +/-1% VFB 2.936-3.093V under stated regulation conditions; 2A continuous; 2.7-6V input; effective COUT 8-200uF; effective L 0.32-1.2uH.",
+      "notes": "SLUSEC8C Rev C: pin map Figure 5-1/Table 5-1 p3; limits Table 6-3 p4; grounded COMP/FSET selects compensation setting 1, fixed 2.25MHz and SSC off per Table 8-1 p12; grounded MODE/SYNC permits automatic PFM/PWM. Internal soft start is 1ms. PG is intentionally open. DRL0008A p37 defines the land pattern.",
+      "datasheet": "https://www.ti.com/lit/ds/symlink/tps628502.pdf"
+    },
+    "SN74LVC3G34DCUR": {
+      "manufacturer": "Texas Instruments",
+      "ratings": "VCC1.65-5.5V; partial-power-down Ioff +/-10uA maximum at stated5.5V test condition; input leakage +/-5uA maximum.",
+      "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc3g34.pdf"
+    },
+    "TPD6E05U06RVZR": {
+      "manufacturer": "Texas Instruments",
+      "ratings": "5.5V working voltage;10nA maximum leakage; rail-less ESD array, not series isolation.",
+      "datasheet": "https://www.ti.com/lit/ds/symlink/tpd6e05u06.pdf"
+    },
+    "BQ29737DSER": {
+      "manufacturer": "Texas Instruments"
+    },
+    "MDBT50Q-1MV2": {
+      "manufacturer": "Raytac"
+    },
+    "ABS07-32.768KHZ-9-T": {
+      "manufacturer": "Abracon"
+    }
+  },
+  "byReference": {
+    "U5": {
+      "mpn": "MDBT50Q-1MV2",
+      "footprint": "Raytac 61-land 10.5 x 15.5 mm module, 0.6 x 0.4 mm surface pads, 2.25 mm maximum height.",
+      "ratings": "VDD 1.7-3.6 V; VBUS 4.35-5.5 V. VDDH and DCCH are open at 3.3 V.",
+      "notes": "Raytac Rev L sections 2.5, 8.3, and 8.4. Keep the chip antenna region free of copper on all layers. The RF layout and placement need hardware checks.",
+      "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20230606/35774BD2C96BA53AFB7E2DA8EC789E8F.pdf",
+      "manufacturer": "Raytac"
+    },
+    "X2": {
+      "mpn": "ABS07-32.768KHZ-9-T",
+      "footprint": "3215 two-pad SMD,3.2x1.5x0.9mm max height; corrected lands1.1x1.9mm,2.5mm center spacing,1.4mm inner gap.",
+      "ratings": "Exactly32.768kHz;CL9pF;+/-20ppm at25C;-40..85C;ESR70kohm max;C0<=2pF;drive0.1uW typical/0.5uW max;aging+/-3ppm firstyear;turnover25+/-5C;temperature coefficient typical-0.036ppm/C^2 (not constant full-temperature accuracy).",
+      "notes": "T=3000/reel; nonpolar electrodes;12pF external loads retained from Nordic Config5. Custom source symbol displays exactly '32.768 kHz / 9 pF', avoiding builtin32.8kHz rounding. Revised08-10-22; p1 key electrical specifications,p3 options/part identification,p4 mechanical/recommended land pattern,p5 reflow.",
+      "datasheet": "https://abracon.com/Resonators/ABS07.pdf",
+      "manufacturer": "Abracon"
+    },
+    "J6": {
+      "mpn": "FTSH-105-01-L-D-K",
+      "footprint": "2x5 through-hole1.27mm row/column pitch;3.05mm mating posts; existing0.71mm holes/1mm lands retained (not newly validated against footprint drawing).",
+      "ratings": "Catalog THT family-55..125C;280VAC/396VDC;3.4A per pin when two pins powered in FTSH/CLP mating condition. Board SWD operates3.3V; VTREF is reference,not target-power input.",
+      "notes": "-L10uinAucontact/matteSntail;-K keyed housing forFFSD,not an omitted pin7. Physical7KEY and8NC remain present/electricallyNC. Verify cable/key fit; a cable with blocked contact7 needs explicit compatibility review rather than assuming -K removes contact7. DrawingRevBY; pp1,3 order-code options/keyed housing; https://suddendocs.samtec.com/catalog_english/ftsh_th.pdf catalogF-226,p1 ratings; https://suddendocs.samtec.com/productspecs/clp-ftsh.pdf RevB2022-09-05 has series mating-test context,not a substitute for specific THT footprint.",
+      "datasheet": "https://suddendocs.samtec.com/prints/ftsh-1xx-xx-xxx-d-xxx-xx-mkt.pdf",
+      "manufacturer": "Samtec"
+    },
+    "J7": {
+      "mpn": "61301011121",
+      "footprint": "1x10 through-hole2.54mm pitch;25.4mm body length;22.86mmfirst-lastpinspacing; hole diameter corrected to manufacturer1.10mm.",
+      "ratings": "3A;250VAC working;500VACwithstand1min;20mohmcontactmax;1000Mohminsulationmin;-40..105C;25matingcycles. These component ratings do not authorize applying high voltage/current to Locus signals.",
+      "notes": "PA6TblackUL94V-0;gold-plated stamped copper-alloy contacts; manufacturer wave-solder profilep4. 003.001dated2025-07-22; p1 dimensions/recommended hole pattern,p2 materials/electrical properties,p4wave solder.",
+      "datasheet": "https://www.we-online.com/components/products/datasheet/61301011121.pdf",
+      "manufacturer": "Wurth Elektronik"
+    },
+    "D1": {
+      "mpn": "MBR0530T1G",
+      "footprint": "SOD-123;physicalpin1 cathode/stripe,pin2 anode",
+      "ratings": "30V repetitive/blocking reverse;0.5A average atTL100C;VFmax0.43V at0.5A/25C;TJmax125C",
+      "notes": "Retained exact MBR0530 family reference. McuRadio fixed source physical numbering. JLC C82046 retained. Peak reverse overshoot and thermals remain bench tasks.",
+      "datasheet": "https://www.onsemi.com/pdf/datasheet/mbr0530t1-d.pdf",
+      "manufacturer": "onsemi"
+    },
+    "D2": {
+      "mpn": "MBR0530T1G",
+      "footprint": "SOD-123;physicalpin1 cathode/stripe,pin2 anode",
+      "ratings": "30V repetitive/blocking reverse;0.5A average atTL100C;VFmax0.43V at0.5A/25C;TJmax125C",
+      "notes": "Retained exact MBR0530 family reference. McuRadio fixed source physical numbering. JLC C82046 retained. Peak reverse overshoot and thermals remain bench tasks.",
+      "datasheet": "https://www.onsemi.com/pdf/datasheet/mbr0530t1-d.pdf",
+      "manufacturer": "onsemi"
+    },
+    "D3": {
+      "mpn": "MBR0530T1G",
+      "footprint": "SOD-123;physicalpin1 cathode/stripe,pin2 anode",
+      "ratings": "30V repetitive/blocking reverse;0.5A average atTL100C;VFmax0.43V at0.5A/25C;TJmax125C",
+      "notes": "Retained exact MBR0530 family reference. McuRadio fixed source physical numbering. JLC C82046 retained. Peak reverse overshoot and thermals remain bench tasks.",
+      "datasheet": "https://www.onsemi.com/pdf/datasheet/mbr0530t1-d.pdf",
+      "manufacturer": "onsemi"
+    },
+    "J5": {
+      "mpn": "FH12-24S-0.5SH(55)",
+      "footprint": "24-position0.5mm single-row horizontal-insertion bottom-contact front-flip ZIF;16.1x6.4x2.0mm",
+      "ratings": "50VAC/DC;0.5A/contact;gold contacts;20 mating cycles;-40..85C",
+      "notes": "0.3mm mating FPC/FFC. Exposed FPC conductors face PCB. Manufacturer top-view drawing contact1 at left when solder row is above opening; source footprint is180-degree rotated, contact1 at+X on-Y solder row and contact24 at-X. Do not infer panel folding from schematic coordinates. Existing JLC C202112 retained.",
+      "datasheet": "https://www.hirose.com/en/product/document?clcode=CL0586-0521-0-55&productname=FH12-24S-0.5SH(55)&series=FH12&documenttype=2DDrawing&lang=en&documentid=0000987484",
+      "manufacturer": "Hirose"
+    },
+    "Q1": {
+      "mpn": "Si1308EDL-T1-GE3",
+      "footprint": "SC-70/SOT-323,3leads;physicalG1/S2/D3",
+      "ratings": "VDS30V;VGS+/-12V;RDS(on)<=185mOhm atVGS2.5V/ID0.5A;Qg1.4nC typical at4.5V;ID1.3A at2.5V per specified thermal conditions",
+      "notes": "Exact panel-reference MOSFET replaces DMN3067LW-7, whose typicalQg4.6nC is substantially larger. Standard sot323 footprint replaces old hand-built D1/S2/G3 geometry; custom symbol preserves physical G1/S2/D3. DigiKey SI1308EDL-T1-GE3CT-ND.",
+      "datasheet": "https://www.vishay.com/docs/63399/si1308edl.pdf",
+      "manufacturer": "Vishay Siliconix"
+    },
+    "L6": {
+      "mpn": "SPM5010T-100M-LR",
+      "footprint": "TDK SPM5010T;5.4x5.1x1.0mm;recommended lands1.4x3.0mm with2.8mm gap",
+      "ratings": "10uH+/-20%;1.2A rated;1.6A typical saturation;DCR0.483ohm maximum",
+      "notes": "GDEY037T03 page34 requires10uH/1A. The selected low-profile shielded inductor exceeds both current requirements.",
+      "datasheet": "https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=SPM5010T-100M-LR",
+      "manufacturer": "TDK"
+    },
+    "R19": {
+      "mpn": "CRCW06031M00FKEA",
+      "footprint": "0603/1608metric",
+      "ratings": "1Mohm+/-1%;100ppm/K;100mW and75V standard-operation ratings",
+      "notes": "Replaces0402/5%RC0402JR-071ML because current official panel p29 explicitly requires0603/0805,1%,>=50mW. Manufacturer20035 part-number table specifiesF=1%,K=100ppm/K,EA=5000piece7-inch paper tape. Removed stale supplier ID.",
+      "datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "manufacturer": "Vishay"
+    },
+    "R20": {
+      "mpn": "CRCW0805R470FKEA",
+      "footprint": "0805/2012metric",
+      "ratings": "0.47ohm+/-1%;100ppm/K;125mW standard-operation rating",
+      "notes": "GDEY037T03 page34 reference value.",
+      "datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "manufacturer": "Vishay"
+    },
+    "C32": {
+      "mpn": "GRM31CR71H475KA12L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "4.7uF nominal+/-10%;50V;X7R;-55..125C",
+      "notes": "Retained, including C40 nominal4.7uF. JLC C77096. Larger than reference0603/0805 package recommendation intentionally, for DC-bias retention. Effective capacitance is not4.7uF at boost voltage. Typical effective capacitance about 3.0uF at20V and2.6uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR71H475KA12%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C40": {
+      "mpn": "GRM31CR71H475KA12L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "4.7uF nominal+/-10%;50V;X7R;-55..125C",
+      "notes": "Retained, including C40 nominal4.7uF. JLC C77096. Larger than reference0603/0805 package recommendation intentionally, for DC-bias retention. Effective capacitance is not4.7uF at boost voltage. Typical effective capacitance about 3.0uF at20V and2.6uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR71H475KA12%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C34": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C35": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C36": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C37": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C38": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C39": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C47": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C84": {
+      "mpn": "GRM31CR72A105KA01L",
+      "footprint": "1206/3216metric;1.8mmmaxheight",
+      "ratings": "1uF nominal+/-10%;100V;X7R;-55..125C",
+      "notes": "Replaces GRM21BR71H105KA12L50V0805. SimSurfing marks old base planned-discontinued, new base in production. Larger package and voltage chosen for improved DC-bias retention while preserving nominal1uF. Removed old JLC C77083 rather than inventing replacement supplier ID. Typical effective capacitance about0.88uF at20V and0.81uF at25V (25C/1Vrms); not a guaranteed minimum.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM31CR72A105KA01%22%5D",
+      "manufacturer": "Murata"
+    },
+    "C33": {
+      "mpn": "GRM155R71H104KE14D",
+      "footprint": "0402/1005metric;0.55mmmaxheight",
+      "ratings": "100nF nominal+/-10%;50V;X7R;-55..125C",
+      "notes": "Additional3.0V input bypass, not a high-voltage reservoir. JLC C77020 retained.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM155R71H104KE14%22%5D",
+      "manufacturer": "Murata"
+    },
+    "J2": {
+      "fabricated": true,
+      "value": "Two-wire battery lead termination holes",
+      "footprint": "two direct AWG20 lead terminations;1.2mm plated holes;3.0mm pitch",
+      "ratings": "Fabricated plated-through holes; no purchased connector",
+      "notes": "Fabricated with the PCB and retained as assembly reference J2. Solder BAT1's remote red and black leads here. BAT1's internal PCM and B3435 NTC are not exposed. Do not solder to pouch tabs or body."
+    },
+    "SW3": {
+      "mpn": "EVPAEBB2A",
+      "footprint": "Panasonic EVPAE flat-terminal edge mount;4.5x2.6x2.9mm;0.95mm mounting height",
+      "ratings": "SPST-NO;20mA at15VDC;1.6N;200000 cycles",
+      "notes": "Side actuator faces the enclosure button at the lower-left board edge.",
+      "datasheet": "https://industry.panasonic.com/ac/cdn/e/control/switch/light-touch/catalog/sw_lt_eng_4522s_side_eg.pdf",
+      "manufacturer": "Panasonic Industry"
+    },
+    "TH1": {
+      "mpn": "NRL3104F3380B1F",
+      "footprint": "two direct insulated-lead terminations;0.8mm plated holes;2.0mm pitch",
+      "ratings": "10kohm+/-1% at25C;B25/50=3380K+/-1%;-40..125C",
+      "notes": "Offboard insulated bead thermistor thermally coupled to the pouch. Its two leads terminate directly at TH1.",
+      "datasheet": "https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/eaton-ntc-disc-thermistor-nrl-data-sheet.pdf",
+      "manufacturer": "Eaton Electronics"
+    },
+    "U2": {
+      "mpn": "nPM1300-QEAA-R",
+      "footprint": "QFN32plusEP",
+      "notes": "Mandatory revision2 buildQEAA-D00 incominginspection; orderableMPN doesnotencodebuild. C7466043 suppliernumber notproof ofrevision. Official NordicRev2identification/Rev1erratum URLs above",
+      "datasheet": "https://docs.nordicsemi.com/r/bundle/errata_npm1300_rev2/page/err/npm1300/rev2/latest/err_300.html"
+    },
+    "Q20": {
+      "mpn": "AO3401A",
+      "footprint": "SOT-23;1G,2S,3D",
+      "ratings": "-30V PMOS;+/-12Vgate;-4A package@25C;-27Apulsed/SOA-limited;85mohmmax@-2.5V",
+      "notes": "Retained common-source reverse-polarity pair between the fused protected-pack positive lead and VBAT. Gate control is referenced to system GND.",
+      "datasheet": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3401A.pdf"
+    },
+    "Q21": {
+      "mpn": "AO3401A",
+      "footprint": "SOT-23;1G,2S,3D",
+      "ratings": "-30V PMOS;+/-12Vgate;-4A package@25C;-27Apulsed/SOA-limited;85mohmmax@-2.5V",
+      "notes": "Retained common-source reverse-polarity pair between the fused protected-pack positive lead and VBAT. Gate control is referenced to system GND.",
+      "datasheet": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3401A.pdf"
+    },
+    "Q22": {
+      "mpn": "MMBT3904LT1G",
+      "footprint": "SOT-23;1B,2E,3C",
+      "ratings": "NPN40V VCEO,200mA continuous,6V VEBO",
+      "notes": "Emitter is system GND. The microamp sensing operating point needs bench verification.",
+      "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf"
+    },
+    "D21": {
+      "mpn": "1N4148WS-7-F",
+      "footprint": "SOD323;physical1cathode,2anode",
+      "ratings": "75V repetitive/DCblocking,300mA continuousforward,150mA average",
+      "notes": "Cathode is BAT_SENSE and anode is system GND; clamps reverse Q22 VBE.",
+      "datasheet": "https://www.diodes.com/datasheet/download/1N4148WS.pdf"
+    },
+    "F21": {
+      "mpn": "0467002.NRHF",
+      "footprint": "0603/1608thinfilm",
+      "ratings": "2A32Vac/dc;35Ainterrupt@32V;nomcoldR28mohm;nommeltingI^2t0.1891A^2s",
+      "notes": "SMT fast-acting;HF=halogenfree,NR=5000reel;secondarydownstreamprotectiononly-not proven forrawcellharnessshortbypassingR104 Littelfuse467series rev2015-04-30 pp1,3; exact0467002.NRHF orderingexamplep3; manufacturerPDFmirror https://www.components-store.is/datasheets/c3/0467005.NRHF.pdf ; currentorigin https://www.littelfuse.com/assetdocs/fuse-467-datasheet?assetguid=4a59f034-1cca-460e-a5ba-e1e66247c76d",
+      "datasheet": "https://www.components-store.is/datasheets/c3/0467005.NRHF.pdf"
+    },
+    "L2": {
+      "mpn": "DFE252010F-2R2M=P2",
+      "footprint": "1008/2520;2.5+/-0.2x2.0+/-0.2x1.0mm",
+      "ratings": "2.2uH+/-20%,DCRmax97mohm,Isat3.1A at30%Ldrop,Itemp2.3A at40Crise,-40..125C includingrise,20Vdcabsmax",
+      "notes": "SMT; source-specificpadgeometryretained;symbolstemsrepaired MurataProductSearchDatasheet updated2025-02-17 pp1-2, manufacturerPDFmirror https://media.ret.hu/datasheet/DFE252010F-2R2M.pdf",
+      "datasheet": "https://media.ret.hu/datasheet/DFE252010F-2R2M.pdf"
+    },
+    "L20": {
+      "mpn": "DFE252012PD-R47M=P2",
+      "footprint": "1008/2520; 2.5x2.0x1.2mm maximum; two 0.8x2.0mm lands on 2.0mm centers",
+      "ratings": "0.47uH +/-20%; DCR 27mohm maximum; 5.2A at 30% inductance loss; 4.0A at 40C rise; -40..125C",
+      "notes": "TI SLUSEC8C Rev C Table 9-1 lists this inductor for TPS628501/502 at 2.25MHz. Murata page 1 defines the current criteria and recommended land pattern.",
+      "datasheet": "https://www.murata.com/-/media/webrenewal/products/inductor/chip/tokoproducts/wirewoundmetalalloychiptype/m_dfe252012pd.ashx?la=en"
+    },
+    "F20": {
+      "mpn": "MF-MSMF150/24X-2",
+      "footprint": "1812PTC",
+      "ratings": "1.5Ahold/3Atrip@23C;24Vmax;20Afaultmax;Rmin30mohm/R1max120mohm;trip1.5smax@8A",
+      "notes": "SMT retained;notUSBenumeration/currentallocationcontrol https://www.bourns.com/docs/product-datasheets/mf-msmf.pdf ; p2 electricaltable,p5 dimensions",
+      "datasheet": "https://www.bourns.com/docs/product-datasheets/mf-msmf.pdf"
+    },
+    "D20": {
+      "mpn": "ESDA7P60-1U1M",
+      "footprint": "QFN-2L,1.6x1.0mm",
+      "ratings": "5.0Vstandoff,6.4-7.2Vbreakdown,11.6Vmaxclamp@60A8/20us,450pFtyp",
+      "notes": "SMT physical1cathodeVBUS_USB,2anodeGND retained ST DS14419rev4 March2025 https://www.st.com/resource/en/datasheet/esda7p60-1u1m.pdf ; manufacturerwebsearchverifiedvalues; directPDFdownloads timedout, do notclaimlocallyrenderedPDF",
+      "datasheet": "https://www.st.com/resource/en/datasheet/esda7p60-1u1m.pdf"
+    },
+    "U1": {
+      "mpn": "USBLC6-2SC6",
+      "footprint": "SOT-23-6",
+      "notes": "Retained USBdata/CCESDarrays;VBUStoVBUS_USB,GNDtosystemGND https://www.st.com/resource/en/datasheet/usblc6-2.pdf ; DS4260rev7 December2021; directPDFdownloads timedout, no new electricalclaim",
+      "datasheet": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+    },
+    "U21": {
+      "mpn": "USBLC6-2SC6",
+      "footprint": "SOT-23-6",
+      "notes": "Retained USBdata/CCESDarrays;VBUStoVBUS_USB,GNDtosystemGND https://www.st.com/resource/en/datasheet/usblc6-2.pdf ; DS4260rev7 December2021; directPDFdownloads timedout, no new electricalclaim",
+      "datasheet": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+    },
+    "J1": {
+      "mpn": "USB4110-GF-A",
+      "footprint": "USB-C USB 2.0 top-mount SMT; 12 combined signal lands, four SMT shell tabs, and two 0.65mm NPTH locator holes",
+      "ratings": "USB 2.0; 16 loaded contacts; 20000 mating cycles; 48V DC connector rating; board remains a 5V USB device",
+      "notes": "GCT USB4110 Rev B4 2024-05-22 sheet 1 gives the land layout and contact map. Mount on the board underside. GND lands 5 and 16 are 1.00 mm long, 0.15 mm shorter at the locator-hole end than the drawing; the nominal hole-to-copper gap is 0.325 mm. Qualify the reduced solder area, hole tolerance, 16 paste apertures, plug access, connector retention, and case fit at both ends of the finished-board thickness tolerance before release. JLCPCB C5143397 assembly stock is not reserved.",
+      "datasheet": "https://gct.co/files/drawings/usb4110.pdf"
+    },
+    "R105": {
+      "mpn": "RC0402FR-0710KL",
+      "footprint": "0402 / 1005 metric",
+      "ratings": "10kohm +/-1%; 0.063W; 50V working",
+      "notes": "External PMIC_INT pull-up to V3V3 for active-high open-drain POF. Nominal low-state current0.33mA and resistor dissipation1.089mW. Physical PCB placement unverified.",
+      "datasheet": "https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/core_components/gpio/doc/frontpage.html"
+    },
+    "U35": {
+      "mpn": "SN74LVC1T45DCKR",
+      "manufacturer": "Texas Instruments",
+      "footprint": "DCK0006A, SC70-6, 0.65mm pitch, 1.1mm maximum height; nominal package span2.1x2.0mm including leads",
+      "ratings": "Independent VCCA/VCCB1.65-5.5V; inputVIH2.0V atVCCI3.0-3.6V,0.7*VCCI between unspecified supply bands; outputVOH>=VCCO-0.1V atIOH=-100uA; Ioff+/-2uA maximum over-40..85C; either supply atGND makes both portsHi-Z",
+      "notes": "TI orderable table lists active production,3000piece tape/reel,MSL1-260C-UNLIM,RoHS,NIPDAU orSn leadfinish,markingsTA5/TAF/TAR. No unverified supplier catalog ID added.",
+      "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf"
+    },
+    "C86": {
+      "mpn": "GRM155R71H104KE14D",
+      "manufacturer": "Murata",
+      "footprint": "0402/1005metric,0.55mm maxheight",
+      "ratings": "100nF nominal,+/-10%,50V,X7R,-55..125C",
+      "notes": "C86 VPERIPH-to-GND;C87 V3V3-to-GND, separate local bypass for both U35 supplies;JLC C77020. Reuses existing qualified source part definition/metadata.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM155R71H104KE14%22%5D"
+    },
+    "C87": {
+      "mpn": "GRM155R71H104KE14D",
+      "manufacturer": "Murata",
+      "footprint": "0402/1005metric,0.55mm maxheight",
+      "ratings": "100nF nominal,+/-10%,50V,X7R,-55..125C",
+      "notes": "C86 VPERIPH-to-GND;C87 V3V3-to-GND, separate local bypass for both U35 supplies;JLC C77020. Reuses existing qualified source part definition/metadata.",
+      "datasheet": "https://ds.murata.com/simsurfing/mlcc.html?partnumbers=%5B%22GRM155R71H104KE14%22%5D"
+    },
+    "R97": {
+      "mpn": "CRCW0402100KFKED",
+      "manufacturer": "Vishay",
+      "footprint": "0402/1005metric",
+      "ratings": "100kohm+/-1%,100ppm/K;63mW/50V standard-operation rating;operating-55..155C",
+      "notes": "SD_MISO-to-GND to define B while isolation is active. TI's A and B input circuits remain active;R85 already defines A againstVPERIPH. R97 draws33uA nominal whenBhigh and alone converts2uA isolation leakage into0.2V nominal. ED packaging is10000piece tape/reel perVishay20035.",
+      "datasheet": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    }
+  },
+  "assembly": [
+    {
+      "reference": "DS1",
+      "quantity": 1,
+      "mpn": "GDEY037T03",
+      "value": "3.7 inch, 240 x 416 pixels",
+      "footprint": "Bare 3.7-inch glass panel with integral 24-contact 0.5mm-pitch FPC",
+      "ratings": "240x416 pixels; UC8253; 53.0x92.99x1.0mm base panel nominal; operating0..50C",
+      "notes": "Purchased separately from PCB J5. Confirm the base 1.0mm option and factory FPC contact length, thickness, and orientation before assembly. The 2.125mm FT21 option does not fit the modeled pocket.",
+      "datasheet": "https://v4.cecdn.yun300.cn/100001_2104235158/GDEY037T03.pdf",
+      "manufacturer": "Good Display"
+    },
+    {
+      "reference": "BAT1",
+      "quantity": 1,
+      "mpn": "246524",
+      "value": "LP735977JH protected pouch pack",
+      "footprint": "78.5x59.5mm maximum pouch;7.3mm at delivery/7.9mm after cycling;two 70+/-3mm AWG20 leads",
+      "ratings": "3.7V;4820mAh typical/4800mAh minimum;4.2V charge;internal PCM",
+      "notes": "Only red positive and black negative leads are available. The internal 10k/B3435 NTC is not exposed.",
+      "datasheet": "https://www.jauch.com/downloadfile/68a40e0c799cb55ca5455575fe4bbb5c1/jauch_db_lp735977jh.pdf",
+      "manufacturer": "Jauch"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+(footprint "smtpad_circle_diameter1mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(uuid "0de04adb-ef02-4fb5-9218-c9286ca4cb1c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "smtpad_circle_diameter1mm"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(uuid "93eb94a4-c295-41cf-b7f9-af575c7682c3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a67a5d11-823c-4a14-b4ce-48a32f18f209")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c59abc71-f55e-41a6-87eb-2ff8911b7f29")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd circle
+		(at 0 0)
+		(size 1 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.5)
+		(uuid "46684828-8fb9-4225-b6fd-05d3ebf2fdbd")
+	)
+	(embedded_fonts no)
+)

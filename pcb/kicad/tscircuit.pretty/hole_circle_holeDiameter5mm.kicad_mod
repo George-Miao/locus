@@ -1,0 +1,57 @@
+(footprint "hole_circle_holeDiameter5mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "d9ae9a29-6f15-406c-8687-7f28b148f835")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "hole_circle_holeDiameter5mm"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "fc8f70fd-46d5-4544-b6b3-008b9cc6bbf3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a69cf14b-78c0-4db6-8542-de70a2abbb85")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "25ac891d-a0aa-4780-b038-c01af8b833ce")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 5 5)
+		(drill 5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "590ac505-3870-416c-9036-37cf8dae0d87")
+	)
+	(embedded_fonts no)
+)

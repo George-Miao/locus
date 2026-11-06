@@ -1,0 +1,89 @@
+(footprint "B3U-1000P"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 1.65 180)
+		(layer "F.Fab")
+		(uuid "c1795ab1-613b-4c5b-b216-5d54c9e1d3b8")
+		(effects
+			(font
+				(size 0.4 0.4)
+			)
+		)
+	)
+	(property "Value" "B3U-1000P"
+		(at 0 -3 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b1575061-4242-4e55-b9ff-51108dd6fd16")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3bae2213-1194-4bd4-8f18-ef05a23f0e70")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "91eb793a-f713-4175-b3f4-04781c31610c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C231329"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "faff87ea-c6f4-4918-8a3b-ca0e1a0abc8e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd rect
+		(at 1.7 0)
+		(size 0.8 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "a682d065-c302-4c47-8f3c-24d88d7de8f3")
+	)
+	(pad "2" smd rect
+		(at -1.7 0)
+		(size 0.8 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "11c167c8-5b2a-445d-a317-5ee78cfd03a7")
+	)
+	(embedded_fonts no)
+	(model "https://modelcdn.tscircuit.com/easyeda_models/assets/C231329.step?uuid=d904b040d8194ce99b3ace65083437b8&cachebust_origin="
+		(offset
+			(xyz 0 -0.0000126999998429 0.01)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 180 0)
+		)
+	)
+)

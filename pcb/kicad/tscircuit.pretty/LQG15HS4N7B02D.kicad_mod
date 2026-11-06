@@ -1,0 +1,108 @@
+(footprint "LQG15HS4N7B02D"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -1.22 180)
+		(layer "F.Fab")
+		(uuid "14d7687f-ad6b-4e1a-a053-0e7789e87dcc")
+		(effects
+			(font
+				(size 0.266667 0.266667)
+			)
+		)
+	)
+	(property "Value" "LQG15HS4N7B02D"
+		(at 0 -3 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "35247ab6-b267-470d-afeb-cddf0cf152b5")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4a3c4ef8-6369-42c4-a8d6-03e4b22e090c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6bb72fe5-c351-421b-8c2b-72b86e48fdf6")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C162543"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d7ebed6a-9ffd-4d0a-83ab-3f41a31a7bbe")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.509999 0.72)
+		(end 0.98 0.719999)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "a8334dbc-2f33-4457-960e-eaec462107c1")
+	)
+	(fp_line
+		(start 0.69 -0.72)
+		(end -0.51 -0.72)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0a8c0eb4-119a-4942-8da8-81268509c3d1")
+	)
+	(fp_line
+		(start 0.98 0.719999)
+		(end 0.98 0.18)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e721643e-0906-4ca0-8581-88ee50a7c1fd")
+	)
+	(pad "1" smd rect
+		(at 0.51 0 180)
+		(size 0.54 0.64)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "01a0b198-7f97-47e1-b045-874549fa51f4")
+	)
+	(pad "2" smd rect
+		(at -0.51 0 180)
+		(size 0.54 0.64)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "bffb7ac3-f436-4a02-8e81-efa237a0fdd1")
+	)
+	(embedded_fonts no)
+)

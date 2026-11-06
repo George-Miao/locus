@@ -1,0 +1,98 @@
+(footprint "EVPAEBB2A"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 3 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "13113213-9846-4b27-a7e3-6a52f5646222")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "EVPAEBB2A"
+		(at 0 -3 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2d5b1416-3042-4914-89bd-35a88b445396")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "14848b1e-603f-4753-94da-13610f7eca26")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a816a0ef-bab9-482e-b651-d4513778c2b7")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C79149"
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "69638018-f688-433a-a678-c5554ff8c14e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd rect
+		(at 1.15 0.4 270)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "fca5c434-ad43-44c5-adcb-2ade243177ca")
+	)
+	(pad "2" smd rect
+		(at 0 0.4 270)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "8881e801-6686-4f84-85c0-51aa98c3c4ee")
+	)
+	(pad "3" smd rect
+		(at -1.15 0.4 270)
+		(size 1.65 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "986f4726-f289-41fc-b3a7-8a7a30cfa575")
+	)
+	(pad "4" smd rect
+		(at 2.8 -0.825 270)
+		(size 0.8 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "1fdf009c-7c67-4a32-a289-0c28c40702bb")
+	)
+	(pad "5" smd rect
+		(at -2.8 -0.825 270)
+		(size 0.8 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e1e0b7fe-4c36-442b-a4e2-134ef9a01d24")
+	)
+	(embedded_fonts no)
+)

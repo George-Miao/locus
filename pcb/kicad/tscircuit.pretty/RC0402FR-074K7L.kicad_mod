@@ -1,0 +1,98 @@
+(footprint "RC0402FR-074K7L"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 1.22 180)
+		(layer "F.Fab")
+		(uuid "3efca050-7876-479d-ab94-25ed46b69756")
+		(effects
+			(font
+				(size 0.266667 0.266667)
+			)
+		)
+	)
+	(property "Value" "RC0402FR-074K7L"
+		(at 0 -3 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8be717e9-2320-43b1-88b3-a6fe184e42a7")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "90cdf41b-2501-4b59-a8c4-9aa5442e50b8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fc3da5e5-b560-4d00-96c4-86cd70c59a66")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C105871"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "55be719d-20b7-49ae-a9e2-33352fcdcac5")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start 0.153641 -0.38)
+		(end -0.153641 -0.38)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "131104b2-e2fe-4dae-8eec-aab63d29785d")
+	)
+	(fp_line
+		(start 0.153641 0.38)
+		(end -0.153641 0.38)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "9104b3b2-113e-4b3f-ab29-577e9be93497")
+	)
+	(pad "1" smd rect
+		(at 0.51 0)
+		(size 0.54 0.64)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "9f53cd9c-1302-4d37-a136-975ba82658af")
+	)
+	(pad "2" smd rect
+		(at -0.51 0)
+		(size 0.54 0.64)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e46e4c4f-5f42-48b3-84ea-8c2f01be3983")
+	)
+	(embedded_fonts no)
+)

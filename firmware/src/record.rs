@@ -143,15 +143,9 @@ impl Record {
             latitude_e7: i32::from_le_bytes(self.0[28..32].try_into().unwrap_or([0; 4])),
             longitude_e7: i32::from_le_bytes(self.0[32..36].try_into().unwrap_or([0; 4])),
             height_msl_mm: i32::from_le_bytes(self.0[36..40].try_into().unwrap_or([0; 4])),
-            horizontal_accuracy_mm: u32::from_le_bytes(
-                self.0[40..44].try_into().unwrap_or([0; 4]),
-            ),
-            vertical_accuracy_mm: u32::from_le_bytes(
-                self.0[44..48].try_into().unwrap_or([0; 4]),
-            ),
-            ground_speed_mm_s: i32::from_le_bytes(
-                self.0[48..52].try_into().unwrap_or([0; 4]),
-            ),
+            horizontal_accuracy_mm: u32::from_le_bytes(self.0[40..44].try_into().unwrap_or([0; 4])),
+            vertical_accuracy_mm: u32::from_le_bytes(self.0[44..48].try_into().unwrap_or([0; 4])),
+            ground_speed_mm_s: i32::from_le_bytes(self.0[48..52].try_into().unwrap_or([0; 4])),
             heading_e5: i32::from_le_bytes(self.0[52..56].try_into().unwrap_or([0; 4])),
             pdop_e2: u16::from_le_bytes(self.0[56..58].try_into().unwrap_or([0; 2])),
             satellites: self.0[58],
@@ -159,9 +153,7 @@ impl Record {
             flags: self.0[7],
             valid_flags: self.0[59],
             itow_ms: u32::from_le_bytes(self.0[60..64].try_into().unwrap_or([0; 4])),
-            utc_nanoseconds: i32::from_le_bytes(
-                self.0[64..68].try_into().unwrap_or([0; 4]),
-            ),
+            utc_nanoseconds: i32::from_le_bytes(self.0[64..68].try_into().unwrap_or([0; 4])),
         })
     }
 
@@ -211,7 +203,10 @@ impl fmt::Display for Error {
             Self::Magic => f.write_str("invalid record magic"),
             Self::Version(version) => write!(f, "unsupported record version {version}"),
             Self::Checksum { expected, actual } => {
-                write!(f, "record CRC mismatch: expected {expected:08x}, got {actual:08x}")
+                write!(
+                    f,
+                    "record CRC mismatch: expected {expected:08x}, got {actual:08x}"
+                )
             }
         }
     }

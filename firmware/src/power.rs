@@ -1,10 +1,10 @@
 //! nPM1300 power sequencing and state transitions.
 //!
-//! The board keeps V3V3 available from nPM1300 BUCK2. A TPS62840 converts VSYS
-//! to 3.0 V VPERIPH. Its active-high enable is connected to nPM1300 GPIO1 and has
-//! an external pull-down. GPIO1 is first forced low and only raised when loaded
-//! VSYS is at least 3.6 V. Runtime shutdown starts at 3.4 V, leaving dropout
-//! margin above the 2.7 V peripheral minimum. Firmware never enables BUCK1.
+//! The board keeps V3V3 available from nPM1300 BUCK2. A TPS628502 converts VSYS
+//! to nominal 3.014 V VPERIPH. Its active-high enable is connected to nPM1300
+//! GPIO1 and has an external pull-down. GPIO1 is first forced low and only raised
+//! when loaded VSYS is at least 3.6 V. Runtime shutdown starts at 3.4 V, above the
+//! converter's 2.7 V input minimum. Firmware never enables BUCK1.
 
 use core::fmt;
 
@@ -78,10 +78,63 @@ impl fmt::Display for TransitionError {
 
 impl core::error::Error for TransitionError {}
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum UsbSource {
+    Disconnected,
+    DefaultUsb,
+    TypeC1A5,
+    TypeC3A,
+    Invalid,
+}
+
+impl UsbSource {
+    pub const fn from_detect_status(status: u8) -> Self {
+        let cc1 = status & 0x03;
+        let cc2 = (status >> 2) & 0x03;
+        let active = match (cc1, cc2) {
+            (0, 0) => return Self::Disconnected,
+            (value, 0) | (0, value) => value,
+            _ => return Self::Invalid,
+        };
+        match active {
+            1 => Self::DefaultUsb,
+            2 => Self::TypeC1A5,
+            3 => Self::TypeC3A,
+            _ => Self::Invalid,
+        }
+    }
+
+    #[cfg(any(feature = "embedded", test))]
+    const fn with_vbus_present(present: bool, detect_status: u8) -> Self {
+        if present {
+            Self::from_detect_status(detect_status)
+        } else {
+            Self::Disconnected
+        }
+    }
+
+    pub const fn limit_ma(self) -> u16 {
+        match self {
+            Self::TypeC1A5 | Self::TypeC3A => 1_500,
+            Self::Disconnected | Self::DefaultUsb | Self::Invalid => 100,
+        }
+    }
+
+    #[cfg(any(feature = "embedded", test))]
+    const fn limit_code(self) -> u8 {
+        match self.limit_ma() {
+            1_500 => 15,
+            _ => 1,
+        }
+    }
+}
+
 #[cfg(feature = "embedded")]
 pub mod npm1300 {
     use embassy_time::Timer;
     use embedded_hal_async::i2c::I2c;
+
+    use super::UsbSource;
 
     pub const ADDRESS: u8 = 0x6b;
     // Register bases, offsets, masks, and field values below match Nordic's
@@ -92,6 +145,9 @@ pub mod npm1300 {
     const VBUS_UPDATE_LIMIT: u8 = 0x00;
     const VBUS_LIMIT: u8 = 0x01;
     const VBUS_STARTUP_LIMIT: u8 = 0x02;
+    const USB_DETECT_STATUS: u8 = 0x05;
+    const VBUS_STATUS: u8 = 0x07;
+    const VBUS_PRESENT: u8 = 1;
     const USB_DEFAULT_100_MA: u8 = 1;
     const CHARGER_BASE: u8 = 0x03;
     const CHARGER_ENABLE_CLEAR: u8 = 0x05;
@@ -136,10 +192,11 @@ pub mod npm1300 {
             Self { bus }
         }
 
-        /// Holds VPERIPH off while configuring the bare P45B/NTC assembly.
+        /// Holds VPERIPH off while configuring the protected Jauch pouch pack
+        /// and separate external NTC assembly.
         ///
         /// Charging remains disabled pending physical battery and NTC validation.
-        pub async fn prepare(&mut self) -> Result<(), Error<I::Error>> {
+        pub async fn prepare(&mut self) -> Result<UsbSource, Error<I::Error>> {
             self.write(GPIO_BASE, GPIO1_MODE, GPO_LOGIC_LOW).await?;
             self.verify(GPIO_BASE, GPIO1_MODE, GPO_LOGIC_LOW).await?;
 
@@ -172,7 +229,7 @@ pub mod npm1300 {
             if actual != expected {
                 return Err(Error::Verify { expected, actual });
             }
-            self.configure_usb_limit().await?;
+            let usb = self.configure_usb_limit().await?;
             self.configure_battery().await?;
 
             // Nordic requires VSYS to be above the selected POF threshold before
@@ -190,7 +247,8 @@ pub mod npm1300 {
             self.write(GPIO_BASE, GPIO0_MODE, GPO_POWER_LOSS_WARNING)
                 .await?;
             self.verify(GPIO_BASE, GPIO0_MODE, GPO_POWER_LOSS_WARNING)
-                .await
+                .await?;
+            Ok(usb)
         }
 
         pub async fn vsys_mv(&mut self) -> Result<u16, Error<I::Error>> {
@@ -217,23 +275,43 @@ pub mod npm1300 {
             Ok((reason != 0).then_some(reason))
         }
 
-        async fn configure_usb_limit(&mut self) -> Result<(), Error<I::Error>> {
-            // Nordic SYSREG register tables: 0x0201 and 0x0202 code 1 = 100 mA.
-            // Program both, even on battery, so USB reattachment remains limited.
-            // No USB enumeration or automatic CC-based current escalation.
-            for offset in [VBUS_LIMIT, VBUS_STARTUP_LIMIT] {
-                self.write(VBUS_BASE, offset, USB_DEFAULT_100_MA).await?;
-                self.verify(VBUS_BASE, offset, USB_DEFAULT_100_MA).await?;
-            }
-            self.write(VBUS_BASE, VBUS_UPDATE_LIMIT, 1).await
+        pub async fn refresh_usb_limit(&mut self) -> Result<UsbSource, Error<I::Error>> {
+            let present_before = self.read(VBUS_BASE, VBUS_STATUS).await? & VBUS_PRESENT != 0;
+            let detect_status = self.read(VBUS_BASE, USB_DETECT_STATUS).await?;
+            let present_after = self.read(VBUS_BASE, VBUS_STATUS).await? & VBUS_PRESENT != 0;
+            let source =
+                UsbSource::with_vbus_present(present_before && present_after, detect_status);
+            let limit = source.limit_code();
+            self.write(VBUS_BASE, VBUS_LIMIT, limit).await?;
+            self.verify(VBUS_BASE, VBUS_LIMIT, limit).await?;
+            self.write(VBUS_BASE, VBUS_UPDATE_LIMIT, 1).await?;
+            Ok(source)
+        }
+
+        async fn configure_usb_limit(&mut self) -> Result<UsbSource, Error<I::Error>> {
+            // Nordic nPM1300 PS v1.3, VBUSIN register table: keep
+            // VBUSINILIMSTARTUP at code 1 (100 mA) because it becomes active
+            // after each USB connection. Default USB does not distinguish
+            // 100 mA from an enumerated 500 mA source, and this firmware has
+            // no USB enumeration service.
+            self.write(VBUS_BASE, VBUS_STARTUP_LIMIT, USB_DEFAULT_100_MA)
+                .await?;
+            self.verify(VBUS_BASE, VBUS_STARTUP_LIMIT, USB_DEFAULT_100_MA)
+                .await?;
+            // USBCDETECTSTATUS is hardware-debounced with tRDDEB = 15 ms
+            // typical. GPIO1 remains low during this startup margin.
+            Timer::after_millis(20).await;
+            self.refresh_usb_limit().await
         }
 
         async fn configure_battery(&mut self) -> Result<(), Error<I::Error>> {
             // Nordic nPM1300 PS, CHARGER tables 1-4 and register tables:
             // https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/charger.html
-            // Bare Molicel P45B: 4500 mAh, 4.2 V Li-ion. Capacity is a design
-            // parameter, not a PMIC register. 100 mA is about 0.022 C and also
-            // bounded by the 100 mA USB limit. This is NOT permission to charge.
+            // Jauch LP735977JH part 246524: protected 4820 mAh typical,
+            // 4.2 V charge limit, 0.2 C standard and 0.5 C maximum charge.
+            // Charging stays disabled even when a Type-C source permits 1.5 A.
+            // This is NOT permission to charge: the pack's internal B3435 NTC
+            // is not exposed, so J3 uses a separate Eaton B3380 thermistor.
             // 0x0308/09: ICHG = 4*MSB + 2*LSB = 100 mA.
             // 0x030c/0d: code 8 = 4.20 V; 0x030e: 2.9 V trickle threshold;
             // 0x030f: 10% termination (10 mA).
@@ -348,5 +426,32 @@ mod tests {
             assert!(fault.next(Event::RailDisabled).is_err());
             assert!(fault.next(Event::StorageStopped(Ok(()))).is_err());
         }
+    }
+
+    #[test]
+    fn usb_source_policy_uses_only_advertised_current() {
+        for (status, source, limit_ma, limit_code) in [
+            (0b0000, UsbSource::Disconnected, 100, 1),
+            (0b0001, UsbSource::DefaultUsb, 100, 1),
+            (0b0100, UsbSource::DefaultUsb, 100, 1),
+            (0b0010, UsbSource::TypeC1A5, 1_500, 15),
+            (0b1000, UsbSource::TypeC1A5, 1_500, 15),
+            (0b0011, UsbSource::TypeC3A, 1_500, 15),
+            (0b1100, UsbSource::TypeC3A, 1_500, 15),
+            (0b0101, UsbSource::Invalid, 100, 1),
+            (0b1011, UsbSource::Invalid, 100, 1),
+        ] {
+            let detected = UsbSource::from_detect_status(status);
+            assert_eq!(detected, source);
+            assert_eq!(detected.limit_ma(), limit_ma);
+            assert_eq!(detected.limit_code(), limit_code);
+        }
+    }
+
+    #[test]
+    fn stale_cc_status_cannot_raise_limit_without_vbus() {
+        let source = UsbSource::with_vbus_present(false, 0b0011);
+        assert_eq!(source, UsbSource::Disconnected);
+        assert_eq!(source.limit_code(), 1);
     }
 }

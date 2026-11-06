@@ -1,0 +1,108 @@
+(footprint "GRM31CR72A105KA01L"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 2.3 270)
+		(layer "F.Fab")
+		(uuid "99136eaf-ee72-4df0-ac48-5908515358cb")
+		(effects
+			(font
+				(size 0.266667 0.266667)
+			)
+		)
+	)
+	(property "Value" "GRM31CR72A105KA01L"
+		(at 0 -3 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "513b5ef6-20dc-4ad5-bf85-83641cfffd38")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2e2a61de-833d-4a5c-b128-874a0deab3df")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8d334db5-9aab-4641-9631-c5ba96da07d8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C1848, C13832, C90539"
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1cbb9c7a-481e-4657-bcb4-062130b8b9fd")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.4625 1.275)
+		(end 2.225 1.275)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "496bc593-98d6-455c-873f-8a82987c7112")
+	)
+	(fp_line
+		(start 2.225 -1.275)
+		(end -1.4625 -1.275)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "874a86a2-f3f8-4589-8f62-5085d19293cf")
+	)
+	(fp_line
+		(start 2.225 1.275)
+		(end 2.225 -1.275)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "8b99c4df-85cc-41c1-a4f9-47d622df9fad")
+	)
+	(pad "1" smd rect
+		(at 1.4625 0 90)
+		(size 1.75 1.125)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "c91dd24d-885a-4cda-baa1-62700895a948")
+	)
+	(pad "2" smd rect
+		(at -1.4625 0 90)
+		(size 1.75 1.125)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "2240b410-4aef-49b4-87d0-587236535a15")
+	)
+	(embedded_fonts no)
+)

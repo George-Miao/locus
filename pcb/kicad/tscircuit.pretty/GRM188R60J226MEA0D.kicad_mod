@@ -1,0 +1,108 @@
+(footprint "GRM188R60J226MEA0D"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 1.375 0)
+		(layer "F.Fab")
+		(uuid "e68bae52-855e-4ed0-9e3b-5e2f5e40b045")
+		(effects
+			(font
+				(size 0.266667 0.266667)
+			)
+		)
+	)
+	(property "Value" "GRM188R60J226MEA0D"
+		(at 0 -3 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "93facf75-7f34-4e9f-810f-15fb9fd6b7a9")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "79517b10-3904-4399-9e5a-3c1ff8abcad5")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "74694631-c6c6-485e-8cc5-583b8ee6e04c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Supplier Part Number" "C77042"
+		(at 0 0 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c72807fd-c0d5-4a2d-abc9-746e9522efaa")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.825 0.875)
+		(end 1.425 0.875)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "23abf1f8-5794-41fd-b78b-942b0c4f15c4")
+	)
+	(fp_line
+		(start 1.425 -0.875)
+		(end -0.825 -0.875)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3d9100fe-ff9b-47e8-ab52-45e611e94950")
+	)
+	(fp_line
+		(start 1.425 0.875)
+		(end 1.425 -0.875)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "952715fb-2bd2-47ae-83e6-ad1968d84513")
+	)
+	(pad "1" smd rect
+		(at 0.825 0 90)
+		(size 0.95 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b1c07350-c39c-49e9-a7cf-eb2b8e77e9bb")
+	)
+	(pad "2" smd rect
+		(at -0.825 0 90)
+		(size 0.95 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "450187ab-54a3-4d6e-911e-82f34dcee652")
+	)
+	(embedded_fonts no)
+)
