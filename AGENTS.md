@@ -27,8 +27,8 @@
   Do not add TypeScript, tscircuit, or another circuit generator.
 - Keep upstream files in `pcb/reference/` unchanged. Record source revisions and
   licenses. Put integration facts in `pcb/research/`.
-- Use `firmware/` for later Rust work. Do not restore v1 firmware without a module,
-  pin, power, display, and bootloader review.
+- Use `firmware/` for later Rust work. Do not restore firmware from `v0` without
+  a module, pin, power, display, and bootloader review.
 - Enter the tool shell with `nix develop`. Use the installed KiCad libraries for
   its CLI: `env -u LD_LIBRARY_PATH kicad-cli ...`.
 
