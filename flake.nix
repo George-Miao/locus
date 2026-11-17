@@ -2,8 +2,12 @@
   description = "Locus development shell";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
+    flakes = {
+      url = "github:George-Miao/flakes";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -18,6 +22,7 @@
     {
       nixpkgs,
       flake-utils,
+      flakes,
       rust-overlay,
       uf2,
       ...
@@ -62,25 +67,47 @@
             libX11
             zlib
           ];
+          kicadMcpServer = flakes.packages.${system}.kicad-mcp;
+          kicadMcp = pkgs.writeShellApplication {
+            name = "locus-kicad-mcp";
+            runtimeInputs = [ pkgs.coreutils ];
+            text = ''
+              if [[ ! -d pcb/kicad || ! -f .mcp.json ]]; then
+                printf '%s\n' "Run this command from the Locus project root." >&2
+                exit 1
+              fi
+              project_root="$PWD"
+              state="$project_root/pcb/build/mcp"
+              mkdir -p "$state/home" "$state/config" "$state/cache" "$state/data"
+              export HOME="$state/home"
+              export XDG_CONFIG_HOME="$state/config"
+              export XDG_CACHE_HOME="$state/cache"
+              export XDG_DATA_HOME="$state/data"
+              unset PYTHONPATH LD_LIBRARY_PATH
+              export KICAD_BACKEND="swig"
+              export KICAD_AUTO_LAUNCH="false"
+              exec ${kicadMcpServer}/bin/kicad-mcp "$@"
+            '';
+          };
 
         in
         {
           devShells.default = pkgs.mkShell {
-            packages = with pkgs; [
-              bun
-              rustToolchain
-              nodejs
-              cadPython
-              pnpm
-              uf2conv
-              cargo-binutils
-              uv
-              ty
-              cargo-generate
-              flip-link
-              probe-rs-tools
-              tio
-            ];
+            packages =
+              with pkgs;
+              [
+                rustToolchain
+                cadPython
+                uf2conv
+                cargo-binutils
+                uv
+                ty
+                cargo-generate
+                flip-link
+                probe-rs-tools
+                tio
+              ]
+              ++ lib.optionals stdenv.hostPlatform.isLinux [ kicadMcp ];
 
             nativeBuildInputs = with pkgs; [
               pkg-config
