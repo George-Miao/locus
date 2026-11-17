@@ -1,0 +1,12 @@
+<img src="asset/logo.svg" alt="Locus" width="280">
+
+A compact dual-band GNSS logger with MAX-F10S, a 9002137 chip antenna,
+and a 1.54 inch e-paper display. The flat case is 48 x 70 x 16.1 mm.
+The PCB uses native KiCad files.
+
+- [Design and limits](DESIGN.md)
+- [KiCad source](pcb/kicad/)
+- [Case model, print files and web preview](model/README.md)
+- [Circuit and part research](pcb/research/)
+
+The design still needs physical tests. Clean CAD, ERC and DRC results are not production approval.

@@ -1,0 +1,2057 @@
+{
+  "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48",
+  "source": "upstream/Hardware/SparkFun_Thing_Plus_NINA-B306.brd",
+  "units": "mm",
+  "note": "Derived 2D evidence only. Not a tested new design or a procurement BOM.",
+  "module": {
+    "ref": "U2",
+    "nominal_body": [
+      10.0,
+      15.0,
+      2.23
+    ],
+    "max_body_excluding_depanel_residual": [
+      10.2,
+      15.2,
+      2.63
+    ],
+    "depanel_residual_max": 0.35,
+    "position": [
+      11.23,
+      58.24
+    ],
+    "rotation": "R0",
+    "nominal_xy_bounds": [
+      6.23,
+      50.74,
+      16.23,
+      65.74
+    ],
+    "original_restrict_layers": [
+      1,
+      16
+    ],
+    "original_restrict_local_xy": [
+      -4.0,
+      4.0,
+      4.0,
+      7.75
+    ],
+    "manufacturer_ground_cutout": [
+      8.0,
+      3.1
+    ],
+    "manufacturer_cutout_layers": "all copper layers",
+    "manufacturer_clearance_to_case": 10.0,
+    "manufacturer_clearance_to_high_large_metal_parts": 10.0,
+    "manufacturer_ground_extension_each_side": 10.0
+  },
+  "microsd": {
+    "ref": "J4",
+    "sparkfun_prod_id": "CONN-13500",
+    "device": "MICRO-SD FRICTION",
+    "package": "MICROSD_TINY",
+    "position": [
+      12.1412,
+      10.8
+    ],
+    "rotation": "MR0",
+    "footprint_shell_outline_xy": [
+      -5.65,
+      -3.0,
+      5.65,
+      3.45
+    ],
+    "drawn_card_outline_xy": [
+      -5.05,
+      -11.85,
+      5.85,
+      3.15
+    ],
+    "maker_keepout_rectangles": [
+      [
+        -5.588,
+        -2.921,
+        5.588,
+        3.429
+      ],
+      [
+        -5.08,
+        -16.51,
+        5.842,
+        -2.921
+      ]
+    ],
+    "maker_union_keepout_envelope": [
+      11.43,
+      19.939
+    ],
+    "manufacturer_mpn": null,
+    "socket_height": null,
+    "warning": "Original manufacturer MPN, body Z and exact withdrawal stroke are not identified. Generic KiCad CONN-20948 is not proof of a substitute."
+  },
+  "usb": {
+    "ref": "J1",
+    "sparkfun_prod_id": "CONN-14122",
+    "sparkfun_product": "COM-15111",
+    "current_primary_drawing": "usb-A40-00119-C52-12.pdf",
+    "historical_specific_mpn": null,
+    "drawing_nominal_envelope": [
+      8.94,
+      7.35,
+      3.21
+    ],
+    "drawing_plan_depth_tolerance": 0.25,
+    "drawing_z_tolerance": 0.1,
+    "drawing_general_2_place_tolerance": 0.2,
+    "plug_overmould_envelope": null
+  },
+  "components": [
+    {
+      "reference": "J1",
+      "value": "USB-C",
+      "library": "SparkFun-Connectors",
+      "deviceset": "USB_C",
+      "device": "_4-LAYER-ISOLATED",
+      "package": "USB-C-16P-4LAYER-ISOLATED",
+      "sparkfun_prod_id": "CONN-14122",
+      "x_mm": "11.43",
+      "y_mm": "6.1976",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U1",
+      "value": "ESD Diode",
+      "library": "SparkFun-DiscreteSemi",
+      "deviceset": "TVS_DIODE_ARRAY",
+      "device": "_DT1042-04SO-7",
+      "package": "SOT-23-6",
+      "sparkfun_prod_id": "IC-13538",
+      "x_mm": "16.1",
+      "y_mm": "10",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R1",
+      "value": "5.1k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "5.1KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14340",
+      "x_mm": "17.4",
+      "y_mm": "5.3",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R2",
+      "value": "5.1k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "5.1KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14340",
+      "x_mm": "9.68",
+      "y_mm": "7.52",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "SHLD",
+      "value": "",
+      "library": "SparkFun-Jumpers",
+      "deviceset": "JUMPER-SMT_2_NC_TRACE",
+      "device": "_SILK",
+      "package": "SMT-JUMPER_2_NC_TRACE_SILK",
+      "sparkfun_prod_id": "",
+      "x_mm": "16.3",
+      "y_mm": "3",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U2",
+      "value": "U-BLOX_NINA_B306",
+      "library": "U-BLOX_NINA_B306",
+      "deviceset": "U-BLOX_NINA_B306",
+      "device": "",
+      "package": "NINA_B306",
+      "sparkfun_prod_id": "IC-16760",
+      "x_mm": "11.23",
+      "y_mm": "58.24",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "J5",
+      "value": "",
+      "library": "SparkFun-Connectors",
+      "deviceset": "JST_2MM_MALE",
+      "device": "",
+      "package": "JST-2-SMD",
+      "sparkfun_prod_id": "CONN-11443",
+      "x_mm": "3.556",
+      "y_mm": "17.78",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U4",
+      "value": "MCP73831",
+      "library": "SparkFun-IC-Power",
+      "deviceset": "MCP73831",
+      "device": "",
+      "package": "SOT23-5",
+      "sparkfun_prod_id": "IC-09995",
+      "x_mm": "14.13",
+      "y_mm": "18.15",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "D5",
+      "value": "Yellow",
+      "library": "SparkFun-LED",
+      "deviceset": "LED-YELLOW",
+      "device": "0603",
+      "package": "LED-0603",
+      "sparkfun_prod_id": "DIO-09003",
+      "x_mm": "11.2",
+      "y_mm": "20.7",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R9",
+      "value": "4.7k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "4.7KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-15343",
+      "x_mm": "11.2",
+      "y_mm": "22",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C9",
+      "value": "4.7uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "4.7UF",
+      "device": "-0402_TIGHT-6.3V-20%-X5R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14240",
+      "x_mm": "15.93",
+      "y_mm": "15.3",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R10",
+      "value": "2.0K",
+      "library": "SparkFun-Resistors",
+      "deviceset": "2.0KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-15406",
+      "x_mm": "17.7",
+      "y_mm": "19.6",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C10",
+      "value": "4.7uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "4.7UF",
+      "device": "-0402_TIGHT-6.3V-20%-X5R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14240",
+      "x_mm": "11",
+      "y_mm": "16.7",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "CHG",
+      "value": "JUMPER-SMT_2_NC_TRACE_SILK",
+      "library": "SparkFun-Jumpers",
+      "deviceset": "JUMPER-SMT_2_NC_TRACE",
+      "device": "_SILK",
+      "package": "SMT-JUMPER_2_NC_TRACE_SILK",
+      "sparkfun_prod_id": "",
+      "x_mm": "11.8",
+      "y_mm": "22.6",
+      "rotation": "MR90",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "Q1",
+      "value": "20V/4.2A/52m\u03a9/1.4W",
+      "library": "SparkFun-DiscreteSemi",
+      "deviceset": "MOSFET_PCH",
+      "device": "-DMG2305UX-7",
+      "package": "SOT23-3",
+      "sparkfun_prod_id": "TRANS-14388",
+      "x_mm": "11.2",
+      "y_mm": "24.4",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "D3",
+      "value": "3A/10V/280mV",
+      "library": "SparkFun-DiscreteSemi",
+      "deviceset": "DIODE-SCHOTTKY",
+      "device": "-BAT60A",
+      "package": "SOD-323",
+      "sparkfun_prod_id": "DIO-14072",
+      "x_mm": "14.18",
+      "y_mm": "24.4",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R3",
+      "value": "10k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "10KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14241",
+      "x_mm": "15.8",
+      "y_mm": "20.1",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R6",
+      "value": "10k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "10KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14241",
+      "x_mm": "16.95",
+      "y_mm": "28.4",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U3",
+      "value": "XC6222B331MR-G",
+      "library": "SparkFun-IC-Power",
+      "deviceset": "XC6222",
+      "device": "B331MR-G",
+      "package": "SOT23-5",
+      "sparkfun_prod_id": "VREG-16775",
+      "x_mm": "15.73",
+      "y_mm": "35.76",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C6",
+      "value": "1.0uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "1.0UF",
+      "device": "-0402T-16V-10%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-12417",
+      "x_mm": "16.95",
+      "y_mm": "30.6",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C8",
+      "value": "2.2uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "2.2UF",
+      "device": "-0402_TIGHT-10V-10%-X5R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14232",
+      "x_mm": "15.3",
+      "y_mm": "38.5",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U5",
+      "value": "MAX17048",
+      "library": "SparkFun-IC-Power",
+      "deviceset": "MAX17048",
+      "device": "DFN8",
+      "package": "DFN-8",
+      "sparkfun_prod_id": "IC-12551",
+      "x_mm": "6.65",
+      "y_mm": "25.21",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C14",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-10V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-15083",
+      "x_mm": "8.5",
+      "y_mm": "24.1",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C11",
+      "value": "10uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "10UF",
+      "device": "-0402T-6.3V-20%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14848",
+      "x_mm": "9.7",
+      "y_mm": "9.1",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP3",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "5.08",
+      "y_mm": "6.35",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "J4",
+      "value": "MICRO-SDFRICTION",
+      "library": "SparkFun-Connectors",
+      "deviceset": "MICRO-SD",
+      "device": "FRICTION",
+      "package": "MICROSD_TINY",
+      "sparkfun_prod_id": "CONN-13500",
+      "x_mm": "12.1412",
+      "y_mm": "10.8",
+      "rotation": "MR0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "D1",
+      "value": "WS2812",
+      "library": "SparkFun-LED",
+      "deviceset": "WS2812",
+      "device": "_2020",
+      "package": "WS2812-2020",
+      "sparkfun_prod_id": "DIO-15591",
+      "x_mm": "11.43",
+      "y_mm": "46.13",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C5",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "11.1",
+      "y_mm": "43.7",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP2",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "11.43",
+      "y_mm": "44.45",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "J3",
+      "value": "CONN_03X2_NO4",
+      "library": "MISC",
+      "deviceset": "CONN_03X2_NO4",
+      "device": "",
+      "package": "PAD_05_03X2_TP_NO4",
+      "sparkfun_prod_id": "",
+      "x_mm": "13.53",
+      "y_mm": "60.16",
+      "rotation": "MR180",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R5",
+      "value": "2.2k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "2.2KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14341",
+      "x_mm": "3.53",
+      "y_mm": "48.44",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R7",
+      "value": "2.2k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "2.2KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14341",
+      "x_mm": "3.63",
+      "y_mm": "50.8",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "I2C",
+      "value": "JUMPER-SMT_3_2-NC_TRACE_SILK",
+      "library": "SparkFun-Jumpers",
+      "deviceset": "JUMPER-SMT_3_2-NC_TRACE",
+      "device": "_SILK",
+      "package": "SMT-JUMPER_3_2-NC_TRACE_SILK",
+      "sparkfun_prod_id": "",
+      "x_mm": "3.9",
+      "y_mm": "50.7",
+      "rotation": "MR270",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "FB1",
+      "value": "120\u03a9",
+      "library": "SparkFun-Coils",
+      "deviceset": "FERRITE_BEAD-120_OHM",
+      "device": "-0402",
+      "package": "0402",
+      "sparkfun_prod_id": "NDUC-14206",
+      "x_mm": "16.4",
+      "y_mm": "22.8",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C4",
+      "value": "1.0nF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "1.0NF/1000PF",
+      "device": "-0402_TIGHT-50V-10%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14280",
+      "x_mm": "16.46",
+      "y_mm": "24.4",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C1",
+      "value": "1.0nF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "1.0NF/1000PF",
+      "device": "-0402_TIGHT-50V-10%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14280",
+      "x_mm": "15.8",
+      "y_mm": "21.3",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "D2",
+      "value": "BLUE",
+      "library": "SparkFun-LED",
+      "deviceset": "LED-BLUE",
+      "device": "0603",
+      "package": "LED-0603",
+      "sparkfun_prod_id": "DIO-08575",
+      "x_mm": "7.65",
+      "y_mm": "45.74",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R4",
+      "value": "2.2k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "2.2KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14341",
+      "x_mm": "7.5",
+      "y_mm": "43.4",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "S1",
+      "value": "Reset",
+      "library": "SparkFun-Switches",
+      "deviceset": "MOMENTARY-SWITCH-SPST",
+      "device": "-SMD-4.6X2.8MM",
+      "package": "TACTILE_SWITCH_SMD_4.6X2.8MM",
+      "sparkfun_prod_id": "SWCH-15606",
+      "x_mm": "21.054",
+      "y_mm": "8.61",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C7",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-10V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-15083",
+      "x_mm": "21",
+      "y_mm": "12.2",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "J6",
+      "value": "QWIIC_RA",
+      "library": "SparkFun-Connectors",
+      "deviceset": "QWIIC_CONNECTOR",
+      "device": "JS-1MM",
+      "package": "JST04_1MM_RA",
+      "sparkfun_prod_id": "CONN-13694",
+      "x_mm": "5.08",
+      "y_mm": "8.89",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C2",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "18.4",
+      "y_mm": "61.5",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C3",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "18.4",
+      "y_mm": "60.5",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U7",
+      "value": "BME280",
+      "library": "SparkFun-Sensors",
+      "deviceset": "BME280",
+      "device": "",
+      "package": "LGA-8-2.5X2.5",
+      "sparkfun_prod_id": "IC-13090",
+      "x_mm": "6.7",
+      "y_mm": "30.9",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C13",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "8.9",
+      "y_mm": "31.8",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C16",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "7.2",
+      "y_mm": "28.9",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R15",
+      "value": "10k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "10KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14241",
+      "x_mm": "7.2",
+      "y_mm": "27.9",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "U6",
+      "value": "ISM330DHCX",
+      "library": "SparkFun-Sensors",
+      "deviceset": "ISM330DHCX",
+      "device": "",
+      "package": "LGA-14L",
+      "sparkfun_prod_id": "IC-16693",
+      "x_mm": "11.43",
+      "y_mm": "39.37",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R14",
+      "value": "10k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "10KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14241",
+      "x_mm": "13.45",
+      "y_mm": "42.2",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R16",
+      "value": "10k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "10KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14241",
+      "x_mm": "9.1",
+      "y_mm": "39.86",
+      "rotation": "R270",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C12",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "10.7",
+      "y_mm": "37.3",
+      "rotation": "R0",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "C15",
+      "value": "0.1uF",
+      "library": "SparkFun-Capacitors",
+      "deviceset": "0.1UF",
+      "device": "-0402T-6.3V-10%-X7R",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "CAP-14993",
+      "x_mm": "12.9",
+      "y_mm": "37.3",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP4",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "5.08",
+      "y_mm": "11.43",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP8",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "6.35",
+      "y_mm": "36.83",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP9",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "13.97",
+      "y_mm": "40.64",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP7",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "7.62",
+      "y_mm": "31.75",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "TP1",
+      "value": "TEST-POINT3X5",
+      "library": "SparkFun-Connectors",
+      "deviceset": "TEST-POINT",
+      "device": "3X5",
+      "package": "PAD.03X.05",
+      "sparkfun_prod_id": "",
+      "x_mm": "15.24",
+      "y_mm": "22.86",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "MEAS",
+      "value": "JUMPER-COMBO_2_NC_TRACE",
+      "library": "SparkFun-Jumpers",
+      "deviceset": "JUMPER-COMBO_2_NC_TRACE",
+      "device": "",
+      "package": "COMBO-JUMPER_2_NC_TRACE",
+      "sparkfun_prod_id": "",
+      "x_mm": "14.2",
+      "y_mm": "28.8",
+      "rotation": "R90",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "PWR",
+      "value": "JUMPER-SMT_2_NC_TRACE_SILK",
+      "library": "SparkFun-Jumpers",
+      "deviceset": "JUMPER-SMT_2_NC_TRACE",
+      "device": "_SILK",
+      "package": "SMT-JUMPER_2_NC_TRACE_SILK",
+      "sparkfun_prod_id": "",
+      "x_mm": "11.6",
+      "y_mm": "42.5",
+      "rotation": "MR0",
+      "classification": "PCB feature, not a purchased component",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "R8",
+      "value": "1k",
+      "library": "SparkFun-Resistors",
+      "deviceset": "1KOHM",
+      "device": "-0402T-1/16W-1%",
+      "package": "0402-TIGHT",
+      "sparkfun_prod_id": "RES-14342",
+      "x_mm": "15.2",
+      "y_mm": "43.4",
+      "rotation": "R180",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    },
+    {
+      "reference": "D4",
+      "value": "RED",
+      "library": "SparkFun-LED",
+      "deviceset": "LED-RED",
+      "device": "0603",
+      "package": "LED-0603",
+      "sparkfun_prod_id": "DIO-00819",
+      "x_mm": "15.7",
+      "y_mm": "45.74",
+      "rotation": "R90",
+      "classification": "schematic component; procurement status not supplied",
+      "source_revision": "4046be3599e45afef76b2184f92c2ce70a39dc48"
+    }
+  ],
+  "schematic_nets": [
+    {
+      "net": "GND",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "GND"
+        },
+        {
+          "reference": "SHLD",
+          "pin": "1"
+        },
+        {
+          "reference": "R1",
+          "pin": "1"
+        },
+        {
+          "reference": "R2",
+          "pin": "1"
+        },
+        {
+          "reference": "U1",
+          "pin": "VSS"
+        },
+        {
+          "reference": "C9",
+          "pin": "2"
+        },
+        {
+          "reference": "R10",
+          "pin": "1"
+        },
+        {
+          "reference": "C10",
+          "pin": "2"
+        },
+        {
+          "reference": "J5",
+          "pin": "-"
+        },
+        {
+          "reference": "U4",
+          "pin": "VSS"
+        },
+        {
+          "reference": "C6",
+          "pin": "2"
+        },
+        {
+          "reference": "R3",
+          "pin": "1"
+        },
+        {
+          "reference": "U3",
+          "pin": "GND"
+        },
+        {
+          "reference": "C8",
+          "pin": "2"
+        },
+        {
+          "reference": "U5",
+          "pin": "CTG"
+        },
+        {
+          "reference": "U5",
+          "pin": "GND"
+        },
+        {
+          "reference": "C14",
+          "pin": "2"
+        },
+        {
+          "reference": "C11",
+          "pin": "2"
+        },
+        {
+          "reference": "J4",
+          "pin": "GND"
+        },
+        {
+          "reference": "J3",
+          "pin": "5"
+        },
+        {
+          "reference": "C5",
+          "pin": "2"
+        },
+        {
+          "reference": "D1",
+          "pin": "GND"
+        },
+        {
+          "reference": "U5",
+          "pin": "QSTRT"
+        },
+        {
+          "reference": "U2",
+          "pin": "EAGP"
+        },
+        {
+          "reference": "U2",
+          "pin": "EGP"
+        },
+        {
+          "reference": "U2",
+          "pin": "GND"
+        },
+        {
+          "reference": "C4",
+          "pin": "2"
+        },
+        {
+          "reference": "C1",
+          "pin": "2"
+        },
+        {
+          "reference": "D2",
+          "pin": "C"
+        },
+        {
+          "reference": "S1",
+          "pin": "1"
+        },
+        {
+          "reference": "C7",
+          "pin": "2"
+        },
+        {
+          "reference": "J6",
+          "pin": "1"
+        },
+        {
+          "reference": "C3",
+          "pin": "2"
+        },
+        {
+          "reference": "C2",
+          "pin": "2"
+        },
+        {
+          "reference": "U7",
+          "pin": "GND"
+        },
+        {
+          "reference": "C13",
+          "pin": "2"
+        },
+        {
+          "reference": "C16",
+          "pin": "2"
+        },
+        {
+          "reference": "U7",
+          "pin": "SDO/ADR"
+        },
+        {
+          "reference": "U6",
+          "pin": "GND@7"
+        },
+        {
+          "reference": "U6",
+          "pin": "GND@6"
+        },
+        {
+          "reference": "U6",
+          "pin": "SDX"
+        },
+        {
+          "reference": "U6",
+          "pin": "SCX"
+        },
+        {
+          "reference": "C12",
+          "pin": "2"
+        },
+        {
+          "reference": "C15",
+          "pin": "2"
+        },
+        {
+          "reference": "D4",
+          "pin": "C"
+        }
+      ]
+    },
+    {
+      "net": "SHLD",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "SHLD"
+        },
+        {
+          "reference": "SHLD",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "N$2",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "CC2"
+        },
+        {
+          "reference": "R1",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "N$3",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "CC1"
+        },
+        {
+          "reference": "R2",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "USB_N",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "D-"
+        },
+        {
+          "reference": "U1",
+          "pin": "IO4"
+        },
+        {
+          "reference": "U2",
+          "pin": "USB_DM"
+        }
+      ]
+    },
+    {
+      "net": "USB_P",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "D+"
+        },
+        {
+          "reference": "U1",
+          "pin": "IO3"
+        },
+        {
+          "reference": "U2",
+          "pin": "USB_DP"
+        }
+      ]
+    },
+    {
+      "net": "V_USB",
+      "connections": [
+        {
+          "reference": "J1",
+          "pin": "VBUS"
+        },
+        {
+          "reference": "U1",
+          "pin": "VCC"
+        },
+        {
+          "reference": "C9",
+          "pin": "1"
+        },
+        {
+          "reference": "U4",
+          "pin": "VIN"
+        },
+        {
+          "reference": "CHG",
+          "pin": "2"
+        },
+        {
+          "reference": "R3",
+          "pin": "2"
+        },
+        {
+          "reference": "Q1",
+          "pin": "G"
+        },
+        {
+          "reference": "D3",
+          "pin": "A"
+        },
+        {
+          "reference": "FB1",
+          "pin": "1"
+        },
+        {
+          "reference": "C1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "V_BATT",
+      "connections": [
+        {
+          "reference": "U4",
+          "pin": "VBAT"
+        },
+        {
+          "reference": "J5",
+          "pin": "+"
+        },
+        {
+          "reference": "C10",
+          "pin": "1"
+        },
+        {
+          "reference": "Q1",
+          "pin": "D"
+        },
+        {
+          "reference": "U5",
+          "pin": "CELL"
+        },
+        {
+          "reference": "U5",
+          "pin": "VDD"
+        },
+        {
+          "reference": "C14",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "N$5",
+      "connections": [
+        {
+          "reference": "U4",
+          "pin": "STAT"
+        },
+        {
+          "reference": "D5",
+          "pin": "C"
+        }
+      ]
+    },
+    {
+      "net": "N$4",
+      "connections": [
+        {
+          "reference": "D5",
+          "pin": "A"
+        },
+        {
+          "reference": "R9",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "N$8",
+      "connections": [
+        {
+          "reference": "R9",
+          "pin": "2"
+        },
+        {
+          "reference": "CHG",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "N$6",
+      "connections": [
+        {
+          "reference": "U4",
+          "pin": "PROG"
+        },
+        {
+          "reference": "R10",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "VIN",
+      "connections": [
+        {
+          "reference": "U3",
+          "pin": "IN"
+        },
+        {
+          "reference": "MEAS",
+          "pin": "2"
+        },
+        {
+          "reference": "R6",
+          "pin": "1"
+        },
+        {
+          "reference": "C6",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "EN",
+      "connections": [
+        {
+          "reference": "U3",
+          "pin": "EN"
+        },
+        {
+          "reference": "R6",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "3.3V",
+      "connections": [
+        {
+          "reference": "C8",
+          "pin": "1"
+        },
+        {
+          "reference": "U3",
+          "pin": "OUT"
+        },
+        {
+          "reference": "C11",
+          "pin": "1"
+        },
+        {
+          "reference": "J4",
+          "pin": "VCC"
+        },
+        {
+          "reference": "J3",
+          "pin": "1"
+        },
+        {
+          "reference": "D1",
+          "pin": "VCC"
+        },
+        {
+          "reference": "C5",
+          "pin": "1"
+        },
+        {
+          "reference": "I2C",
+          "pin": "2"
+        },
+        {
+          "reference": "J6",
+          "pin": "2"
+        },
+        {
+          "reference": "U2",
+          "pin": "VCC_IO"
+        },
+        {
+          "reference": "U2",
+          "pin": "VCC"
+        },
+        {
+          "reference": "C2",
+          "pin": "1"
+        },
+        {
+          "reference": "C3",
+          "pin": "1"
+        },
+        {
+          "reference": "U7",
+          "pin": "VDDIO"
+        },
+        {
+          "reference": "U7",
+          "pin": "VDD"
+        },
+        {
+          "reference": "C16",
+          "pin": "1"
+        },
+        {
+          "reference": "C13",
+          "pin": "1"
+        },
+        {
+          "reference": "R15",
+          "pin": "1"
+        },
+        {
+          "reference": "R14",
+          "pin": "1"
+        },
+        {
+          "reference": "R16",
+          "pin": "1"
+        },
+        {
+          "reference": "C15",
+          "pin": "1"
+        },
+        {
+          "reference": "C12",
+          "pin": "1"
+        },
+        {
+          "reference": "U6",
+          "pin": "VDD"
+        },
+        {
+          "reference": "U6",
+          "pin": "VDD_IO"
+        },
+        {
+          "reference": "PWR",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "IO48/POCI",
+      "connections": [
+        {
+          "reference": "J4",
+          "pin": "DAT0/SDO"
+        },
+        {
+          "reference": "U2",
+          "pin": "QSPI_D1/IO48"
+        }
+      ]
+    },
+    {
+      "net": "IO50/PICO",
+      "connections": [
+        {
+          "reference": "J4",
+          "pin": "CMD/SDI"
+        },
+        {
+          "reference": "U2",
+          "pin": "QSPI_D0/IO50"
+        }
+      ]
+    },
+    {
+      "net": "IO52/SCK",
+      "connections": [
+        {
+          "reference": "J4",
+          "pin": "CLK/SCK"
+        },
+        {
+          "reference": "U2",
+          "pin": "QSPI_CLK/IO52"
+        }
+      ]
+    },
+    {
+      "net": "IO51/SD_!CS!",
+      "connections": [
+        {
+          "reference": "TP3",
+          "pin": "1"
+        },
+        {
+          "reference": "J4",
+          "pin": "DAT3/!CS!"
+        },
+        {
+          "reference": "U2",
+          "pin": "QSPI_CS/IO51"
+        }
+      ]
+    },
+    {
+      "net": "SWCLK",
+      "connections": [
+        {
+          "reference": "J3",
+          "pin": "3"
+        },
+        {
+          "reference": "U2",
+          "pin": "SWDCLK"
+        }
+      ]
+    },
+    {
+      "net": "SWDIO",
+      "connections": [
+        {
+          "reference": "J3",
+          "pin": "2"
+        },
+        {
+          "reference": "U2",
+          "pin": "SWDIO"
+        }
+      ]
+    },
+    {
+      "net": "!RESET!",
+      "connections": [
+        {
+          "reference": "J3",
+          "pin": "6"
+        },
+        {
+          "reference": "U2",
+          "pin": "!RESET!"
+        },
+        {
+          "reference": "S1",
+          "pin": "2"
+        },
+        {
+          "reference": "C7",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "IO40/QWIIC_!PEN!",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO40"
+        }
+      ]
+    },
+    {
+      "net": "N$14",
+      "connections": [
+        {
+          "reference": "D1",
+          "pin": "DO"
+        },
+        {
+          "reference": "TP2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "IO20/A3",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO20"
+        }
+      ]
+    },
+    {
+      "net": "IO24/A0",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO24"
+        }
+      ]
+    },
+    {
+      "net": "IO23/A1",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO23"
+        }
+      ]
+    },
+    {
+      "net": "IO27/A2",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO27"
+        }
+      ]
+    },
+    {
+      "net": "IO17/A5",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO17"
+        }
+      ]
+    },
+    {
+      "net": "IO18/A4",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO18"
+        }
+      ]
+    },
+    {
+      "net": "IO42/SCL",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO42"
+        },
+        {
+          "reference": "R5",
+          "pin": "1"
+        },
+        {
+          "reference": "U5",
+          "pin": "SCL"
+        },
+        {
+          "reference": "J6",
+          "pin": "4"
+        },
+        {
+          "reference": "U7",
+          "pin": "SCK/SCL"
+        },
+        {
+          "reference": "U6",
+          "pin": "SCL"
+        }
+      ]
+    },
+    {
+      "net": "IO43/SDA",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO43"
+        },
+        {
+          "reference": "R7",
+          "pin": "1"
+        },
+        {
+          "reference": "U5",
+          "pin": "SDA"
+        },
+        {
+          "reference": "J6",
+          "pin": "3"
+        },
+        {
+          "reference": "U7",
+          "pin": "SDI/SDA"
+        },
+        {
+          "reference": "U6",
+          "pin": "SDA/SDI/SDO"
+        }
+      ]
+    },
+    {
+      "net": "IO44/GPIO0",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO44"
+        }
+      ]
+    },
+    {
+      "net": "IO34/RGB",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO34"
+        },
+        {
+          "reference": "D1",
+          "pin": "DI"
+        }
+      ]
+    },
+    {
+      "net": "IO25/GPIO5",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO25"
+        }
+      ]
+    },
+    {
+      "net": "IO4/GPIO4",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO4"
+        }
+      ]
+    },
+    {
+      "net": "IO3/GPIO3",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO3"
+        }
+      ]
+    },
+    {
+      "net": "IO2/GPIO2",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO2"
+        }
+      ]
+    },
+    {
+      "net": "IO1/GPIO1",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO1"
+        }
+      ]
+    },
+    {
+      "net": "IO7/NINA_TX/DEV_RX",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO7"
+        }
+      ]
+    },
+    {
+      "net": "IO5/NINA_RX/DEV_TX",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO5"
+        }
+      ]
+    },
+    {
+      "net": "SDA_PU_PWR",
+      "connections": [
+        {
+          "reference": "R7",
+          "pin": "2"
+        },
+        {
+          "reference": "I2C",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "SCL_PU_PWR",
+      "connections": [
+        {
+          "reference": "R5",
+          "pin": "2"
+        },
+        {
+          "reference": "I2C",
+          "pin": "3"
+        }
+      ]
+    },
+    {
+      "net": "IO39/!BATT_ALRT!",
+      "connections": [
+        {
+          "reference": "U5",
+          "pin": "!ALRT"
+        },
+        {
+          "reference": "TP7",
+          "pin": "1"
+        },
+        {
+          "reference": "U2",
+          "pin": "IO39"
+        }
+      ]
+    },
+    {
+      "net": "N$20",
+      "connections": [
+        {
+          "reference": "FB1",
+          "pin": "2"
+        },
+        {
+          "reference": "C4",
+          "pin": "1"
+        },
+        {
+          "reference": "U2",
+          "pin": "VBUS"
+        },
+        {
+          "reference": "TP1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "IO41/LED",
+      "connections": [
+        {
+          "reference": "R4",
+          "pin": "1"
+        },
+        {
+          "reference": "U2",
+          "pin": "IO41"
+        }
+      ]
+    },
+    {
+      "net": "N$16",
+      "connections": [
+        {
+          "reference": "D2",
+          "pin": "A"
+        },
+        {
+          "reference": "R4",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "IO38/FREE",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO38"
+        }
+      ]
+    },
+    {
+      "net": "N$15",
+      "connections": [
+        {
+          "reference": "U7",
+          "pin": "!CS"
+        },
+        {
+          "reference": "R15",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "N$18",
+      "connections": [
+        {
+          "reference": "R14",
+          "pin": "2"
+        },
+        {
+          "reference": "U6",
+          "pin": "!CS!"
+        }
+      ]
+    },
+    {
+      "net": "N$19",
+      "connections": [
+        {
+          "reference": "R16",
+          "pin": "2"
+        },
+        {
+          "reference": "U6",
+          "pin": "SDO/SA0"
+        }
+      ]
+    },
+    {
+      "net": "IO21/IMU_INT1",
+      "connections": [
+        {
+          "reference": "U6",
+          "pin": "INT1"
+        },
+        {
+          "reference": "TP8",
+          "pin": "1"
+        },
+        {
+          "reference": "U2",
+          "pin": "IO21"
+        }
+      ]
+    },
+    {
+      "net": "IO22/IMU_INT2",
+      "connections": [
+        {
+          "reference": "U6",
+          "pin": "INT2"
+        },
+        {
+          "reference": "TP9",
+          "pin": "1"
+        },
+        {
+          "reference": "U2",
+          "pin": "IO22"
+        }
+      ]
+    },
+    {
+      "net": "IO37/SD_DET",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO37"
+        },
+        {
+          "reference": "J4",
+          "pin": "DET"
+        },
+        {
+          "reference": "TP4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "N$10",
+      "connections": [
+        {
+          "reference": "R8",
+          "pin": "1"
+        },
+        {
+          "reference": "D4",
+          "pin": "A"
+        }
+      ]
+    },
+    {
+      "net": "N$11",
+      "connections": [
+        {
+          "reference": "PWR",
+          "pin": "1"
+        },
+        {
+          "reference": "R8",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "net": "N$12",
+      "connections": [
+        {
+          "reference": "Q1",
+          "pin": "S"
+        },
+        {
+          "reference": "D3",
+          "pin": "C"
+        },
+        {
+          "reference": "MEAS",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "net": "IO35/GPIO6",
+      "connections": [
+        {
+          "reference": "U2",
+          "pin": "IO35"
+        }
+      ]
+    }
+  ]
+}

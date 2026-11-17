@@ -1,0 +1,160 @@
+{
+  "research_date": "2026-11-05",
+  "subject": "Adafruit 4197 and current Good Display GDEY0213B74 panel",
+  "source_policy": "Primary maker and chip-maker publications. The Seeed maker-hosted mirror is retained only as a second copy of the Good Display-authored rev 1.0 document. It is not used in place of the current official PDF.",
+  "sources": [
+    {
+      "file": "Adafruit 2.13in Tri-Color eInk with EYESPI.sch",
+      "url": "https://raw.githubusercontent.com/adafruit/Adafruit-E-Paper-Display-Breakout-PCBs/bb19790ef2cb5c1c291311f99104a12b05fa0cad/Adafruit%202.13in%20Tri-Color%20eInk%20with%20EYESPI.sch",
+      "revision": "bb19790ef2cb5c1c291311f99104a12b05fa0cad",
+      "last_file_change": "0a7707fe9fb1ce9b9fb0f74cb2b1ad2eebef7f2f, 2023-02-21",
+      "git_blob_sha1": "643d8aa50000edf4d9ae1e86bba4617b0b8b8916",
+      "license": "Upstream README states Creative Commons Attribution, Share-Alike. No version is stated. The referenced license.txt is absent from the saved complete repository tree. Keep the full upstream README attribution.",
+      "kind": "exact upstream bytes",
+      "bytes": 382219,
+      "sha256": "4b3eee64eb794dc14ba9fa5874b180c408594386ca96781b417ea4df225615f8"
+    },
+    {
+      "file": "Adafruit 2.13in Tri-Color eInk with EYESPI.brd",
+      "url": "https://raw.githubusercontent.com/adafruit/Adafruit-E-Paper-Display-Breakout-PCBs/bb19790ef2cb5c1c291311f99104a12b05fa0cad/Adafruit%202.13in%20Tri-Color%20eInk%20with%20EYESPI.brd",
+      "revision": "bb19790ef2cb5c1c291311f99104a12b05fa0cad",
+      "git_blob_sha1": "6ffb2435bf12944f30e0fef53b1d1bd1dcffa894",
+      "license": "Upstream README states Creative Commons Attribution, Share-Alike. No version is stated. The referenced license.txt is absent from the saved complete repository tree. Keep the full upstream README attribution.",
+      "kind": "exact upstream bytes",
+      "bytes": 1503257,
+      "sha256": "166fb17952f52be8737eefecdf92279d168a4fe3f290fc262297df7f78ea1c69"
+    },
+    {
+      "file": "upstream-README.md",
+      "url": "https://raw.githubusercontent.com/adafruit/Adafruit-E-Paper-Display-Breakout-PCBs/bb19790ef2cb5c1c291311f99104a12b05fa0cad/README.md",
+      "revision": "bb19790ef2cb5c1c291311f99104a12b05fa0cad",
+      "git_blob_sha1": "2b3ac5032c7778bd335df8468691efad0c4216fb",
+      "license": "Upstream README states Creative Commons Attribution, Share-Alike. No version is stated. The referenced license.txt is absent from the saved complete repository tree. Keep the full upstream README attribution.",
+      "kind": "exact upstream bytes",
+      "bytes": 878,
+      "sha256": "d6c7c73cba00f46ef3472e7703fc060c2f8b1efb87382c85fbe0d3f645e44e63"
+    },
+    {
+      "file": "GDEY0213B74.pdf",
+      "url": "https://v4.cecdn.yun300.cn/100001_1909185148/GDEY0213B74.pdf",
+      "download_page": "https://www.good-display.com/companyfile/635.html",
+      "download_resolver": "https://www.good-display.com/comp/xcompanyFile/downloadNew.do?appId=24&fid=809&id=635",
+      "revision": "Good Display product specification rev 1.0, 2021-03-17; live download page issue 2025-11-26 16:06:16; PDF modification date 2025-11-26",
+      "license": "No file-specific open reuse license is stated. Keep the maker attribution and source URL.",
+      "kind": "exact upstream bytes",
+      "bytes": 2878481,
+      "sha256": "be295bc1ee7bd035a0f2e15c0f08abbc9c31563da663ced2a37864aa95dbf002"
+    },
+    {
+      "file": "GDEY0213B74-seeedsourced.pdf",
+      "url": "https://files.seeedstudio.com/wiki/Other_Display/213-epaper/GDEY0213B74.pdf",
+      "revision": "Good Display product specification rev 1.0, 2021-03-17; PDF modification date 2022-06-06; maker-hosted mirror, not the controlling current download",
+      "license": "No file-specific open reuse license is stated. Keep the maker attribution and source URL.",
+      "kind": "exact upstream bytes",
+      "bytes": 9926398,
+      "sha256": "63ba1b38eae3cd69998be833b8834247843067517dadd0af812b10787680a137"
+    },
+    {
+      "file": "SSD1680_Datasheet.pdf",
+      "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/631/original/SSD1680_Datasheet.pdf?1607625960",
+      "revision": "Solomon Systech SSD1680 product preview rev 0.14, June 2019; revision history effective 2019-06-05",
+      "license": "Copyright 2019 Solomon Systech Limited. No open reuse license is stated in this document.",
+      "kind": "exact upstream bytes",
+      "bytes": 2759375,
+      "sha256": "b28ec2b412a866c9846940e035b7e38701db0ac8d80b1beccac39a26743e595f"
+    },
+    {
+      "file": "adafruit-4197-product.html",
+      "url": "https://www.adafruit.com/product/4197",
+      "revision": "Live product-page snapshot; panel-change note 2024-08-30 and EYESPI-change note 2023-12-28",
+      "license": "No file-specific open reuse license is stated. Keep the maker attribution and source URL.",
+      "kind": "exact upstream bytes",
+      "bytes": 101038,
+      "sha256": "2301d3099f70cc2b81629f6fa9d4779db7307658f5de4e62b8d6a671852fccc9"
+    },
+    {
+      "file": "adafruit-guide-downloads.md",
+      "url": "https://learn.adafruit.com/adafruit-2-13-eink-display-breakouts-and-featherwings/downloads.md",
+      "revision": "Live maker-guide download response snapshot",
+      "license": "No file-specific open reuse license is stated. Keep the maker attribution and source URL.",
+      "kind": "exact upstream bytes",
+      "bytes": 7397,
+      "sha256": "e9504486ccc96566126cb5078c3db4b240ca7298501fc9c6e5db9a700391247b"
+    },
+    {
+      "file": "good-display-specification-page.html",
+      "url": "https://www.good-display.com/companyfile/635.html",
+      "revision": "Live download-page HTML snapshot; listed file issue 2025-11-26 16:06:16",
+      "license": "No file-specific open reuse license is stated. Keep the maker attribution and source URL.",
+      "kind": "exact upstream bytes",
+      "bytes": 85101,
+      "sha256": "6c983cb4d0773ffd90123b51cebe0cf6833b459c2a542946cf0ca732d3d7dfad"
+    },
+    {
+      "file": "upstream-tree.json",
+      "url": "https://api.github.com/repos/adafruit/Adafruit-E-Paper-Display-Breakout-PCBs/git/trees/bb19790ef2cb5c1c291311f99104a12b05fa0cad?recursive=1",
+      "revision": "bb19790ef2cb5c1c291311f99104a12b05fa0cad",
+      "license": "Repository metadata snapshot. No separate license is stated in this response.",
+      "kind": "exact upstream bytes",
+      "bytes": 7994,
+      "sha256": "81d7bd14ad3d49d442a61586557f6dda158795b8bb5a5b6b013be0c7ce8c44a9"
+    },
+    {
+      "file": "upstream-schematic-history.json",
+      "url": "https://api.github.com/repos/adafruit/Adafruit-E-Paper-Display-Breakout-PCBs/commits?path=Adafruit%202.13in%20Tri-Color%20eInk%20with%20EYESPI.sch&per_page=2",
+      "revision": "API response shows last schematic file change 0a7707fe9fb1ce9b9fb0f74cb2b1ad2eebef7f2f, 2023-02-21",
+      "license": "Repository metadata snapshot. No separate license is stated in this response.",
+      "kind": "exact upstream bytes",
+      "bytes": 4175,
+      "sha256": "ba4c4c5870b9cb4979b20b27e3e8a8a8d7e80a6e2aca226ab69126a08540c1eb"
+    }
+  ],
+  "derived_files": [
+    {
+      "file": "schematic-derived-bom.csv",
+      "kind": "derived extraction",
+      "inputs": [
+        "Adafruit 2.13in Tri-Color eInk with EYESPI.sch",
+        "Adafruit 2.13in Tri-Color eInk with EYESPI.brd"
+      ],
+      "description": "31 physical source records. This is a schematic-derived BOM, not an Adafruit procurement BOM. Excludes mounts, fiducials, supply symbols, artwork, and labels.",
+      "sha256": "959be7a54e23ddf7347c2c21425e5509414b29f225b958fe05674fdc6a84eb01",
+      "bytes": 3824,
+      "license": "Retain the terms and attribution of the listed input sources."
+    },
+    {
+      "file": "schematic-derived-circuit.json",
+      "kind": "derived extraction",
+      "inputs": [
+        "Adafruit 2.13in Tri-Color eInk with EYESPI.sch",
+        "Adafruit 2.13in Tri-Color eInk with EYESPI.brd"
+      ],
+      "description": "Native XML part and net extraction. It is not a completed custom electrical design.",
+      "sha256": "1401b01403d1e26a4552441765f7da28b4554fb388a669e99882a14ba4ad1459",
+      "bytes": 26529,
+      "license": "Retain the terms and attribution of the listed input sources."
+    },
+    {
+      "file": "derived-mechanical-drawing.png",
+      "kind": "derived extraction",
+      "inputs": [
+        "GDEY0213B74.pdf"
+      ],
+      "description": "Raster extraction of page 7 at 3x PDF scale. The exact PDF remains the controlling source.",
+      "sha256": "6692d04d3db055e76e15f38f6e2f92231503631234eb37a51a244921bb1e4ead",
+      "bytes": 806954,
+      "license": "Retain the terms and attribution of the listed input sources."
+    },
+    {
+      "file": "derived-panel-reference-circuit.png",
+      "kind": "derived extraction",
+      "inputs": [
+        "GDEY0213B74.pdf"
+      ],
+      "description": "Raster extraction of page 29 at 3x PDF scale. The exact PDF remains the controlling source.",
+      "sha256": "22e1f45580bc39557abbe32ac051aa2ca3aaab98adac34138c806dff8d11f308",
+      "bytes": 1018931,
+      "license": "Retain the terms and attribution of the listed input sources."
+    }
+  ]
+}

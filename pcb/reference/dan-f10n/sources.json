@@ -1,0 +1,191 @@
+{
+  "scope": "SparkFun GPS-28435 DAN-F10N reference inputs only; exact downloaded bytes are not edited",
+  "upstream_repository": "https://github.com/sparkfun/SparkFun_GNSS_DAN-F10N",
+  "upstream_commit": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+  "upstream_commit_date": "2026-09-18T20:49:46Z",
+  "hardware_revision": "v10; schematic date 2025-02-28",
+  "sources": [
+    {
+      "path": "SparkFun_GNSS_DAN-F10N_KiCad_Files.zip",
+      "url": "https://cdn.sparkfun.com/assets/7/f/9/5/0/SparkFun_GNSS_DAN-F10N_KiCad_Files.zip",
+      "bytes": 362045,
+      "sha256": "30933ba20169379114d5ac69513c844fba07ca2d807381a885abb0c73fcba58e",
+      "retrieved": "2026-11-05",
+      "revision": "CDN download has no commit ID; embedded schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0 per upstream/LICENSE.md hardware section; ZIP contains no license file"
+    },
+    {
+      "path": "SparkFun_GNSS_DAN-F10N_Schematic.pdf",
+      "url": "https://cdn.sparkfun.com/assets/d/3/1/4/2/SparkFun_GNSS_DAN-F10N_Schematic.pdf",
+      "bytes": 329549,
+      "sha256": "629270dd445b7ea87cbda646aa27ce3ca0e59f12fc3de1011443f872f20a9af4",
+      "retrieved": "2026-11-05",
+      "revision": "Title v10, 2025-02-28; KiCad E.D.A. 9.0.1",
+      "license": "CC-BY-SA-4.0 per upstream/LICENSE.md hardware section"
+    },
+    {
+      "path": "DAN-F10N_DataSheet_UBXDOC-963802114-13074.pdf",
+      "url": "https://content.u-blox.com/sites/default/files/documents/DAN-F10N_DataSheet_UBXDOC-963802114-13074.pdf",
+      "bytes": 878478,
+      "sha256": "f2ee510dc8441bdca3c865baef2d8a4b14175b6fb7c58db33d55d18e6b9f958e",
+      "retrieved": "2026-11-05",
+      "revision": "UBXDOC-963802114-13074 R04, 27-Jun-2025",
+      "license": "u-blox AG copyright 2025; C1-Public; not open hardware. See document page 2"
+    },
+    {
+      "path": "DAN-F10N_IntegrationManual_UBXDOC-963802114-13252.pdf",
+      "url": "https://content.u-blox.com/sites/default/files/documents/DAN-F10N_IntegrationManual_UBXDOC-963802114-13252.pdf",
+      "bytes": 2169006,
+      "sha256": "09f3404faa4fde65cdfea345381b42c14b4b16587bca8c5921ac0b3628814958",
+      "retrieved": "2026-11-05",
+      "revision": "UBXDOC-963802114-13252 R02, 18-Jun-2025",
+      "license": "u-blox AG copyright 2025; C1-Public; not open hardware. See document page 2"
+    },
+    {
+      "path": "upstream/LICENSE.md",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/LICENSE.md",
+      "bytes": 2887,
+      "sha256": "93a41dbb6d7efb38bc7a530b768067526d53609e65262dd98ab0ee4906b0be7d",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "Repository LICENSE.md: hardware CC-BY-SA-4.0, code MIT; document coverage is not separately stated"
+    },
+    {
+      "path": "upstream/README.md",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/README.md",
+      "bytes": 5134,
+      "sha256": "dccc32ed8367720f9f584ce79e21b035f7d82a97ac5821f2b75ea852fe2f8dbc",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "Repository LICENSE.md: hardware CC-BY-SA-4.0, code MIT; document coverage is not separately stated"
+    },
+    {
+      "path": "upstream/Hardware/SparkFun_GNSS_DAN-F10N.kicad_pcb",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/Hardware/SparkFun_GNSS_DAN-F10N.kicad_pcb",
+      "bytes": 1285294,
+      "sha256": "addb979190fe239b989c38a9785a913cb11319f772c788211541e8517e377b81",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f; schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0; see upstream/LICENSE.md hardware section"
+    },
+    {
+      "path": "upstream/Hardware/SparkFun_GNSS_DAN-F10N.kicad_sch",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/Hardware/SparkFun_GNSS_DAN-F10N.kicad_sch",
+      "bytes": 352290,
+      "sha256": "f90fc683f39d7f518cd4086a4e62c116746067ee2bde1fa296096e685d0c04a6",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f; schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0; see upstream/LICENSE.md hardware section"
+    },
+    {
+      "path": "upstream/Hardware/SparkFun_GNSS_DAN-F10N.kicad_pro",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/Hardware/SparkFun_GNSS_DAN-F10N.kicad_pro",
+      "bytes": 15730,
+      "sha256": "bad2543def6ad0d6b473c9086d47360e021a801cc53e9c950b97cb88375d524f",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f; schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0; see upstream/LICENSE.md hardware section"
+    },
+    {
+      "path": "upstream-tree.json",
+      "url": "https://api.github.com/repos/sparkfun/SparkFun_GNSS_DAN-F10N/git/trees/850ae4e4f6d49cda84fd2505fa41cba8318b526f?recursive=1",
+      "bytes": 46809,
+      "sha256": "f59a2857df1d554bd6955597226182036bb9ef3054ca1d3c18933b0aaa633f88",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "GitHub API metadata; upstream content license declaration is in upstream/LICENSE.md"
+    },
+    {
+      "path": "upstream-commit.json",
+      "url": "https://api.github.com/repos/sparkfun/SparkFun_GNSS_DAN-F10N/commits/850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "bytes": 4461,
+      "sha256": "06bfca68fca3a64f154ea63ed68a05b8e4b6531a4e30845d58fc2c8f8abf0c72",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "GitHub API metadata; upstream content license declaration is in upstream/LICENSE.md"
+    },
+    {
+      "path": "upstream/docs/hardware_overview.md",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/docs/hardware_overview.md",
+      "bytes": 29186,
+      "sha256": "8618f94d63c72da3b3fa85d843871d4df4b0644e9d8ef902db81875561e7b12b",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "Repository LICENSE.md: hardware CC-BY-SA-4.0, code MIT; document coverage is not separately stated"
+    },
+    {
+      "path": "upstream/docs/resources.md",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/docs/resources.md",
+      "bytes": 2546,
+      "sha256": "c8d49281d35cb3aee7deebd4fb861bfd85663912371df8149dc4733c4b3e05a9",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "Repository LICENSE.md: hardware CC-BY-SA-4.0, code MIT; document coverage is not separately stated"
+    },
+    {
+      "path": "upstream/docs/assets/board_files/dimensions.pdf",
+      "url": "https://raw.githubusercontent.com/sparkfun/SparkFun_GNSS_DAN-F10N/850ae4e4f6d49cda84fd2505fa41cba8318b526f/docs/assets/board_files/dimensions.pdf",
+      "bytes": 270385,
+      "sha256": "cf5213e4e1073bbad25e7fd24ad801fbbe3479a1d2b53cd859a6646a017b1db0",
+      "retrieved": "2026-11-05",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "license": "Repository LICENSE.md: hardware CC-BY-SA-4.0, code MIT; document coverage is not separately stated"
+    },
+    {
+      "path": "upstream-releases.json",
+      "url": "https://api.github.com/repos/sparkfun/SparkFun_GNSS_DAN-F10N/releases",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "retrieved": "2026-11-05",
+      "revision": "GitHub releases list at retrieval; empty array",
+      "license": "GitHub API metadata; upstream content license declaration is in upstream/LICENSE.md"
+    },
+    {
+      "path": "maker-zip/SparkFun_GNSS_DAN-F10N.kicad_sch",
+      "bytes": 371050,
+      "sha256": "1d3b499867ff26655a1b156997f75d007981ad9ac38acc1eadfb2cac6c33f18c",
+      "matches_pinned_upstream": false,
+      "url": "https://cdn.sparkfun.com/assets/7/f/9/5/0/SparkFun_GNSS_DAN-F10N_KiCad_Files.zip#SparkFun_GNSS_DAN-F10N.kicad_sch",
+      "revision": "Exact member of the recorded CDN ZIP; schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0 per upstream/LICENSE.md hardware section",
+      "retrieved": "2026-11-05"
+    },
+    {
+      "path": "maker-zip/SparkFun_GNSS_DAN-F10N.kicad_pcb",
+      "bytes": 1312159,
+      "sha256": "473565bf9f500cf27542aaeb7ac042c62919b9f56c3333ecbef3fa2040918c41",
+      "matches_pinned_upstream": false,
+      "url": "https://cdn.sparkfun.com/assets/7/f/9/5/0/SparkFun_GNSS_DAN-F10N_KiCad_Files.zip#SparkFun_GNSS_DAN-F10N.kicad_pcb",
+      "revision": "Exact member of the recorded CDN ZIP; schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0 per upstream/LICENSE.md hardware section",
+      "retrieved": "2026-11-05"
+    },
+    {
+      "path": "maker-zip/SparkFun_GNSS_DAN-F10N.kicad_pro",
+      "bytes": 15730,
+      "sha256": "bad2543def6ad0d6b473c9086d47360e021a801cc53e9c950b97cb88375d524f",
+      "matches_pinned_upstream": true,
+      "url": "https://cdn.sparkfun.com/assets/7/f/9/5/0/SparkFun_GNSS_DAN-F10N_KiCad_Files.zip#SparkFun_GNSS_DAN-F10N.kicad_pro",
+      "revision": "Exact member of the recorded CDN ZIP; schematic title v10, 2025-02-28",
+      "license": "CC-BY-SA-4.0 per upstream/LICENSE.md hardware section",
+      "retrieved": "2026-11-05"
+    }
+  ],
+  "derived_files": [
+    {
+      "path": "schematic-derived-parts.csv",
+      "kind": "Schematic-derived symbol inventory, not a maker procurement BOM",
+      "source": "upstream/Hardware/SparkFun_GNSS_DAN-F10N.kicad_sch",
+      "revision": "850ae4e4f6d49cda84fd2505fa41cba8318b526f",
+      "sha256": "16e8c4848ab2a4afdc8d393c1a6c992ad819d1ff2413b566933e2f782be848d0",
+      "rows": 52,
+      "warning": "Includes PCB markers, mounting holes, and jumper footprints. PROD_ID is a SparkFun internal ID, not a complete manufacturer ordering code."
+    }
+  ],
+  "source_differences": [
+    "CDN ZIP native schematic and PCB differ from pinned GitHub files even after newline normalization.",
+    "CDN ZIP U6 footprint is DAN-F10N:DAN-F10N; pinned GitHub U6 footprint is SparkFun-GNSS:u-blox_DAN-F10N.",
+    "The .kicad_pro file has identical bytes in both source sets."
+  ],
+  "bom_availability": "No standalone procurement BOM was found in the product documentation, the complete pinned repository tree, the three-member native ZIP, or the empty GitHub releases list."
+}
