@@ -36,8 +36,8 @@ Neither custom footprint uses an absolute or unavailable 3D model.
 The circuits use the fixed Locus GPIO map below. Other changes from the source
 are the gated peripheral rail, SD pull-ups, a local 100 nF SD bypass capacitor,
 33 ohm SD clock damping, 1 uF local USB VBUS bypass, a 10 kohm MCU reset pull-up,
-and the verified Tag-Connect ARM SWD map. No LED, sensor, GPIO header, external
-antenna, or off-board fitted-part substitute is added.
+and the verified Tag-Connect ARM SWD map. The case button and status LED use
+separate GPIOs. No sensor, GPIO header, or external antenna is added.
 
 The source reference files, case model, PCB outline, PCB component positions,
 and PCB holes were not changed. No circuit generator or generator script is part
@@ -71,9 +71,9 @@ pins have no P0/P1 GPIO name. Directions below are relative to the MCU. [S3]
 | 18 | P0.02 | Unused IO18 | Explicit no-connect |
 | 19 | P0.18 / RESET_N | MCU_RESET_N | R402 to 3V3; C407 to GND; J401 pad 3 |
 | 20 | P0.31 | Unused IO20 | Explicit no-connect |
-| 21 | P1.12 | Unused IO21 | Explicit no-connect |
+| 21 | P1.12 | STATUS_LED_N | Open-drain sink; low lights D401, high-Z turns it off |
 | 22 | P1.13 | Unused IO22 | Explicit no-connect |
-| 23 | P0.29 | Unused IO23 | Explicit no-connect |
+| 23 | P0.29 | BUTTON_N | Input; R403 pulls high, SW401 grounds it when pressed |
 | 24 | P0.30 | Unused IO24 | Explicit no-connect |
 | 25 | P0.04 | Unused IO25 | Explicit no-connect |
 | 26 | GND | GND | Connect to ground plane |
@@ -145,6 +145,50 @@ and status inputs use these pins at low rates. The SD clock and display SPI use
 other pins. This assignment is not a radio performance result. Do not use the
 unused NFC pins as ordinary GPIOs without the maker's NFC-field review. [S3]
 
+## Case button and status LED
+
+SW401 is a normally open, side-actuated [Alps Alpine SKRTLAE010](https://tech.alpsalpine.com/e/products/detail/SKRTLAE010/).
+The [manufacturer specification KRT-701](https://tech.alpsalpine.com/cms.media/product_spec_skrtlae010_en_1db35b7ed3.pdf)
+gives 1.6 ±0.5 N initial operating force and 0.20 +0.20/−0.10 mm travel to make.
+The right wall pushes its 2 mm diameter stem toward −X. On the front side of
+the PCB the anchor is (120.15, 78.80) mm, +90°; the two guide bosses locate
+in 0.90 mm NPTHs 4.25 mm apart. The free stem face is 2.05 ±0.10 mm from
+their centerline toward +X, 1.70 mm above the seating plane. At board X=122.10
+the free stem projects 0.10 mm nominally past the edge (case face X=22.20,
+Y=21.20). The nearest frame land ends 0.33 mm inside the board and each guide
+hole has 1.50 mm of FR-4 to the edge. The footprint
+retains the recommended signal-land centers, guide holes and 2.0 x 1.2 mm
+front-copper prohibition. For the project's 0.25 mm minimum hole-to-copper
+clearance, only the boss-facing corners of the outer 0.75 x 1.8 lands are
+clipped (0.30 x 0.55 mm), and the two 1.3 x 0.9 frame feet have their solder
+lands shifted 0.12 mm toward the plunger. Check joints and retention on a
+sample; these departures from the manufacturer's drawing are not qualified.
+
+Maker terminals 1 and 3 are internally common. Both outer lands use native
+pin 1 (`BUTTON_N`); the middle terminal is pin 2 (`GND`). Both shell feet
+are `SH` (`GND`). R403 is still 2.7 kohm to always-on 3V3: 1.22 mA pressed,
+within the maker's 10 µA at 1 V to 50 mA at 12 V resistive rating. Configure
+P0.29 as a digital input without an internal pull. Qualify both edges for
+more than 20 ms stable in firmware: the maker allows 10 ms initial bounce
+and 20 ms following its operating-life test.
+
+Order [LCSC C110293](https://www.lcsc.com/product-detail/C110293.html) /
+[JLCPCB C110293](https://jlcpcb.com/partdetail/AlpsAlpine-SKRTLAE010/C110293).
+LCSC showed 64,110 in stock when checked; this is not a reservation. The local
+`Locus.3dshapes/SKRTLAE010.step` is the unmodified `SKRTLA.STEP` from the
+[maker's CAD package](https://tech.alpsalpine.com/cms.media/product_3dcad_skrtlae010_en_0a8d627682.zip),
+SHA256 `76e422e19538ae935a1fbf7da5e8d7041c9118613cf06483219163bdf915632d`.
+It is a nominal solid, not a tolerance model; redistribution rights are not established.
+
+D401 is a green, top-emitting [Lite-On LTST-C190KGKT, C125094](https://www.lcsc.com/product-detail/C125094.html).
+The [LED drawing](https://datasheet.lcsc.com/datasheet/pdf/023ed7b8a405405e92089c3a13e8fa1b.pdf)
+shows a 1.6 x 0.8 x 0.8 mm package. D401 pad 2 (anode) connects to 3V3
+through 1 kohm R404; pad 1 (cathode) connects to STATUS_LED_N. Set the
+GPIO low to light the LED. Release it with no pull-down to turn the LED
+off, including at reset and during USB suspend. The resistor limits current
+to less than 3.3 mA even if the LED is shorted. Use standard drive strength.
+Brightness through the case, contact travel and debounce need a physical test.
+
 ## Supply and USB circuit
 
 VCC_IO pad 9 is tied to the same always-on 3V3 rail as VCC pad 10. This is a maker
@@ -199,8 +243,9 @@ Tag-Connect ARM cable map. J401 uses the table above. [S1, S5, S6]
 The stock footprint has six 0.7874 mm contact pads, three 0.9906 mm alignment
 holes, and no solder paste on the contact pads. The maker requires no tracks or
 vias in the shaded keepout, and 0.508 mm clearance from a contact pad to other
-tracks or signals. The stock KiCad keepout permits tracks. Thus, its rules alone
-do not enforce the full maker rule. Use the maker drawing during routing. [S7]
+tracks or signals. The project footprint now prohibits front tracks in that
+keepout. The board rule sets 0.508 mm from a contact pad to foreign traces,
+vias and pours. Reset exits on the outer side of pad 3. [S7]
 
 Program before the display is installed. No connected-cable height is confirmed
 for the 3.2 mm space below the display glass. A retention clip uses space below

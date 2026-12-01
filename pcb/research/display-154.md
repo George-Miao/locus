@@ -216,6 +216,12 @@ IO low or high-impedance before 3V3_PERIPH turns off. Hold reset low until
 the supply is stable. This prevents a live MCU signal from powering an unpowered
 panel through an IO pin.
 
+C303 sits at (99.15, 112.90) mm on the solder-tail side of J301.
+The front trace from J301.18 to C303.1 is 4.25 mm. Its 2.56 mm front
+return goes from C303.2 to the adjacent VSS pin J301.17. Neither trace
+changes copper layers. C301, the separate 3V3_PERIPH input capacitor,
+sits beside C302 at (111.94, 108.02) mm. It does not share the VDD net.
+
 ### Integration source references
 
 7. [Solomon Systech SSD1681 rev 0.13](https://cdn-learn.adafruit.com/assets/assets/000/099/573/original/SSD1681.pdf), June 2019, maker document hosted by Adafruit. The approved [local PDF](../reference/display-154/SSD1681.pdf) is exact. See pin rules on pp. 7-9 and Figure 12-1 and Table 12-1 on p. 38.

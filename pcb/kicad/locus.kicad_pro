@@ -517,6 +517,15 @@
         "wire_width": 6
       },
       {
+        "clearance": 0.3,
+        "name": "GNSSFeed",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.17,
+        "tuning_profile": ""
+      },
+      {
         "bus_width": 12,
         "clearance": 0.1,
         "diff_pair_gap": 0.25,
@@ -561,6 +570,18 @@
     "net_colors": {},
     "netclass_assignments": {},
     "netclass_patterns": [
+      {
+        "netclass": "GNSSFeed",
+        "pattern": "/GNSS/GNSS_RF"
+      },
+      {
+        "netclass": "GNSSFeed",
+        "pattern": "/GNSS/GNSS_MATCH"
+      },
+      {
+        "netclass": "GNSSFeed",
+        "pattern": "/GNSS/GNSS_ANT"
+      },
       {
         "netclass": "Power",
         "pattern": "/3V3"

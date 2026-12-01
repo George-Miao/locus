@@ -114,7 +114,9 @@ Native KiCad coordinates are in mm, X right and Y down:
   under U201. The unused former GNSS routes are removed.
 
 The reference has broad matching bars. Locus uses 0.17 mm feed traces over
-In1 ground, with a 0.30 mm clearance class. The JLC04161H-3313 basis gives
+In1 ground. The `GNSSFeed` net class sets a 0.30 mm clearance for
+`GNSS_ANT`, `GNSS_MATCH` and `GNSS_RF`. At PCB Y = 88 mm the filled
+front ground is 0.301 mm from each edge of the feed. The JLC04161H-3313 basis gives
 0.0994 mm dielectric height, 0.035 mm outer copper and Er 4.1. A first-order
 Hammerstad-Jensen microstrip estimate gives 50.736 ohm. Mask, nearby copper,
 pad transitions and the antenna match are not included. This is not an

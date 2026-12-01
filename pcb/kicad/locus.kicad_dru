@@ -35,3 +35,12 @@
 (rule "JLC component hole spacing"
   (condition "A.Type == 'Pad' || B.Type == 'Pad'")
   (constraint hole_to_hole (min 0.45mm)))
+
+(rule "TC2030 front contact clearance"
+  (layer "F.Cu")
+  (condition "A.Type == 'Pad' && A.Reference == 'J401' && A.Pad_Number != '' && (B.Type == 'Track' || B.Type == 'Via' || B.Type == 'Zone')")
+  (constraint clearance (min 0.508mm)))
+
+(rule "GNSS feed width"
+  (condition "A.hasNetclass('GNSSFeed')")
+  (constraint track_width (min 0.17mm) (max 0.17mm)))

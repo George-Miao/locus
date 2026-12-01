@@ -2,7 +2,7 @@
 
 ## Current target
 
-The case is **48 x 70 mm**. The old 66 x 132 mm layout is no longer selected.
+The compact case body target is **47.4 x 69.8 mm**.
 MAX-F10S and a KYOCERA AVX 9002137 chip antenna replace DAN-F10N.
 The front is flat. There is no GNSS opening or raised cover.
 
@@ -19,11 +19,12 @@ build tests are not done. This is not an assembly or production release.
 
 | Item | Size, mm |
 | --- | --- |
-| Main case | 48.0 x 70.0 x 16.1 |
+| Main case body, excluding button | 47.4 x 69.8 x 16.1 |
 | Total height limit | 16.1 |
 | PCB | 44.2 x 66.2 x 1.6 |
 | Outer corner radius | 6.0 |
-| Case wall | 1.6 |
+| Side walls / end walls | 1.4 / 1.6 |
+| Nominal PCB edge to inner wall | 0.20 per side |
 | MAX-F10S maximum body reserve, after rotation | 11.3 x 9.8 x 2.7 |
 | Antenna maximum body reserve | 1.1 x 0.62 x 0.5 |
 | Battery body space | 35.0 x 52.0 x 6.2 |
@@ -183,18 +184,16 @@ The board profile and holes stay fixed.
 
 J501's native footprint anchor is X=7, Y=-15.1 mm in the case frame.
 Its detailed model replaces the old socket estimate. R303, R501-R506, C501,
-C502, R101 and R102 are now on the PCB front. C302 and C303 moved to the
-right of the display connector. All fitted parts clear the modeled FPC,
-card and card-removal spaces.
-There are 85 fitted front parts and two rear parts: J100 and J101.
+C502, R101 and R102 are on the PCB front. The capacitor positions must
+clear the glass ledges, the FPC and the full card removal space.
+There are 89 fitted front parts and two rear parts: J100 and J101.
 The back silkscreen has a 35 x 52 mm outline and the word `BATTERY`.
 Only six large parts have printed names: `MAX-F10S`, `NINA-B306`,
 `FH12-24S`, `microSD`, `USB-C` and `JST-PH`. Small parts have no printed
 names or outline marks. Reference numbers and values stay in KiCad and the
 parts list. The printed names are 1 mm high, with a 0.15 mm stroke.
-The front keeps `asset/logo.svg` beside MAX-F10S, turned 90 degrees
-counterclockwise. The `v1.0` and `By Pop` marks are separate text objects.
-Their positions follow the saved KiCad board.
+The front silkscreen has `asset/logo.svg` with `By Pop` and `v1.0` below it.
+The group is centered across the PCB, 3 mm below the top edge.
 
 The native display circuit targets the SSD1681 V2 panel. It uses the V2 pin
 table and the SSD1681 maker circuit, not the old carrier pin map. Confirm the
@@ -224,9 +223,16 @@ The display and SD have separate SPI buses. Keep their MCU pins high-Z,
 with no pull-up, during reset and before peripheral power turns off.
 Use SWD for the first module flash. Preserve the module UICR production data.
 
+SW401 is an Alps Alpine SKRTLAE010 side switch. Its normally open contact
+pulls P0.29 low. Press the right wall when facing the display. The case
+forms the button and pusher. There is no separate cap or front button slot.
+D401 stays on the front. Drive P1.12 low to light the green LED. See the
+[control pin map](pcb/research/schematic-pin-map.md#case-button-and-status-led).
+
 Charge is off at reset. A real external Semitec 103AT-2 NTC must be bonded to
-the cell. Do not use a fixed TS bypass. Keep charge off until the actual pack
-voltage, current, temperature, termination and connector limits are checked.
+the cell. The nominal thermistor limits do not enforce the pack's 45 C
+upper charge limit. Do not use a fixed TS bypass. Keep charging off until
+the complete system enforces the pack limits and passes a thermal test.
 
 The case reserves the large parts, not every new circuit part. The selected
 1210 output capacitors can be 2.7 mm high. Check all new parts, NTC attachment,
@@ -240,9 +246,9 @@ ERC exclusions were changed to hide a fault.
 | Check | Result |
 | --- | --- |
 | Electrical rules, all severities | 0 violations |
-| Physical pad nets | 378 numbered pads match the native XML netlist |
+| Physical pad nets | 389 numbered pads match the native XML netlist |
 | PCB and schematic | 0 connection differences |
-| Page layout | All six SVG pages reviewed |
+| Page layout | All six schematic pages reviewed |
 
 These checks compare the saved circuit and board. They do not test a powered
 board. The MAX pin map and paste lands follow the current maker drawings.
@@ -280,8 +286,8 @@ The fabrication basis is JLC04161H-3313: four-layer FR-4, nominal 1.6 mm,
 1 oz outer copper, 0.5 oz inner copper, green mask and ENIG. The saved stack
 uses the published layer values. This is a design basis, not a measured stack.
 
-The minimum track and copper clearance are 0.10 mm. There are 198 vias with
-0.50 mm copper and 0.20 mm holes, and 19 vias with 0.60 mm copper and
+The minimum track and copper clearance are 0.10 mm. There are 221 vias with
+0.50 mm copper and 0.20 mm holes, and 24 vias with 0.60 mm copper and
 0.30 mm holes. All vias are tented on both sides.
 
 The saved rules require 0.09 mm mask-to-copper clearance, 0.30 mm inner
@@ -294,24 +300,28 @@ The rear USB pair remains 0.20 mm wide with a 0.20 mm gap. Its uncoated
 impedance estimate is 86.45 ohms. Mask, nearby copper and the finite ground
 strip are not in that model. No USB impedance tolerance or physical test is claimed.
 
+J401 front contacts have a 0.508 mm clearance rule to other nets' tracks,
+vias and pours. No front track may cross the center of the probe pattern.
+The reset trace approaches pad 3 from the outside. Use a TC2030-CTX cable.
+
 The wide rear GNSS supply route feeds the new local receiver connections.
 The full supply path still needs the checks in the power notes. The RF feed
 is 0.17 mm wide over In1 ground. Its first-order estimate is 50.736 ohm,
 without mask or nearby copper. See the GNSS design note for its limits.
 
-The SMD position file has 86 fitted parts. The full position file adds
-through-hole J101, for 87 fitted parts. Both exclude programming pads,
+The SMD position file has 90 fitted parts. The full position file adds
+through-hole J101, for 91 fitted parts. Both exclude programming pads,
 test points, mounting holes and the three DNP tuning capacitors.
 All native position rows match the saved board.
 
-All 87 fitted parts have a maker, full order code and JLC code. The JLC BOM
-has 44 unique part codes. C105/C106, J100 and L100 keep their previously
+All 91 fitted parts have a maker, full order code and JLC code. The JLC BOM
+has 47 unique part codes. C105/C106, J100 and L100 keep their previously
 selected replacements. U201 now uses MAX-F10S-00B / C30005563; AE201 uses
 9002137 / C28347681. C205 uses GJM1555C1H2R0BB01D / C161316.
 Stock is not reserved.
 
-The front-side move updates 13 JLC CPL rows and keeps 74 supplier rows
-unchanged. Connector origin corrections and U401's angle are retained.
+The control board retains the supplier connector origin corrections and
+U401's angle. SW401 also needs a supplier origin correction.
 U201's supplier package needs a +180 degree correction, giving 270 degrees
 in the CPL. AE201's shared supplier package does not prove its unique
 feeder orientation. Do not replace this CPL with the native position CSV.
@@ -327,7 +337,7 @@ Use a flat 0.15 mm laser-cut, electropolished stencil for each side.
 The 18 MAX T-shaped openings keep the maker pattern. U104 now has eight
 0.29 x 0.69 mm pin openings with 0.03 mm corner chamfers. J301 now has
 0.25 x 1.30 mm signal openings. Copper, mask and part positions are unchanged.
-All 352 joined paste openings pass the nominal area-ratio check. The minimum
+All 363 joined paste openings pass the nominal area-ratio check. The minimum
 is 0.662 at U102, against a 0.66 limit. This small margin needs a first-print
 check; the calculation does not prove paste transfer or solder joints.
 Use the submitted paste layers without automatic aperture changes.
@@ -379,14 +389,14 @@ Clean circuit and board checks do not prove product performance or safety.
 
 ## Fitted 3D model
 
-All 87 fitted parts have model links. The full native export is
+All 91 fitted parts have model links. The full native export is
 `pcb/build/locus-3d.step`. `model/src/build.py` imports it into the case.
 The two silkscreen layers are separate display surfaces. They are shown in
 the web preview, but are not solids in the case fit or print checks.
 The PCB outline and mounting holes are unchanged. The front case is now flat.
 
-The seven local models cover MAX, the antenna envelope, NINA-B306, the Molex
-socket, GCT USB, Coilcraft L301 and Murata L100. MAX is a generic maker model.
+The eight local models cover MAX, the antenna, NINA-B306, the Molex socket,
+GCT USB, Coilcraft L301, Murata L100 and SW401. MAX is a generic maker model.
 L100 uses a generic KiCad 2520 model; U100 and U104 use generic package models.
 The USB body reserve stays 9.14 x 7.60 x 3.46 mm.
 Keep maximum-size spaces separate from nominal models. Source and reuse

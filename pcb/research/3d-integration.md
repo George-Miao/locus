@@ -2,9 +2,9 @@
 
 ## Result
 
-Current record: 2026-11-13, after moving the small rear parts to the front.
-The board has 102 footprints and 87 fitted 3D models: seven local STEP assets
-and 80 KiCad library model instances. Three parts are DNP. The remaining
+Current record: the case-control layout with SW401 and D401.
+The board has 106 footprints and 91 fitted 3D models: eight local STEP assets
+and 83 KiCad library model instances. Three parts are DNP. The remaining
 footprints are not fitted modeled parts.
 
 The full model-link report is `../build/3d-models.json`.
@@ -17,12 +17,11 @@ display, SD and battery positions. Eleven small parts moved from the rear
 to the front. C302 and C303 also moved on the front.
 Native all-severity ERC reports zero violations. Native DRC with schematic
 parity and zone refill reports zero violations, zero open connections and
-zero parity issues. All 378 numbered pads match the XML netlist.
-The 58 unchanged routed nets include the GNSS signal routes and USB pair.
+zero parity issues. All 389 numbered pads match the XML netlist.
 
 The full PCB STEP is `../build/locus-3d.step`, freshly exported from native
 KiCad with DNP excluded. The case source imports this file.
-It keeps the two flat silkscreen layers separate from the 87 fitted models.
+It keeps the two flat silkscreen layers separate from the 91 fitted models.
 The ink is shown in the web preview, not used as a solid in fit checks.
 The current case has a flat front with no DAN opening. Frozen `rough-*`
 files retain the old DAN-based design and were not changed.
@@ -46,7 +45,7 @@ files retain the old DAN-based design and were not changed.
 
 The installed package is `kicad-packages3d-52b42dcd8b`.
 The board uses `${KICAD10_3DMODEL_DIR}` for its library models and
-`${KIPRJMOD}/Locus.3dshapes/` for the seven local files.
+`${KIPRJMOD}/Locus.3dshapes/` for the eight local files.
 
 The U100 and U104 model headers state CC BY-SA 4.0 with the KiCad
 electronic-design exception. This does not cover the separate maker assets.
@@ -151,9 +150,9 @@ be used as a clearance approval.
 The earlier SD layout correction moved eleven parts to the back. The
 MAX-F10S layout now has space for them on the front, outside the card path:
 R303, R501-R506, C501, C502, R101 and R102.
-C302 and C303 moved to the right of the display connector to make space
-for C501 and C502. All 87 fitted models pass the part-pair and case-space
-checks. The FPC, card, card-removal and battery reserves remain clear.
+C303 is on the solder-tail side of the display connector. C501 and C502 are
+left of the SD service space. The full card removal space, not just the
+seated card, sets the placement limit.
 Only J100 and J101 remain on the back. J100 still has rear SMT contacts.
 
 The back silkscreen marks a 35 x 52 mm rectangle. In KiCad coordinates, its

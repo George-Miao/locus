@@ -580,7 +580,8 @@ Evidence and limits:
   No supplier package was copied into the board. No physical fit or reflow
   test, supplier approval or new online-preview result is claimed.
 
-Required absolute CPL values for the checked native placements:
+Absolute CPL values at the GNSS cutover. C202 and C203 moved on the
+case-control board. Use their current native centers and angles.
 
 | Ref | X (mm) | Y (mm) | Rotation (deg) | Side |
 | --- | ---: | ---: | ---: | --- |
@@ -610,6 +611,20 @@ top rows and two bottom rows. The SMD position file has 85 top rows and
 one bottom row. Do not omit J100 to make this look like one-sided SMT.
 The changed layout passes native DRC and the fitted 3D space checks.
 No new supplier preview, physical fit or reflow test is claimed.
+
+### Case controls
+
+Use the cathode mark, not the LED body, to check D401. The [C125094
+supplier package](https://easyeda.com/api/products/C125094/components?version=6.4.19.5)
+has pad 1 on the left and pad 2 on the right at zero rotation. Its origin
+is between the two pads. Use the native center and angle.
+
+SW401 is now [C110293](https://easyeda.com/api/products/C110293/components?version=6.4.19.5).
+Supplier lands 1 and 3 match native contact 1; land 2 matches contact 2.
+Lands 4 and 5 match the two shell pads. Align the three contact centers,
+not the extended shell lands. Apply the +0.075 mm X correction to the native
+anchor: CPL X=120.225, Y=-78.800 mm and 90 degrees, top side.
+Check that the plunger points toward the right wall in the supplier preview.
 
 
 

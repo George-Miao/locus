@@ -13,6 +13,423 @@
 		(comment 2 "Derived hardware: SparkFun Electronics, CC BY-SA 4.0")
 	)
 	(lib_symbols
+		(symbol "Switch:SW_Push_Shielded"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 4.318 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SW_Push_Shielded"
+				(at 0 4.572 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic push-button switch, two contact pins and shield pin(s)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch normally-open pushbutton momentary"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_Push_Shielded_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy 0 3.048)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 2.54) (xy 3.048 2.54) (xy 3.048 -1.143) (xy -3.048 -1.143) (xy -3.048 2.54) (xy -0.508 2.54)
+					)
+					(stroke
+						(width -0.0254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 2.54) (xy 3.048 2.54) (xy 3.048 -1.143) (xy -3.048 -1.143) (xy -3.048 2.54) (xy -0.508 2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SW_Push_Shielded_1_1"
+				(rectangle
+					(start -3.048 2.54)
+					(end 3.048 -1.27)
+					(stroke
+						(width -0.0254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C"
 			(pin_numbers
 				(hide yes)
@@ -2293,7 +2710,7 @@
 		)
 		(uuid "44000000-0000-4000-8000-000000000004")
 	)
-	(text "UNUSED GPIO - NO HOST CONNECTION"
+	(text "AUXILIARY GPIO - CASE BUTTON AND STATUS LED"
 		(exclude_from_sim no)
 		(at 25.4 170.18 0)
 		(effects
@@ -2528,21 +2945,21 @@
 		(uuid "44000000-0000-4000-8000-200000000020")
 	)
 	(no_connect
-		(at 78.74 200.66)
+		(at 78.74 215.9)
 		(uuid "44000000-0000-4000-8000-200000000021")
 	)
 	(no_connect
 		(at 78.74 205.74)
 		(uuid "44000000-0000-4000-8000-200000000022")
 	)
-	(no_connect
-		(at 78.74 210.82)
-		(uuid "44000000-0000-4000-8000-200000000023")
-	)
-	(no_connect
-		(at 78.74 215.9)
-		(uuid "44000000-0000-4000-8000-200000000024")
-	)
+	(wire (pts (xy 55.88 210.82) (xy 78.74 210.82))
+		(stroke (width 0) (type default)) (uuid "44000000-0000-4000-8000-200000000023"))
+	(label "BUTTON_N" (at 55.88 210.82 0)
+		(effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "b9103198-3406-4ace-b937-6b80cbc0a688"))
+	(wire (pts (xy 55.88 200.66) (xy 78.74 200.66))
+		(stroke (width 0) (type default)) (uuid "44000000-0000-4000-8000-200000000024"))
+	(label "STATUS_LED_N" (at 55.88 200.66 0)
+		(effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "8eaea0bf-2623-4c63-ae0e-fa9177854190"))
 	(no_connect
 		(at 134.62 180.34)
 		(uuid "44000000-0000-4000-8000-200000000025")
@@ -4571,7 +4988,7 @@
 		(dnp no)
 		(uuid "44000000-0000-4000-8000-600000000403")
 		(property "Reference" "U401"
-			(at 147.32 180.34 0)
+			(at 99.06 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4582,7 +4999,7 @@
 			)
 		)
 		(property "Value" "NINA-B306-00B-00"
-			(at 147.32 182.88 0)
+			(at 99.06 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6135,4 +6552,68 @@
 			)
 		)
 	)
+	(symbol (lib_id "Switch:SW_Push_Shielded") (at 177.8 195.58 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ba608ccf-fc4f-44a4-a9c0-000000000001")
+		(property "Reference" "SW401" (at 180.34 190.5 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Value" "SKRTLAE010" (at 180.34 193.04 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Footprint" "Locus-FR4:SKRTLAE010" (at 177.8 195.58 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Manufacturer" "Alps Alpine" (at 177.8 195.58 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "MPN" "SKRTLAE010" (at 177.8 195.58 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "LCSC" "C110293" (at 177.8 195.58 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Datasheet" "https://tech.alpsalpine.com/e/products/detail/SKRTLAE010/" (at 177.8 195.58 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(pin "1" (uuid "4cb8ab54-32a1-4e24-89cd-005d9d2bac93"))
+		(pin "2" (uuid "8fb9ce45-19e8-4690-b3cd-59580eea7683"))
+		(pin "SH" (uuid "2040bcb6-db08-4970-be3d-d3c1280802e4"))
+		(instances (project "locus" (path "/a036590f-0783-4f11-8f36-130595fd7e73/44e8678b-609d-4c40-9b72-493db8f27593" (reference "SW401") (unit 1)))))
+	(symbol (lib_id "Device:LED") (at 177.8 223.52 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ba608ccf-fc4f-44a4-a9c0-000000000002")
+		(property "Reference" "D401" (at 180.34 218.44 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Value" "Green" (at 180.34 220.98 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Footprint" "Locus-FR4:LED_0603_1608Metric" (at 177.8 223.52 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Manufacturer" "Lite-On" (at 177.8 223.52 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "MPN" "LTST-C190KGKT" (at 177.8 223.52 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "LCSC" "C125094" (at 177.8 223.52 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C125094.pdf" (at 177.8 223.52 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(pin "1" (uuid "e0c40ee2-0e00-4fa9-94ca-4cbf514ce443"))
+		(pin "2" (uuid "1a01d769-9ee3-4aa2-a428-f4fd0a8849f4"))
+		(instances (project "locus" (path "/a036590f-0783-4f11-8f36-130595fd7e73/44e8678b-609d-4c40-9b72-493db8f27593" (reference "D401") (unit 1)))))
+	(symbol (lib_id "Device:R") (at 165.1 185.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ba608ccf-fc4f-44a4-a9c0-000000000003")
+		(property "Reference" "R403" (at 167.64 180.34 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Value" "2.7k" (at 167.64 182.88 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Footprint" "Locus-FR4:R_0603_1608Metric" (at 165.1 185.42 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Manufacturer" "UNI-ROYAL" (at 165.1 185.42 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "MPN" "0603WAF2701T5E" (at 165.1 185.42 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "LCSC" "C13167" (at 165.1 185.42 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C13167.pdf" (at 165.1 185.42 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(pin "1" (uuid "96dbcf3b-ae55-47ca-91a9-b920846224f8"))
+		(pin "2" (uuid "05e23e05-2a39-41ad-9c2d-3f6dd59f05dd"))
+		(instances (project "locus" (path "/a036590f-0783-4f11-8f36-130595fd7e73/44e8678b-609d-4c40-9b72-493db8f27593" (reference "R403") (unit 1)))))
+	(symbol (lib_id "Device:R") (at 190.5 215.9 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ba608ccf-fc4f-44a4-a9c0-000000000004")
+		(property "Reference" "R404" (at 193.04 210.82 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Value" "1k" (at 193.04 213.36 0) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Footprint" "Locus-FR4:R_0603_1608Metric" (at 190.5 215.9 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Manufacturer" "UNI-ROYAL" (at 190.5 215.9 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "MPN" "0603WAF1001T5E" (at 190.5 215.9 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "LCSC" "C21190" (at 190.5 215.9 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C21190.pdf" (at 190.5 215.9 0) (hide yes) (effects (font (size 1.016 1.016)) (justify left)))
+		(pin "1" (uuid "31166491-4f08-42ab-8d73-65b817a0d1dd"))
+		(pin "2" (uuid "b41ba36d-4743-4b8c-a271-3511c1954ba2"))
+		(instances (project "locus" (path "/a036590f-0783-4f11-8f36-130595fd7e73/44e8678b-609d-4c40-9b72-493db8f27593" (reference "R404") (unit 1)))))
+	(wire (pts (xy 165.1 177.8) (xy 165.1 181.61)) (stroke (width 0) (type default)) (uuid "3180dcc2-1e01-4d5c-97d1-74f3ca76c4c3"))
+	(label "3V3" (at 165.1 177.8 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "ac03c1de-793c-4a6e-ab2b-bc0d8ec59d16"))
+	(wire (pts (xy 165.1 189.23) (xy 165.1 195.58)) (stroke (width 0) (type default)) (uuid "c2db45fc-8968-44d1-9ec5-63bb0dc5a8fa"))
+	(wire (pts (xy 158.75 195.58) (xy 165.1 195.58)) (stroke (width 0) (type default)) (uuid "16ef2590-488c-4ac6-a91a-3bcc463b260d"))
+	(wire (pts (xy 165.1 195.58) (xy 172.72 195.58)) (stroke (width 0) (type default)) (uuid "716b3a8b-13bc-4f96-90d9-407e1af08901"))
+	(label "BUTTON_N" (at 158.75 195.58 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "ef76c834-15c7-4bb7-9203-83b2c1a65b58"))
+	(junction (at 165.1 195.58) (diameter 0) (color 0 0 0 0) (uuid "a439ea59-b615-4157-acd1-472344510fb6"))
+	(wire (pts (xy 182.88 195.58) (xy 190.5 195.58)) (stroke (width 0) (type default)) (uuid "6df3ec9d-1697-4fb1-84b9-9931f54e73c2"))
+	(wire (pts (xy 177.8 199.39) (xy 177.8 201.93)) (stroke (width 0) (type default)) (uuid "abf40501-e107-4ebb-b101-b09be20e36a8"))
+	(wire (pts (xy 177.8 201.93) (xy 190.5 201.93)) (stroke (width 0) (type default)) (uuid "54d140f3-a972-47b3-b22b-19ea6f7532e2"))
+	(wire (pts (xy 190.5 201.93) (xy 190.5 195.58)) (stroke (width 0) (type default)) (uuid "9d6e27d1-c38e-4e0d-a04c-77cdcea99e5a"))
+	(global_label "GND" (shape input) (at 190.5 201.93 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "f2843447-3ba9-432c-9a21-65bb23729247"))
+	(wire (pts (xy 190.5 208.28) (xy 190.5 212.09)) (stroke (width 0) (type default)) (uuid "a6fee539-0ad6-4285-a652-64e14afa6dfe"))
+	(label "3V3" (at 190.5 208.28 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "48eedb51-9b61-4dbb-97d0-e5f01004ff4f"))
+	(wire (pts (xy 190.5 219.71) (xy 190.5 223.52)) (stroke (width 0) (type default)) (uuid "0281024b-f9be-4912-acfb-dad73d4d910a"))
+	(wire (pts (xy 181.61 223.52) (xy 190.5 223.52)) (stroke (width 0) (type default)) (uuid "a47aa652-ac98-4089-b3ec-1828e7419476"))
+	(label "LED_A" (at 181.61 223.52 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "0a269b46-0364-4fab-84c2-3ac2d725a3f4"))
+	(wire (pts (xy 156.21 223.52) (xy 173.99 223.52)) (stroke (width 0) (type default)) (uuid "095e279f-02d0-4af1-96b7-ec0fe411f4f7"))
+	(label "STATUS_LED_N" (at 156.21 223.52 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "519b0df7-e0c7-4ab7-b288-d09802b5a4dd"))
 )

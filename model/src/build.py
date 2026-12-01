@@ -1,4 +1,4 @@
-"""Locus 48 x 70 mm package model. Run with MCP execute_file.
+"""Locus compact package model. Run with MCP execute_file.
 
 The GNSS receiver and chip antenna are inside the flat front case.
 The fitted PCB comes from KiCad STEP. Other spaces are not fit approval.
@@ -8,7 +8,7 @@ from build123d import *
 from bd_warehouse.fastener import CounterSunkScrew, ClearanceHole
 from augura.wall_thickness import wall_thickness_at
 from copy import copy
-from math import pi
+from math import hypot, pi, radians, tan
 import itertools
 import json
 
@@ -28,15 +28,16 @@ screw_length = 12.0
 screw_head_extra_depth = 0.2
 case_min_wall = 0.8
 
-# User size target. The GNSS parts stay inside the main case.
-case_width = 48.0
-case_length = 70.0
-case_radius = 6.0
-wall = 1.6
-board_gap = 0.3
+# Keep the machined board outline independent of molding/printing allowances.
+pcb_width, pcb_length, pcb_radius = 44.2, 66.2, 4.1
+side_wall, end_wall, board_gap = 1.40, 1.60, 0.20
+case_width = pcb_width + 2*(side_wall+board_gap)
+case_length = pcb_length + 2*(end_wall+board_gap)
+case_radius = pcb_radius + side_wall+board_gap
+wall = 1.6                       # unchanged roof, floor, and Z stack
 pcb_thickness = 1.6
 pcb_step_path = "pcb/build/locus-3d.step"
-pcb_fitted_model_count = 87
+pcb_fitted_model_count = 91
 front_above_display = 1.3
 post_radius = 2.6
 neck_radius = 1.6
@@ -45,6 +46,26 @@ screw_clear_radius = 0.9
 pilot_radius = 0.6
 pilot_depth = 4.0
 mounts = ((-18.5, 30.0), (18.5, 30.0), (-18.5, -30.5))
+
+# The display faces +Z; +X is the user's right. SW401 pushes directly along -X.
+# A short key in one window, carried on an internal parallel-leaf suspension.
+button_y = 21.20
+switch_face_x = 22.20
+switch_exposure = 0.84           # Alps SKRTLAE010, Ø2 mm exposed end
+switch_travel = (0.10, 0.40)
+switch_force_max = 2.1*1.30      # initial maximum, plus KRT-701 §9.1 life tolerance
+key_length, key_height, key_thickness = 4.80, 2.70, 0.85
+key_proud, key_clearance = 0.35, 0.40
+ear_width = 0.95
+leaf_length, leaf_thickness, leaf_separation = 8.50, 0.85, 3.50
+rest_gap, gap_allowance = 0.14, 0.04
+stop_stroke, stop_allowance = 0.72, 0.025
+button_pusher_radius = 1.0       # flat Ø2 mm bonded elastomer disk
+tip_click_compression = 0.10     # coupon requirement at 2.73 N, not a material property
+tip_bulge_radius = 1.48          # maximum allowed loaded radius; qualify the actual disk
+button_yz_allowance = 0.20       # assembled registration normal to the stroke
+led_x, led_y = 13.0, 26.0
+led_radius = 1.05
 
 # LiPol LP543450 pack drawing limits. Growth is not specified.
 battery_capacity_mah = 1000
@@ -158,9 +179,6 @@ usb_port_width = 12.4
 usb_port_height = 4.6
 usb_port_radius = 0.6
 
-pcb_width = case_width - 2 * (wall + board_gap)
-pcb_length = case_length - 2 * (wall + board_gap)
-pcb_radius = case_radius - wall - board_gap
 antenna_void_x = (antenna_x-13.0, antenna_x+10.0)
 antenna_void_y = (antenna_y-9.30, pcb_length/2)
 battery_bottom = wall + battery_film
@@ -205,6 +223,61 @@ def fuse_checked(part, tool, label):
     info = measure(out)
     print(label, info['volume'], info['topology']['faces'])
     return out
+
+
+button_outer = case_width/2
+button_inner = button_outer-side_wall
+button_z = pcb_top+1.70
+button_bottom, button_top = button_z-key_height/2, button_z+key_height/2
+leaf_bottom, leaf_top = pcb_top+2.0, body_top-wall-0.40
+ear_bottom = button_z-0.45
+key_front = button_outer+key_proud
+key_back = key_front-key_thickness
+key_end = button_y+1.25
+key_start = key_end-key_length
+leaf_root = key_start-leaf_length
+leaf_out = button_inner-0.40-leaf_thickness
+leaf_in = leaf_out-leaf_separation
+tip_x = switch_face_x+rest_gap
+
+
+def brick(x0, x1, y0, y1, z0, z1):
+    return block(x1-x0, y1-y0, z1-z0, (x0+x1)/2, (y0+y1)/2, z0)
+
+
+def pusher_nose():
+    return bore(button_pusher_radius, tip_x, key_back, -button_z, button_y).rotate(Axis.Y, 90)
+
+
+def stop_post():
+    return brick(leaf_in-stop_stroke-1.2, leaf_in-stop_stroke, key_start, key_start+ear_width,
+                 ear_bottom, body_top-wall+0.2)
+
+
+def key_ear():
+    lower = brick(leaf_in, key_front, key_start, key_start+ear_width, ear_bottom, button_top)
+    return lower.fuse(brick(leaf_in, leaf_out+leaf_thickness, key_start, key_start+ear_width,
+                            ear_bottom, leaf_top))
+
+
+def key_pad():
+    return brick(key_back, key_front, key_start, key_end, button_bottom, button_top)
+
+
+def add_controls(front):
+    hole = brick(button_inner-0.1, key_front+0.1, key_start-key_clearance, key_end+key_clearance,
+                 button_bottom-key_clearance, button_top+key_clearance)
+    front = front.cut(hole)
+    # Parallel leaves constrain the key orientation without a sliding bearing.
+    # The inboard ear sits beyond the side of the stationary switch housing.
+    anchor = brick(leaf_in, button_inner+0.20, leaf_root-1.0, leaf_root, leaf_bottom, leaf_top)
+    leaves = [brick(x, x+leaf_thickness, leaf_root, key_start, leaf_bottom, leaf_top)
+              for x in (leaf_in, leaf_out)]
+    moving_key = key_ear().fuse(key_pad())
+    front = fuse_checked(front, anchor.fuse(*leaves, moving_key), 'Internal spring and finger key')
+    front = fuse_checked(front, stop_post(), 'Key stop')
+    return cut_checked(front, bore(led_radius, body_top-wall-0.1, body_top+0.1, led_x, led_y),
+                       'Status LED aperture')
 
 
 def case_ring(outer_inset, inner_inset, bottom, top):
@@ -272,11 +345,11 @@ def finish_shells(rear, front):
 
 def make_shells():
     rear = rounded_block(case_width, case_length, case_radius, 0, pcb_bottom)
-    rear = cut_checked(rear, rounded_block(case_width-2*wall, case_length-2*wall,
-                       case_radius-wall, wall, pcb_bottom+0.1), 'Rear cavity')
+    rear = cut_checked(rear, rounded_block(case_width-2*side_wall, case_length-2*end_wall,
+                       case_radius-side_wall, wall, pcb_bottom+0.1), 'Rear cavity')
     front = rounded_block(case_width, case_length, case_radius, pcb_bottom, body_top)
-    front = cut_checked(front, rounded_block(case_width-2*wall, case_length-2*wall,
-                        case_radius-wall, pcb_bottom-0.1, body_top-wall), 'Front cavity')
+    front = cut_checked(front, rounded_block(case_width-2*side_wall, case_length-2*end_wall,
+                        case_radius-side_wall, pcb_bottom-0.1, body_top-wall), 'Front cavity')
     pcb = rounded_block(pcb_width, pcb_length, pcb_radius, pcb_bottom, pcb_top)
     for x, y in mounts:
         rear = fuse_checked(rear, bore(post_radius, wall-0.1, pcb_bottom, x, y), 'Rear post')
@@ -304,7 +377,7 @@ def make_shells():
                            display_frame * Location((active_offset_x, 0, 0)))
     front = cut_checked(front, window, 'Display window')
     rear, front = finish_shells(rear, front)
-    return rear, front, pcb
+    return rear, add_controls(front), pcb
 
 
 def mount_component(parent, name, shape, placement):
@@ -350,6 +423,8 @@ def make_components(pcb):
         if frame is not None:
             placement = frame * placement
         pieces[name] = mount_component(pcb, name, shape, placement)
+
+    add('button_cushion', pusher_nose(), 0, 0, 0)
 
     add('max_f10s', block(receiver_width_space, receiver_length_space, receiver_height_space),
         receiver_x, receiver_y, pcb_top+receiver_solder)
@@ -471,6 +546,8 @@ def check_model(rear, front, pcb, pieces):
         'gnss_antenna_battery_projection_overlap_mm': battery_rf_overlap,
         'gnss_antenna_radio_performance_verified': False,
         'pcb_mm': [pcb_width, pcb_length, pcb_thickness],
+        'side_wall_mm': side_wall, 'end_wall_mm': end_wall, 'nominal_pcb_edge_air_mm': board_gap,
+        'width_over_key_mm': case_width+key_proud,
         'mount_holes_xy_mm': mounts,
         'mount_hole_diameter_mm': 2*pcb_hole_radius,
         'case_edge_bevel_mm': case_edge_bevel,
@@ -524,6 +601,123 @@ def solid_volume(shape):
     return sum(s.volume for s in shape.solids()) if shape is not None else 0.0
 
 
+def check_controls(front, pcb_items):
+    switch, led = pcb_items['user_switch'], pcb_items['status_led']
+    led_center = led.bounding_box().center()
+    assert hypot(led_center.X-led_x, led_center.Y-led_y) < 0.10, 'LED off optical axis'
+    # Use the lens, not its opaque package: include lens dimensions and the
+    # specified case-to-PCB lateral assembly allowance in the clear light path.
+    light_radius = hypot(1.2/2, 0.9/2)+button_yz_allowance
+    assert light_radius <= led_radius
+    light = bore(light_radius, led.bounding_box().max.Z, body_top+0.1, led_x, led_y)
+    assert solid_volume(light & front) < 1e-6, 'Obstructed LED path'
+    # The former roof slot and the wall below the small key window remain solid.
+    roof = brick(7.0, 22.8, 6.0, 24.7, body_top-0.25, body_top)
+    assert solid_volume(roof-front) < 1e-6, 'Former roof button is not closed'
+    rail = button_bottom-key_clearance-pcb_bottom
+    assert min(rail, body_top-case_edge_bevel-button_top-key_clearance) >= case_min_wall
+    nose = pusher_nose()
+    free_gap = nose.distance_to(switch)
+    assert rest_gap-gap_allowance > 0 and abs(free_gap-rest_gap) <= gap_allowance, (
+        'SW401 free gap out of range: '+str(free_gap))
+    stroke = stop_stroke
+    # The cushion is a separate part, not a second rigid printed protrusion.
+    # These are required coupon properties, not measured material performance.
+    required = rest_gap+gap_allowance+max(switch_travel)+tip_click_compression
+    assert stroke-stop_allowance > required, 'Earliest stop can prevent latest click'
+    takeup = stroke+stop_allowance-(rest_gap-gap_allowance)-min(switch_travel)
+    tip_length = key_back-tip_x
+    assert takeup < tip_length and key_end-button_y+key_clearance > tip_bulge_radius
+    # For ideal parallel fixed-guided beams the stage translates; lateral
+    # shortening ≈ 3 d²/(5 L). Do not infer as-built torsional stiffness.
+    drift = 0.6*(stroke+stop_allowance)**2/leaf_length
+    assert drift < key_clearance and drift < button_yz_allowance
+    # Clip only the exposed actuator; retain the actual stationary housing
+    # and solder anchors. Measure the STEP's outward face, not the center
+    # of the entire part (nor its locating pegs beneath the board).
+    switch = switch.solids()[0]  # one fused maker solid, inside the STEP compound
+    face = max(switch.faces().filter_by(Axis.X), key=lambda f: f.center().X)
+    center = face.center()
+    assert hypot(center.Y-button_y, center.Z-button_z) < 0.10, 'SW401 off side axis'
+    contact = bore(1.001, center.X-switch_exposure+0.02, center.X+0.20,
+                   -center.Z, center.Y).rotate(Axis.Y, 90)
+    moving = switch & contact
+    assert solid_volume(moving) > 0, 'No SW401 actuator on pusher axis'
+    fixed = switch.cut(moving)
+    depressed = moving.moved(Location((-max(switch_travel), 0, 0)))
+    fitted_x = moving.bounding_box().max.X
+    assert abs(fitted_x-switch_face_x) <= gap_allowance, 'Wrong SW401 actuator face'
+    gaps = []
+    dx = fitted_x-max(switch_travel)-tip_x
+    for dy in (-button_yz_allowance, button_yz_allowance):
+        for dz in (-button_yz_allowance, button_yz_allowance):
+            loaded = nose.moved(Location((dx, dy, dz)))
+            assert loaded.distance_to(depressed) < 0.02, 'Striker misses depressed actuator'
+            gaps.append(loaded.distance_to(fixed))
+    assert min(gaps) > 0.05, 'Pressed pusher contacts stationary SW401 body'
+    # Sweep the specified acceptance envelope, not an inferred material response.
+    swollen = bore(tip_bulge_radius, fitted_x-max(switch_travel),
+                   key_back, -button_z, button_y).rotate(Axis.Y, 90)
+    for dy in (-button_yz_allowance, button_yz_allowance):
+        for dz in (-button_yz_allowance, button_yz_allowance):
+            assert swollen.moved(Location((0, dy, dz))).distance_to(fixed) > 0.05
+
+    post = stop_post()
+    pad = front & key_ear()
+    assert abs(solid_volume(post & front)-post.volume) < 1e-5, 'Missing roof stop'
+    assert pad.distance_to(post) > 0.5, 'Stop already engaged at rest'
+    seated = pad.moved(Location((-stroke, 0, 0)))
+    assert seated.distance_to(post) < 1e-5 and solid_volume(seated & post) < 1e-6, 'Stop misses pad'
+    bearing = solid_volume(seated.moved(Location((-0.01, 0, 0))) & post)/0.01
+    assert bearing > 0.95*ear_width*(leaf_top-ear_bottom), 'Stop lacks face contact'
+    contact_strokes = [pad.distance_to(post.moved(Location((e, 0, 0))))
+                       for e in (-stop_allowance, stop_allowance)]
+    assert max(abs(s-stroke) for s in contact_strokes) <= stop_allowance+1e-6
+
+    # Project the side control (slots, full inward motion and roof stop) and
+    # front LED onto the same XY plane as the glass, boss and antenna void.
+    z = body_top-wall
+    extent = brick(leaf_in-stroke-stop_allowance, key_front, leaf_root-1.0,
+                   key_end+key_clearance, z, z+1)
+    projections = [extent, bore(led_radius, z, z+1, led_x, led_y)]
+    p = post.bounding_box()
+    projections.append(brick(p.min.X, p.max.X, p.min.Y, p.max.Y, z, z+1))
+    void = brick(*antenna_void_x, *antenna_void_y, z, z+1)
+    glass = block(display_width, display_length, 1, z=z).moved(display_frame)
+    void_gap = min(p.distance_to(void) for p in projections)
+    boss_gap = min(p.distance_to(bore(post_radius, z, z+1, x, y))
+                   for p in projections for x, y in mounts)
+    glass_gap = min(p.distance_to(glass) for p in projections)
+    assert min(void_gap, boss_gap, glass_gap) > button_yz_allowance, (
+        'Control projection too close to void/clamp/glass: '+str((void_gap, boss_gap, glass_gap)))
+    pack_gap = min(button_bottom, button_z-tip_bulge_radius)-button_yz_allowance-battery_space_top
+    assert pack_gap > pcb_thickness, 'Button could load the battery reserve'
+    return {
+        'switch_face_xyz_mm': [fitted_x, button_y, button_z], 'press_direction': '-X',
+        'led_xy_mm': [led_x, led_y], 'full_depth_wall_below_slot_mm': rail,
+        'led_hole_diameter_mm': 2*led_radius, 'fitted_free_gap_mm': free_gap,
+        'accepted_free_gap_mm': [rest_gap-gap_allowance, rest_gap+gap_allowance],
+        'finger_key_yz_mm': [key_length,key_height], 'key_proud_mm': key_proud,
+        'key_window_clearance_mm': key_clearance, 'striker_length_mm': tip_length,
+        'finger_stroke_at_stop_mm': stroke, 'stop_allowance_mm': stop_allowance,
+        'earliest_latest_stop_mm': [min(contact_strokes), max(contact_strokes)],
+        'latest_click_required_stroke_mm': required, 'max_cushion_compression_mm': takeup,
+        'max_cushion_compressive_strain': takeup/tip_length,
+        'max_loaded_cushion_diameter_mm': 2*tip_bulge_radius,
+        'min_cushion_force_at_0p10_mm_N': switch_force_max,
+        'leaf_length_thickness_spacing_mm': [leaf_length,leaf_thickness,leaf_separation],
+        'estimated_leaf_peak_bending_strain': 3*leaf_thickness*(stroke+stop_allowance)/leaf_length**2,
+        'estimated_leaf_lateral_drift_mm': drift,
+        'allowed_tilt_deg': 3, 'max_differential_tip_motion_mm': 2*button_pusher_radius*tan(radians(3)),
+        'fitted_pressed_nose_to_stationary_switch_mm': min(gaps),
+        'cushion_force_bulge_and_tilt_verified': False,
+        'stop_projected_contact_mm2': bearing, 'void_xy_gap_mm': void_gap,
+        'boss_xy_gap_mm': boss_gap, 'glass_xy_gap_mm': glass_gap,
+        'pressed_pack_reserve_gap_mm': pack_gap,
+        'fatigue_force_and_as_built_tolerances_verified': False,
+    }
+
+
 def load_pcb_model():
     native = import_step(pcb_step_path)
     board = next(child for child in native.children if child.label == 'locus_PCB')
@@ -542,6 +736,8 @@ def load_pcb_model():
         'USB4105GFA-package': 'usb_c',
         'Hirose_FH12-24S-0_5SH_1x24-1MP_P0_50mm_Horizontal': 'display_connector',
         'JST_PH_S2B-PH-K_1x02_P2_00mm_Horizontal': 'battery_connector',
+        'SKRTLAE010': 'user_switch',
+        'LED_0603_1608Metric': 'status_led',
     }
     items = {}
     silk_parts = []
@@ -641,7 +837,8 @@ replaced_spaces = {'max_f10s', 'gnss_antenna', 'nina_b306', 'display_connector_s
                    'sd_socket_space', 'usb_c', 'battery_connector_space'}
 external_parts = {name: part for name, part in components.items() if name not in replaced_spaces}
 major_parts = {'pcb', 'pcb_copper', 'max_f10s', 'gnss_antenna', 'nina_b306',
-               'display_connector', 'sd_socket', 'usb_c', 'battery_connector'}
+               'display_connector', 'sd_socket', 'usb_c', 'battery_connector',
+               'status_led', 'user_switch'}
 pcb_visual_parts = {name: part for name, part in pcb_items.items() if name in major_parts}
 pcb_visual_parts['pcb_components'] = Compound(children=[
     copy(part) for name, part in pcb_items.items() if name not in major_parts])
@@ -652,12 +849,26 @@ fit_targets = {'rear_case': rear, 'front_case': front, **external_parts,
                'battery_space': block(battery_width_space, battery_length_space, battery_height_space,
                                       0, battery_y, battery_bottom),
                'sd_service_space': block(12.6, 22, sd_height_space, sd_x, sd_y-8.5, pcb_top)}
+# Unloaded motion envelope, including the registered, swollen cushion.
+# Only the cushion may touch the moving switch actuator.
+for name, x0, y0, y1, z0, z1 in (
+        ('button_head_sweep', key_back, key_start, key_end, button_bottom, button_top),
+        ('button_ear_sweep', leaf_in, key_start, key_start+ear_width, ear_bottom, leaf_top),
+        ('button_leaf_sweep', leaf_in, leaf_root, key_start, leaf_bottom, leaf_top),
+        ('button_nose_sweep', tip_x, button_y-tip_bulge_radius, button_y+tip_bulge_radius,
+         button_z-tip_bulge_radius, button_z+tip_bulge_radius)):
+    fit_targets[name] = brick(x0-stop_stroke-stop_allowance, key_front,
+                              y0-button_yz_allowance, y1+button_yz_allowance,
+                              z0-button_yz_allowance, z1+button_yz_allowance)
+    assert fit_targets[name].bounding_box().min.Z > pcb_top, name+' reaches PCB plane'
+report['case_controls'] = check_controls(front, pcb_items)
 fit_targets = {name: Solid(part.wrapped) for name, part in fit_targets.items()}
 fitted_contacts = {
     frozenset(('display_connector', 'display_fpc_space')),
     frozenset(('battery_connector', 'battery_lead_space')),
     frozenset(('sd_socket', 'sd_card')),
     frozenset(('sd_socket', 'sd_service_space')),
+    frozenset(('user_switch', 'button_nose_sweep')),
 }
 fit_bounds = {name: part.bounding_box() for name, part in {**pcb_fitted, **fit_targets}.items()}
 fit_boxes = {name: block(bounds.size.X, bounds.size.Y, bounds.size.Z,
@@ -674,7 +885,7 @@ assert abs(front_print.bounding_box().min.Z) < 0.000001, 'Front print is not on 
 show(front_print, 'front_print')
 show(rear, 'rear_print')
 result = Compound(children=[copy(part) for part in parts.values()])
-result.label = 'Locus 48 x 70 mm package'
+result.label = 'Locus compact package'
 show(result, 'assembly')
 print('CHECK_REPORT '+json.dumps(report))
 

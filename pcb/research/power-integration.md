@@ -76,6 +76,38 @@ U101 is the stock USBLC6-2SC6 symbol with its inherited pin geometry resolved. I
 
 C100 is 1 uF, 10 V, X7R, 10%. Place it at BQ IN13 and ground. The MCU sheet has a 1 nF capacitor on each side of the VBUS ferrite and 1 uF at the NINA VBUS input. The total of these fitted bypass capacitors is 2.002 uF nominal, or 2.2022 uF if all are at +10%. This leaves margin below 10 uF for the much smaller device and trace capacitance. Keep the complete raw-VBUS capacitance below 10 uF with tolerance. The SYS and BAT capacitors are behind the power path, not direct raw-VBUS capacitors. [S3, Sections 9.3.4.1 and 10.2.2.5; shared MCU circuit]
 
+### F100 to U100 input copper
+
+The old feed used 77.2 mm of 0.30 mm In2.Cu between the two VBUS
+transition vias. The revised board retains the NINA connection and adds
+69.06 mm of 0.85 mm B.Cu in parallel with most of the old feed. Five
+additional 0.60/0.30 mm through vias and 10.86 mm of 0.55 mm In2.Cu
+take the wide route around other nets and the J401 alignment holes.
+Both paths use one 1.38 mm section of In2.Cu, widened to 0.50 mm.
+The rear USB data pair, its In2.Cu return strip and antenna keepouts
+are unchanged.
+
+| Copper section | Calculated resistance at 20 C |
+| --- | ---: |
+| Old In2.Cu branch | 292 milliohm |
+| Added rear copper | 40.0 milliohm |
+| Added 0.55 mm In2.Cu sections | 22.4 milliohm |
+| Common 0.50 mm In2.Cu section | 3.1 milliohm |
+| Complete network between the original transition vias, traces only | about 54 milliohm |
+| Shared front traces from F100 pad 2 and to U100 pin 13 | 11.4 milliohm |
+| F100 pad 2 to U100 pin 13, traces only | 303 milliohm before; about 66 milliohm after |
+
+These are centerline calculations with `R = rho * length / (width *
+thickness)`, copper resistivity 1.724e-8 ohm m, 35 um outer copper and
+15.2 um inner copper from the saved stack. At a hypothetical 500 mA
+through this feed with the other VBUS loads off, the calculated trace
+drop falls from 152 mV to 33 mV. This is not a source-current grant.
+The calculation excludes barrel plating, the PTC, contacts, return
+copper and hot resistance. Measure the connector voltage and U100 IN
+simultaneously under a granted load; TI gives an input voltage regulation
+threshold as high as 4.63 V. Reduced trace loss is not a guarantee of
+500 mA at U100. [S3, Sections 8.5 and 9.3.4.1.1]
+
 ## USB current and suspend policy
 
 The BQ24074 limit applies to current through IN13. NINA VBUS is fed from raw `USB_VBUS` through the MCU-sheet ferrite. That current is outside the BQ limit. Thus, the BQ100/BQ500 settings alone do not prove whole-board USB compliance.
@@ -107,6 +139,36 @@ The BQ data-sheet standby setting is EN1/EN2 = 11. It can remove SYS when USB is
 The pin map is from S3, Figure 7-2 and Table 7-1, and matches the stock symbol. BAT3, OUT11 and EP17 are stacked stock pins. Pin8 remains connected; the thermal pad does not replace it. C101 and C102 are Samsung CL31B106KAHNNNE, 10 uF, 25 V, X7R, 10%, in 1206. The maker specifies 4.7-47 uF ceramic on OUT and BAT. The selected parts have a calculated 5.56 uF each at the conservative 5 V check point, with bias, tolerance and temperature included. See the capacitor calculation below. [S3, Section 10.2.2.5; S14]
 
 The selected footprint is `Locus-FR4:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm`, with the copper geometry assigned by the BQ24074RGT stock symbol. It has 16 perimeter pads at 0.5 mm pitch and EP17. The current S3 pin-view figure names RGT0016B, but the current appended package drawing is RGT0016C, drawing 4222419/E, July 2025, with a 1.68 mm nominal EP. The PDF package addendum is dated 2026-09-18. Do not call the stock land pattern an exact copy of that later C appendix. Check the orderable package drawing, stencil and thermal-via layout before manufacture. The sheet has a real RGT footprint, not a generic placeholder. [S3, PDF pages 52-54; S12]
+
+### U100 ground return and heat spreading
+
+The 1.6 mm square exposed pad now has an explicit front copper connection
+through VSS pin 8 to three GND vias. In native PCB coordinates their
+centers are (85.2, 92.05), (85.6, 92.5) and (85.2, 92.9) mm, or
+2.17 to 2.98 mm from the EP center. The first was the original single
+nearby via. The two new 0.50/0.20 mm through vias have 0.40 mm copper
+branches to that via. All three reach In1 GND and the outer ground
+copper. The nearby SYS trace bends around the fanout at its original
+0.30 mm width. No via is drilled in the exposed pad or in a paste
+aperture. The original stencil and tented-via process are retained.
+
+C100 pad 1 is 1.69 mm of front trace from U100 IN. C100 pad 2 now
+has a 0.50 mm wide, 0.85 mm long front connection to its own GND via
+at (85.55, 84.53) mm. Previously the closest GND via center was
+6.73 mm from pad 2. The local return uses the In1 GND plane between
+the capacitor and the EP/VSS via cluster, not the long VBUS route.
+
+This is an off-pad alternative to TI's recommended array under the EP,
+not a measured thermal equivalent. Heat must still pass through the
+front copper around pin 8; the explicit strap narrows to 0.25 mm for
+about 0.8 mm. At 5 V IN, 3.4 V BAT and 201 mA, the linear charging
+path alone would dissipate about 0.32 W, excluding system load. Via
+count cannot establish junction temperature or freedom from thermal
+regulation. Check EP solder coverage, temperature and current foldback
+in the closed case using a battery simulator. Keep charging the actual
+pack disabled: the nominal 50 C TS cutoff is above its 45 C charge
+limit. Neither this copper change nor a cool prototype qualifies it.
+[S3, Sections 9.3.6 and 12.3; [pack drawing](battery-larger.md)]
 
 ## Input modes and charge settings
 
