@@ -319,6 +319,8 @@ All 91 fitted parts have a maker, full order code and JLC code. The JLC BOM
 has 47 unique part codes. C105/C106, J100 and L100 keep their previously
 selected replacements. U201 now uses MAX-F10S-00B / C30005563; AE201 uses
 9002137 / C28347681. C205 uses GJM1555C1H2R0BB01D / C161316.
+R301 uses Vishay CRCW06032R20FKEAHP / C2086340. Keep the 0.10 W design
+limit. See the [five-board stock check](pcb/research/jlc-availability-20261213.md).
 Stock is not reserved.
 
 Use the supplier origins for J100, J301, J501 and SW401. For J101 use the

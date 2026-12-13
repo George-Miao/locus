@@ -404,7 +404,7 @@ The selected Samsung 0603 bodies are 1.60 +/-0.10 x 0.80 +/-0.10 x
 | F100 | Keep Littelfuse `1206L050YR` | [JLC C163512](https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C163512) | Populate maker and full MPN; keep 1206, 0.50 A hold at 20 C, 1.00 A trip at 20 C, 6 V [P10] | High identity; temperature limits below apply |
 | L100 | Murata `DFE252012F-1R5M=P2` | JLC C909806 | 1.5 uH, 20%; new `Locus-FR4:L_Murata_DFE252012F` lands and rule areas; short L1/L2 route changes [S17] | High identity and land confidence; hot-current and circuit tests remain |
 | L301 | Keep Coilcraft `LPS4018-473MRC` | [JLC C5189599](https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C5189599) | Keep 47 uH, 20%, existing LPS4018 footprint; DCR is 0.650 ohm maximum, not 0.065 ohm [P13] | High identity; medium peak-current margin |
-| R301 | Keep Vishay `CRCW06032R20FKEA` | [JLC C844352](https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C844352) | Keep 2.2 ohm, 1%, 0603; record 0.10 W standard-operation basis, not reversed standard/extended labels [P14] | High reference-circuit match |
+| R301 | Vishay `CRCW06032R20FKEAHP` | [JLC C2086340](https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C2086340) | 2.2 ohm, 1%, 0603. Retain the 0.10 W design limit. | Check the first display refresh |
 | R302,R303 | Keep Vishay `CRCW060310K0FKEA` | [JLC C844918](https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C844918) | Keep 10 kohm, 1%, 0603; 0.10 W standard-operation basis [P14] | High |
 | R304 | Keep Vishay `CRCW0603100KFKEA` | [JLC C844916](https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C844916) | Keep 100 kohm, 1%, 0603; 0.10 W standard-operation basis [P14] | High |
 
@@ -470,9 +470,11 @@ resistance gives less than 25 mV drop and 12.5 mW. Keep the 1 A rated
 current and the separate 2 A short overload limit. Neither number is an
 ESD pulse qualification. [P8; `../build/locus.net.xml`]
 
-Vishay's current page-2 table gives **0.10 W standard** and **0.125 W
-extended** for CRCW0603 at 70 C. The old display note reversed these
-labels. Use the lower 0.10 W basis. R301 then has a continuous RMS current
+The [Vishay CRCW0603-HP data sheet](https://www.vishay.com/docs/20043/crcwhpe3.pdf)
+gives 0.33 W at 70 C and the same reflow land pattern as the original
+CRCW0603. The pulse rating is higher, but the permitted resistance change
+after 8000 hours at rated power is 4%, not 2%. Do not increase the design
+load. At 0.10 W, R301 has an RMS current
 limit of about 0.212 A at 2.2 ohm +1%, before temperature derating. The
 SSD1681 reference requires at least 0.05 W, so this part meets the stated
 reference requirement. A 0.5 A boost peak does not mean 0.5 A continuous

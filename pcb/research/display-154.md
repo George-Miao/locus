@@ -164,7 +164,7 @@ negative charge pump, with the maker pin map. [7, p. 38][8, pp. 1-2]
 | Q301 | Vishay Si1308EDL-T1-GE3 | N-channel, 30 V; 0.185 ohm maximum at Vgs 2.5 V and Id 0.5 A. | Locus-FR4:SOT-323_SC-70 |
 | L301 | Coilcraft LPS4018-473MRC | 47uH, 20%; DCR 0.650 ohm maximum. | Locus-FR4:L_Coilcraft_LPS4018 |
 | D301-D303 | onsemi MBR0530T1G | 30 V; 0.5 A average at the stated lead temperature; Vf 0.43 V maximum at 0.5 A. Pin 1 cathode, pin 2 anode. | Locus-FR4:D_SOD-123 |
-| R301 | Vishay CRCW06032R20FKEA | 2.2 ohm, 1%; 0.10 W standard rating and 0.125 W extended-operation rating. | Locus-FR4:R_0603_1608Metric |
+| R301 | Vishay CRCW06032R20FKEAHP | 2.2 ohm, 1%; 0.33 W at 70 C. Keep the 0.10 W design limit. | Locus-FR4:R_0603_1608Metric |
 | R302 | Vishay CRCW060310K0FKEA | 10k, 1%; gate pull-down from the Waveshare reference. | Locus-FR4:R_0603_1608Metric |
 | R303 | Vishay CRCW060310K0FKEA | 10k, 1%; RESET_N pull-down. | Locus-FR4:R_0603_1608Metric |
 | R304 | Vishay CRCW0603100KFKEA | 100k, 1%; CS_N pull-up to 3V3_PERIPH. | Locus-FR4:R_0603_1608Metric |
@@ -181,7 +181,7 @@ the 10% tolerance and 15% X7R temperature allowances. At 25 V, it gives
 about 0.464 uF. These are estimates, not guaranteed minima or measured rails.
 The SSD1681 reference uses nominal 1 uF parts and gives no effective minimum.
 Check rail start-up, ripple, overshoot and display operation on the first board.
-At its full 0.10 W rating, R301 has a 0.212 A RMS bound with its 1% tolerance.
+At the 0.10 W design limit, R301 has a 0.212 A RMS bound with its 1% tolerance.
 Do not treat the switch's 0.5 A peak basis as continuous resistor current.
 See `power-integration.md`, Later engineering decision, for the curves and sources.
 

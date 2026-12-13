@@ -5,15 +5,17 @@ Initial check: 2026-11-11 UTC. GNSS cutover and public supplier checks: 2026-11-
 ## Result
 
 The native design now uses MAX-F10S-00B and a separate 9002137 chip antenna.
-The current BOM has 87 fitted placements, 44 unique JLC codes and 44 grouped
-rows. The earlier 83-placement and 40-MPN counts are historical.
-The 2026-11-13 layout has 85 front placements and two rear placements.
+The test BOM has 91 fitted placements, 47 unique JLC codes and 47 grouped
+rows. There are 89 front placements and two rear placements. The earlier
+83-part and 87-part reports are historical. R301 uses C2086340.
 J100 is the only rear SMT part. J101 is through-hole.
 All six new GNSS part identities have public supplier records. C205 now selects
 the stocked same-series C161316 part, not the low-stock C88885 candidate.
 The numbered-pad comparison below supports the placement corrections.
 This is a prototype sourcing and CAD check, not volume-production approval.
 Stock is not reserved. No delivery date or physical test result is claimed.
+See the [five-board stock check](jlc-availability-20261213.md) for current
+codes, assembly losses and purchase limits.
 
 No parts were ordered, no files were uploaded and no supplier was contacted.
 Supplier checks used public records, not browser UI. No supplier reply was needed.
@@ -272,7 +274,7 @@ Nominal ratings alone do not prove circuit, thermal or lifetime performance.
 
 U201 has an exact observed JLC code. The old blank-code DAN consignment route
 is no longer selected. The current [JLC BOM](../build/locus-jlc-bom.csv) has
-87 fitted placements; its regenerated grouping controls procurement.
+91 fitted placements; its regenerated grouping controls procurement.
 The [capacitor](c105-c106-replacements.md), [USB](j100-replacement.md) and
 [inductor](l100-replacements.md) reports contain the unchanged exact-part evidence.
 
