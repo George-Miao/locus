@@ -284,10 +284,14 @@ The NINA antenna keepout remains clear on every copper layer.
 The fabrication basis is JLC04161H-3313: four-layer FR-4, nominal 1.6 mm,
 1 oz outer copper, 0.5 oz inner copper, green mask and ENIG. The saved stack
 uses the published layer values. This is a design basis, not a measured stack.
+For the black test boards, use the [JLC order for self-assembly](#jlc-order-for-self-assembly).
 
 The minimum track and copper clearance are 0.10 mm. There are 224 vias with
 0.50 mm copper and 0.20 mm holes, and 24 vias with 0.60 mm copper and
-0.30 mm holes. All vias are tented on both sides.
+0.30 mm holes. The mask covers both sides of each via. The smallest gap
+from a via hole to a mask opening is 0.05 mm. JLCPCB excludes
+[ink plugging](https://jlcpcb.com/help/article/pcb-via-covering) within
+0.35 mm of a pad. This limit is for ink plugging, not for mask coverage.
 
 The saved rules require 0.09 mm mask-to-copper clearance, 0.30 mm inner
 PTH-hole clearance, 0.30 mm copper-to-board-edge clearance and 0.15 mm silk width.
@@ -339,22 +343,94 @@ changes. Native all-severity ERC and DRC pass. No pin type, rule limit or
 exclusion was changed to hide a fault. See the three replacement reports
 in `pcb/research/`.
 
-Use a flat 0.15 mm laser-cut, electropolished stencil for each side.
+### JLC order for self-assembly
+
+Order five **bare boards** from [嘉立创](https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=1&stencilLayer=4&pcbNumber=5).
+Assemble one board first. Order the stencil and parts separately.
+Upload only [locus-gerbers.zip](pcb/build/locus-gerbers.zip) for the PCB.
+Do not upload the test batch archive, BOM or placement file (CPL).
+The 70 mm minimum applies to the Standard PCBA carrier, not to this order.
+
+| Order field | Selection |
+| --- | --- |
+| 板材 / 层数 / 板厚 | FR-4, 4层, 1.6 mm. Prefer TG155 if available. |
+| 尺寸 / 款数 / 数量 | 4.42 x 6.62 cm (44.2 x 66.2 mm), 1款, 5片 |
+| 出货方式 / 成型 | 单片出货, 普锣, 不加工程边, 不拼板 |
+| 阻焊颜色 / 字符颜色 | 黑色 / 白色 |
+| 外层铜厚 / 内层铜厚 | 1 oz / 0.5 oz |
+| 指定层压结构 / 阻抗管控 | 是, **`JLC04161H-3313`** / 无要求 |
+| 最小线宽 / 线距 / 过孔孔径 | 0.10 mm / 0.10 mm / 0.20 mm |
+| 表面处理 | **OSP** |
+| 过孔工艺 | **过孔塞树脂+电镀盖帽** |
+| 测试方式 / 确认生产稿 | 飞针全测 / 需要 |
+| 客编 / 加急 | 去除客编 / 不加急 |
+| SMT贴片 / 随单钢网 | 不需要 / 不需要 |
+
+Keep the specified stack even without paid impedance control. If the quote
+does not permit OSP with this stack, black mask and capped vias, stop and
+review the quote. Do not substitute HASL or a different stack.
+Keep [OSP boards](https://www.jlc.com/portal/q33i63041.html) sealed until
+the parts and tools are ready. Solder both sides promptly after opening.
+
+- **Vias:** Specify resin fill and copper caps for the 0.20 and 0.30 mm
+  vias only. Keep both sides masked. Do not fill connector holes, plated
+  slots or mounting holes.
+- **Lower-cost option:** Use [过孔盖油](https://www.jlc.com/portal/server_guide_15544.html)
+  on both sides only if JLC confirms mask coverage at the 0.05 mm gaps.
+  Otherwise keep the resin fill and caps. Do not select 过孔塞油 or 过孔开窗.
+  The production file shows intended coverage. It cannot prove that the
+  mask will stay intact during reflow. Solder can flow into an exposed via.
+- **Production file:** Check the outline, three mounting holes and layer
+  order (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`). Check the mask between pads
+  at J100 and J301. Keep the antenna copper pattern and copper void unchanged.
+
+#### Stencil and parts
+
+Order [SMT钢片（不带框）](https://www.jlc-gw.com/steelmeshOrder/#/steelmesh/placeOrder?steelmeshType=steelSheet)
+with the same Gerber ZIP. Select `激光切割`, `电解抛光` and `按原稿开孔`.
+Use one flat 0.15 mm sheet with the two patterns in separate areas
+(`正反面合开`), or one sheet per side. Use `locus-F_Paste.gtp` and
+`locus-B_Paste.gbp`, not the mask layers. Specify **no automatic aperture
+changes** in the order remarks.
+
 The 18 MAX T-shaped openings keep the maker pattern. U104 now has eight
 0.29 x 0.69 mm pin openings with 0.03 mm corner chamfers. J301 now has
 0.25 x 1.30 mm signal openings. Copper, mask and part positions are unchanged.
 All 363 joined paste openings pass the nominal area-ratio check. The minimum
 is 0.662 at U102, against a 0.66 limit. This small margin needs a first-print
 check; the calculation does not prove paste transfer or solder joints.
-Use the submitted paste layers without automatic aperture changes.
-J100 is the only rear SMT part, so the board still needs two-sided SMT.
-Reflow J100 first and the front parts last. Solder J100 shell legs and
-through-hole J101 by hand after reflow.
+
+Use [locus-jlc-bom.csv](pcb/build/locus-jlc-bom.csv) for [立创商城](https://www.szlcsc.com/).
+Look up `JLCPCB Part #` (商品编号) and check `Comment` (厂家型号).
+Multiply `Quantity` by the number of boards to assemble, not the number
+of bare boards. Allow spares for 0402 and 0603 parts. Leave C206, C207
+and C208 empty. The V2 SSD1681 panel, microSD card, battery and external
+103AT-2 sensor are not in this BOM.
+
+#### Assembly sequence
+
+Use SAC305 no-clean paste, a stencil squeegee, fine tweezers, magnification,
+a temperature-controlled reflow oven, a thermocouple and a soldering iron.
+Measure the first reflow profile. Target 235 to 240 C. Do not exceed 245 C.
+Follow the [time and moisture limits](pcb/research/jlc-smt-confirmation.md#stencil-and-reflow).
+
+1. Reflow the 12 rear SMT contacts of J100 first. Keep paste out of the slots.
+2. Support J100. Reflow the 89 front parts last. Keep MAX-F10S and NINA-B306
+   upright for their only reflow cycle.
+3. Solder the four J100 shell legs by hand from the rear. Then solder J101
+   by hand. Point its opening toward USB-C and align pin 1 with `+`.
+
+Keep the battery disconnected and charging disabled for the first USB test.
+
+### Factory assembly only
+
 Select JLCPCB-added rails and fiducials for Standard PCBA. The product
 outline stays 44.2 x 66.2 mm. The Gerbers contain one product board, not
 the carrier. Select removal of the rails before delivery.
 See `pcb/research/jlc-smt-confirmation.md` and
 `pcb/build/locus-assembly-notes.txt` for the process and carrier requirements.
+
+### PCB files and checks
 
 Generated PCB review files:
 
@@ -370,6 +446,8 @@ Generated PCB review files:
 - [All fitted-part positions, including J101](pcb/build/locus-all-pos.csv).
 - [Placement export check evidence](pcb/build/assembly-placement-check.json).
 - [Selected JLC BOM](pcb/build/locus-jlc-bom.csv).
+- [JLC placement file](pcb/build/locus-jlc-cpl.csv).
+- [Fabrication ZIP](pcb/build/locus-gerbers.zip).
 - [Current assembly decision checks](pcb/build/assembly-decisions.json).
 - [Complete stencil check](pcb/build/stencil-check.json).
 - [Front paste view](pcb/build/locus-stencil-front.svg) and [rear paste view](pcb/build/locus-stencil-rear.svg).

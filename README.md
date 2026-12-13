@@ -5,6 +5,7 @@ and a 1.54 inch e-paper display. The flat case is 47.4 x 69.8 x 16.1 mm.
 The PCB uses native KiCad files.
 
 - [Design and limits](DESIGN.md)
+- [JLC order for self-assembly](DESIGN.md#jlc-order-for-self-assembly)
 - [KiCad source](pcb/kicad/)
 - [Case model, print files and web preview](model/README.md)
 - [Circuit and part research](pcb/research/)
