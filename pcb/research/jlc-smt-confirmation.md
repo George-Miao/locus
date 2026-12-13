@@ -330,13 +330,13 @@ The 2026-11-13 correction changes paste only:
 - The PCB and both local footprint libraries have the same paste geometry.
   Copper, mask, routing, holes, part positions and the product outline are unchanged.
 
-The complete pattern has 370 source shapes and **352 joined openings**:
-340 front and 12 rear. Every opening has an area ratio of at least 0.66
+The complete pattern has 381 source shapes and **363 joined openings**:
+351 front and 12 rear. Every opening has an area ratio of at least 0.66
 at the nominal 0.15 mm foil thickness. The minimum is 0.662 at U102.
 The minimum opening width is 0.25 mm, with an aspect ratio of 1.667.
 The smallest paste web is 0.12 mm, between U102 thermal windows.
 The exported Gerbers contain every expected paste shape. C206/C207/C208
-have no paste. Only F.Paste changed from the previous fabrication files.
+have no paste.
 See [the full check](../build/stencil-check.json) and
 [the native paste views](../build/locus-stencil.pdf).
 
@@ -361,6 +361,9 @@ Use Standard double-sided PCBA:
 3. Use SAC305 and no-clean flux. Target a 235-240 C peak; do not exceed the
    modules' 245 C limit. Use 40-60 s above 217 C, at most 3 C/s ramp and 4 C/s cooling.
    Measure the real profile on the first assembly. Do not default to a 260 C process.
+   For [SW401](https://tech.alpsalpine.com/cms.media/product_spec_skrtlae010_en_1db35b7ed3.pdf),
+   limit the time above 230 C to 40 seconds. Do not hand solder, dip solder
+   or wash this switch.
 4. Keep both MAX-F10S and NINA MSL 4 exposure within 72 h at at most 30 C and 60% RH.
    Follow the maker's dry-storage and bake rules if that exposure is exceeded.
 5. Align MAX to its numbered copper pins, not the tab or body edge. Do not wash the modules.
@@ -611,6 +614,20 @@ top rows and two bottom rows. The SMD position file has 85 top rows and
 one bottom row. Do not omit J100 to make this look like one-sided SMT.
 The changed layout passes native DRC and the fitted 3D space checks.
 No new supplier preview, physical fit or reflow test is claimed.
+
+### Test board connector position
+
+The old J101 position in the table above is obsolete. For C265016 use
+**X=86.500, Y=-129.400 mm, 90 degrees, Bottom** in the JLC CPL.
+Rotate the supplier pattern in the component-side view before converting
+the pad positions to front-view coordinates. The origin is the midpoint
+of the two holes, not the center of the housing.
+
+Check the numbered pins, not just the two holes. Both 90 and 270 degrees
+put a pin in each hole. Only 90 degrees puts pin 1 at Y=-128.400 mm
+(VBAT, `+`, nearest the battery) and pin 2 at Y=-130.400 mm (GND).
+The opening must face the `JST-PH` text and USB-C. At 270 degrees the
+housing covers H3. Check the rear production view before hand soldering.
 
 ### Case controls
 

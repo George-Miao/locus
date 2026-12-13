@@ -9,7 +9,7 @@ AE201 is KYOCERA AVX 9002137. It uses the **9002137-06 L1/L2/L5/L6**
 reference copper pattern, not the -05 L1-only pattern. DAN-F10N, its large
 footprint, its opening and R201 are removed from the current design.
 
-The PCB stays 44.2 x 66.2 x 1.6 mm. The closed case is 48 x 70 x 16.1 mm.
+The PCB stays 44.2 x 66.2 x 1.6 mm. The case body is 47.4 x 69.8 x 16.1 mm.
 The top is flat. The display, MCU, internal SD and rear battery stay in place.
 
 This is an RF prototype, not a claim of equal reception to DAN-F10N.
@@ -141,8 +141,8 @@ See [model provenance](3d-radio-models.md).
 The MAX footprint has 18 numbered copper/mask lands and 36 unnumbered
 paste-only rectangles. Each pair forms a maker T-shaped opening. The current
 whole-board process uses flat 0.15 mm foil, equal to the maker's 150 um basis. [2]
-The MAX paste pattern is unchanged. U104 and J301 paste changes let all 352
-openings meet the nominal area-ratio limit. The minimum is 0.662 at U102.
+The MAX paste pattern is unchanged. The board with SW401 and D401 has 363
+openings. All meet the nominal area-ratio limit. The minimum is 0.662 at U102.
 Use the paste Gerbers without automatic aperture changes. The small U102
 margin still needs a first-print check. See `jlc-smt-confirmation.md`.
 

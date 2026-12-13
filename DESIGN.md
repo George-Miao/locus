@@ -38,7 +38,7 @@ rear outside face and increases toward the front.
 - Below the display on the PCB front: NINA-B306 at X=-8, Y=-18.7.
 - Below the display: SD socket body space at X=7, Y=-14.8; card at X=7, Y=-20.
 - PCB rear: the larger battery at X=0, Y=1.25.
-- PCB rear, bottom left: battery connector at X=-11, Y=-29.
+- PCB rear, bottom left: the battery plug faces +X. Pin 1 is at X=-13.5, Y=-28.4.
 - Bottom edge, right of center: USB-C below the PCB.
 
 The old display/MCU/SD row cannot fit across this width. The MCU and SD are now
@@ -135,12 +135,11 @@ The 35 x 52 x 6.2 mm body reserve includes an assumed growth and assembly
 allowance. The maker gives no cycle-growth size. Do not compress the pouch.
 This larger reserve adds 0.7 mm to case thickness. The lead end points toward -Y.
 
-The bottom connector has a separate 9 x 8 x 6 mm space. A 3 mm wide, 2 mm high
-side passage and a bottom cross route reserve wire space outside the pouch.
-The wire space enters the connector space on purpose. The supplied lead is
-47 to 53 mm, excluding the plug. Its complete route and bend radius still need
-a sample check. Do not put excess wire below the pouch or force it flat.
-Confirm the actual plug size and pin order before electrical work.
+J101 and the plug have a 10.4 x 6.6 x 5.4 mm space at the bottom.
+Install the pack with the lead exit at positive X. Route the insulated leads
+through the notch and between the USB shell and rear floor. Keep excess
+wire beside the pack, not under it. Check the 47 to 53 mm leads, bend radius,
+shell insulation, plug fit and polarity on a sample. Do not compress the pouch.
 
 | Stack feature | Z range, mm |
 | --- | --- |
@@ -178,9 +177,9 @@ Do not add TypeScript or a circuit generator.
 - [Earlier Adafruit 4197 research](pcb/research/adafruit-4197.md), historical only.
 
 The native board is 44.2 x 66.2 mm. It has four copper layers, a nominal
-1.6 mm thickness, 99 schematic parts, three boss holes and 101 netlist nets.
+1.6 mm thickness, 103 schematic parts and three boss holes.
 The NINA antenna copper keepout is 8.0 x 3.75 mm on all four copper layers.
-The board profile and holes stay fixed.
+The board profile and the three boss holes stay fixed.
 
 J501's native footprint anchor is X=7, Y=-15.1 mm in the case frame.
 Its detailed model replaces the old socket estimate. R303, R501-R506, C501,
@@ -286,7 +285,7 @@ The fabrication basis is JLC04161H-3313: four-layer FR-4, nominal 1.6 mm,
 1 oz outer copper, 0.5 oz inner copper, green mask and ENIG. The saved stack
 uses the published layer values. This is a design basis, not a measured stack.
 
-The minimum track and copper clearance are 0.10 mm. There are 221 vias with
+The minimum track and copper clearance are 0.10 mm. There are 224 vias with
 0.50 mm copper and 0.20 mm holes, and 24 vias with 0.60 mm copper and
 0.30 mm holes. All vias are tented on both sides.
 
@@ -302,10 +301,12 @@ strip are not in that model. No USB impedance tolerance or physical test is clai
 
 J401 front contacts have a 0.508 mm clearance rule to other nets' tracks,
 vias and pours. No front track may cross the center of the probe pattern.
-The reset trace approaches pad 3 from the outside. Use a TC2030-CTX cable.
+The reset trace approaches pad 3 from the outside. Use the TC2030-CTX-NL
+cable. J401 has three guide holes but no holes for retaining legs.
 
-The wide rear GNSS supply route feeds the new local receiver connections.
-The full supply path still needs the checks in the power notes. The RF feed
+The GNSS supply route has about 42 milliohm of copper resistance at 20 C
+with the assumed via plating. Check the complete path including the switch
+against the 0.2 ohm limit. See the power notes. The RF feed
 is 0.17 mm wide over In1 ground. Its first-order estimate is 50.736 ohm,
 without mask or nearby copper. See the GNSS design note for its limits.
 
@@ -320,8 +321,11 @@ selected replacements. U201 now uses MAX-F10S-00B / C30005563; AE201 uses
 9002137 / C28347681. C205 uses GJM1555C1H2R0BB01D / C161316.
 Stock is not reserved.
 
-The control board retains the supplier connector origin corrections and
-U401's angle. SW401 also needs a supplier origin correction.
+Use the supplier origins for J100, J301, J501 and SW401. For J101 use the
+midpoint of its two holes and **90 degrees on the bottom** in the JLC CPL.
+Do not copy the KiCad angle for this part. In the rear view the opening
+faces USB-C, pin 1 is next to `+`, and the corner hole is clear.
+Keep U401's corrected angle.
 U201's supplier package needs a +180 degree correction, giving 270 degrees
 in the CPL. AE201's shared supplier package does not prove its unique
 feeder orientation. Do not replace this CPL with the native position CSV.
@@ -378,10 +382,7 @@ env -u LD_LIBRARY_PATH kicad-cli pcb drc --refill-zones --save-board --schematic
 For a paste-only or placement-type-only change, omit `--save-board`
 to keep the saved copper fills unchanged.
 
-No computer tools were used. The SWIG backend does not refresh an open editor.
-A new PCB Editor window shows the corrected board. Its niri capture shows
-1286 tracks, 217 vias and zero open connections. The schematic and 3D
-geometry did not change.
+Use the same export for fabrication, placement and assembly checks.
 Exact parts still need to be obtained. Panel/FPC fit, USB shell strength,
 pack limits, RF spacing, power operation and the first reflow need physical tests.
 The selected V2 display pin map is required. Do not fit a V1 panel.
@@ -428,8 +429,8 @@ Use the separate case STL files for print trials.
 
 The detailed PCB clears both case halves, the glass, its supports, the battery,
 the reserved SD card and its removal space. Separate fitted parts do not
-intersect. The gap from the four wire-side resistors to the battery lead
-space is only 0.1179 mm. This is not a tolerance allowance.
+intersect. The lead space is not a model of wire stiffness or a check of
+the bend radius. Check the route with an unpowered sample.
 See `model/build/checks.json`.
 
 The native PCB substrate is 1.4942 mm thick in the current STEP export.
@@ -453,9 +454,12 @@ The raw print report still has two false wall warnings:
 - Rear: the reported 0.80 mm is below the exact 0.8 comparison only because
   of a numerical error smaller than 0.000001 mm.
 
-The front has a 0.50 mm vertical feature and a 0.3 mm bridge. The bridge needs
-no support under this check. These sampled checks are not a complete wall
-proof or a physical print test. Review the slicer result before a print.
+The print check found a 0.045 mm step at the USB opening in the front
+print pose. This is not a wall thickness. Check that the slicer keeps the
+USB clearance. The front has 4.8 and 2.1 mm spans near the side key.
+The rear has two 4.3 mm spans at the joint. Check the supports and remove
+all material from the moving key and the joint. Measure the key gap on
+each sample. Use the limits in [the model notes](model/README.md).
 No case was printed or assembled.
 
 Generated STEP, STL, views, source hashes, and check reports are in `model/build/`.

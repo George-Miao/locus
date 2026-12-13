@@ -101,10 +101,10 @@
     (pin_names (offset 0.508))
     (exclude_from_sim no) (in_bom no) (on_board yes)
     (property "Reference" "J" (at -10.16 17.78 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "TC2030-CTX SWD pads" (at -10.16 15.24 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "TC2030-CTX-NL SWD pads" (at -10.16 15.24 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/TC2030-CTX_1.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Description" "No fitted part; six pogo contact pads for Tag-Connect TC2030-CTX or ARM20-CTX ARM SWD map" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "Six pogo pads only; no fitted header; use the Tag-Connect TC2030-CTX-NL cable" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Source" "Tag-Connect TC2030-CTX and ARM20-CTX Connections tables; stock KiCad TC2030-IDC-NL land pattern" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Changes" "Locus symbol with explicit ARM cable signal map; not the SparkFun J3 pin map" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (symbol "TC2030_ARM_SWD_1_1"

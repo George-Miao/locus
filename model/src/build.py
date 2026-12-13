@@ -83,16 +83,15 @@ battery_stop_wall = 1.0
 battery_stop_height = 1.6
 battery_pocket_side_gap = 0.4
 battery_pocket_end_gap = 0.5
-battery_connector_width = 9.0
-battery_connector_length = 8.0
-battery_connector_height = 6.0
-battery_connector_x = -11.0
-battery_connector_y = -29.0
-battery_lead_width_space = 3.0
-battery_lead_height_space = 2.0
-battery_lead_side_x = -20.0
-battery_lead_cross_right_x = 3.0
-battery_lead_cross_depth = 3.0
+# JST side-entry header and mated PHR-2. The pins run along Y.
+# Allow 0.4 mm at each end of the 9.6 mm mated length.
+battery_connector_width = 10.4
+battery_connector_length = 6.6
+battery_connector_height = 5.4
+battery_connector_x = -10.05
+battery_connector_y = -29.4
+battery_lead_exit_x = 14.5
+battery_lead_exit_width = 5.0
 
 # MAX-F10S at 90 degrees on the PCB. Reserve the maximum body and tab.
 # Maker limits: 9.8 mm width, 10.7 mm length, and a separate 0.6 mm tab.
@@ -366,7 +365,7 @@ def make_shells():
                          0.2+battery_stop_wall, wall-0.1, stop_top).moved(Location((0, battery_y, 0)))
     ring = cut_checked(ring, rounded_block(pocket_width, pocket_length, 0.2,
                        wall-0.2, stop_top+0.1).moved(Location((0, battery_y, 0))), 'Battery stops')
-    ring = cut_checked(ring, block(battery_connector_width+2, 3, 3, battery_connector_x,
+    ring = cut_checked(ring, block(battery_lead_exit_width+1, 3, 3, battery_lead_exit_x,
                        battery_y-pocket_length/2-battery_stop_wall/2, wall-0.2), 'Lead notch')
     rear = fuse_checked(rear, ring, 'Battery pocket')
     pocket = rounded_block(display_width+2*display_pocket_gap, display_length+2*display_pocket_gap,
@@ -405,14 +404,18 @@ def folded_fpc():
 
 
 def battery_lead_route():
-    lead_top = battery_y-battery_length_space/2
-    lead_left = battery_lead_side_x-battery_lead_width_space/2
-    side = block(battery_lead_width_space, battery_length_space, battery_lead_height_space,
-                 battery_lead_side_x, battery_y)
-    cross = block(battery_lead_cross_right_x-lead_left, battery_lead_cross_depth,
-                  battery_lead_height_space, (lead_left+battery_lead_cross_right_x)/2,
-                  lead_top-battery_lead_cross_depth/2)
-    return fuse_checked(side, cross, 'Battery lead route space')
+    # Keep the leads between the insulated USB shell and the rear floor.
+    start = battery_connector_x+battery_connector_width/2
+    low, high = 2.4, 4.95
+    cross = brick(start, 19.3, -32, -26.5, low, high)
+    rise = brick(start, 3, -31.5, -27.3, high, 7.5)
+    slack = brick(19.05, 21.8, -29.5, 0, low, high)
+    exit_y = battery_y-battery_length_space/2
+    entry = block(battery_lead_exit_width, exit_y+26.5, high-low,
+                  battery_lead_exit_x, (exit_y-26.5)/2, low)
+    route = fuse_checked(cross, rise, 'Lead rise to plug')
+    route = fuse_checked(route, slack, 'Lead space beside pack')
+    return fuse_checked(route, entry, 'Lead exit from pack')
 
 
 def make_components(pcb):
@@ -460,7 +463,7 @@ def make_components(pcb):
     add('battery_connector_space', block(battery_connector_width, battery_connector_length,
         battery_connector_height), battery_connector_x, battery_connector_y,
         pcb_bottom-battery_connector_height)
-    add('battery_lead_space', battery_lead_route(), 0, 0, pcb_bottom-2.6)
+    add('battery_lead_space', battery_lead_route(), 0, 0, 0)
     return pieces
 
 
@@ -500,7 +503,6 @@ def check_model(rear, front, pcb, pieces):
                   for name, part in (('front_case', front), ('rear_case', rear))}
     allowed = {
         frozenset(('display_fpc_space', 'display_connector_space')),
-        frozenset(('battery_lead_space', 'battery_connector_space')),
     }
     collisions = []
     for (name_a, a), (name_b, b) in itertools.combinations(all_parts.items(), 2):
@@ -580,6 +582,11 @@ def check_model(rear, front, pcb, pieces):
         'sd_card_bottom_space_mm': sd_card_bottom_space,
         'sd_card_seating_is_verified': False,
         'battery_connector_center_xy_mm': [battery_connector_x, battery_connector_y],
+        'battery_mated_space_mm': [battery_connector_width, battery_connector_length,
+                                   battery_connector_height],
+        'battery_mated_to_reserve_mm': clearance(
+            battery_space, pieces['battery_connector_space'])['clearance'],
+        'battery_lead_to_usb_space_mm': clearance(lead_space, pieces['usb_c'])['clearance'],
         'battery_lead_connector_overlap_mm3': clearance(
             lead_space, pieces['battery_connector_space'])['intersection_volume'],
         'fpc_fold_radius_assumed_mm': fpc_fold_radius_assumed,
@@ -592,7 +599,7 @@ def check_model(rear, front, pcb, pieces):
                   'The MCU and SD socket are below the glass on the PCB front.',
                   'Panel V1/V2, the folded FPC, and exact connectors need a physical check.',
                   'Radio performance needs a test with the battery and case fitted.',
-                  'Battery lead and connector spaces overlap on purpose.'],
+                  'The mated plug and wire bend need a sample check.'],
     }
 
 
@@ -846,6 +853,7 @@ pcb_assembly = Compound(children=[copy(part) for part in pcb_items.values()])
 pcb_assembly.label = 'Locus fitted PCB'
 show(pcb_assembly, 'pcb_assembly')
 fit_targets = {'rear_case': rear, 'front_case': front, **external_parts,
+               'battery_connector_space': components['battery_connector_space'],
                'battery_space': block(battery_width_space, battery_length_space, battery_height_space,
                                       0, battery_y, battery_bottom),
                'sd_service_space': block(12.6, 22, sd_height_space, sd_x, sd_y-8.5, pcb_top)}
@@ -865,12 +873,18 @@ report['case_controls'] = check_controls(front, pcb_items)
 fit_targets = {name: Solid(part.wrapped) for name, part in fit_targets.items()}
 fitted_contacts = {
     frozenset(('display_connector', 'display_fpc_space')),
-    frozenset(('battery_connector', 'battery_lead_space')),
+    frozenset(('battery_connector', 'battery_connector_space')),
     frozenset(('sd_socket', 'sd_card')),
     frozenset(('sd_socket', 'sd_service_space')),
     frozenset(('user_switch', 'button_nose_sweep')),
 }
 fit_bounds = {name: part.bounding_box() for name, part in {**pcb_fitted, **fit_targets}.items()}
+# The J101 pins pass through the PCB. Only its rear housing needs this reserve.
+header = fit_bounds['battery_connector']
+reserve = fit_bounds['battery_connector_space']
+assert (reserve.min.X <= header.min.X and header.max.X+2 <= reserve.max.X and
+        reserve.min.Y <= header.min.Y and header.max.Y <= reserve.max.Y and
+        reserve.min.Z <= header.min.Z), 'J101 and the mated plug exceed the reserve'
 fit_boxes = {name: block(bounds.size.X, bounds.size.Y, bounds.size.Z,
                          bounds.center().X, bounds.center().Y, bounds.min.Z)
              for name, bounds in fit_bounds.items()}

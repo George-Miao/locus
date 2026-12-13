@@ -2,7 +2,9 @@
 
 ## Result
 
-Current record: the case-control layout with SW401 and D401.
+Current record: SW401, D401 and the side-facing J101 at the bottom.
+The [plug space](battery-larger.md#plug-and-lead-space-for-the-test-boards)
+includes the mated PHR-2. Older positions and lead gaps below do not apply.
 The board has 106 footprints and 91 fitted 3D models: eight local STEP assets
 and 83 KiCad library model instances. Three parts are DNP. The remaining
 footprints are not fitted modeled parts.

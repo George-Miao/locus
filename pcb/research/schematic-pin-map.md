@@ -228,6 +228,10 @@ It has pogo contact pads, not a fitted header. It is excluded from the fitted-pa
 BOM. The signal map comes from the **TC2030-CTX** cable and **ARM20-CTX** adapter
 connection tables. Do not use the SparkFun source J3 numbering. [S5, S6]
 
+Use the [TC2030-CTX-NL cable](https://www.tag-connect.com/product/tc2030-ctx-nl-6-pin-no-legs-cable-with-10-pin-micro-connector-for-cortex-processors)
+for a 10-pin Cortex probe. J401 has no holes for retaining legs.
+Use pin 1 for voltage sense only. Supply power through USB.
+
 | J401 footprint pad | Signal | Module pad |
 | ---: | --- | ---: |
 | 1 | VREF, target 3V3 sense | VCC 10 and VCC_IO 9 rail |

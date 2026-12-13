@@ -115,6 +115,10 @@ The CAD includes the disk in the assembly but not in the front STL.
 
 **Acceptance with the actual screwed-together case:**
 
+Measure the stem on each board. Its 0.10 mm tolerance is larger than the
+0.04 mm gap allowance. Select the cushion and adhesive thickness for that
+board. Repeat the force and travel checks with this thickness.
+
 - The unloaded face gap must be 0.10–0.18 mm (nominal 0.14); the key must
   return to rest with no preload. Target 0.72 mm to the case stop; accept
   0.695–0.745 mm. Reject rubbing, creep or a late/missing click.
@@ -206,8 +210,8 @@ with `format="step"`; do not include the print poses or silkscreen faces.
 Use `render_view` with an explicit object list. The session also has print
 objects and display graphics, so do not export every named object as one part.
 The `assembly` object is the package view. The FPC space enters the display
-connector space, and the battery lead space enters the battery connector space.
-These are planned space overlaps, not proof of mating.
+connector space. The J101 space includes the mated plug. The cable space
+meets the plug and crosses below the USB shell. Check fit with real parts.
 
 Use `build/front.step`, `build/rear.step`, `build/front.stl`, `build/rear.stl`,
 `build/pcb.step`, `build/assembly.step` and `build/preview.glb` as the output

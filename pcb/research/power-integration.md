@@ -80,28 +80,31 @@ C100 is 1 uF, 10 V, X7R, 10%. Place it at BQ IN13 and ground. The MCU sheet has 
 
 The old feed used 77.2 mm of 0.30 mm In2.Cu between the two VBUS
 transition vias. The revised board retains the NINA connection and adds
-69.06 mm of 0.85 mm B.Cu in parallel with most of the old feed. Five
-additional 0.60/0.30 mm through vias and 10.86 mm of 0.55 mm In2.Cu
+69.31 mm of 0.85 mm B.Cu in parallel with most of the old feed. Five
+additional 0.60/0.30 mm through vias and 9.06 mm of 0.55 mm In2.Cu
 take the wide route around other nets and the J401 alignment holes.
-Both paths use one 1.38 mm section of In2.Cu, widened to 0.50 mm.
+Both paths use one 1.38 mm section of 0.50 mm In2.Cu. A second 0.50 mm
+section runs 2.80 mm between the two J101 pins. It has 0.15 mm clearance
+to each pad. Keep the 0.75 mm finished holes on the 2 mm pitch.
 The rear USB data pair, its In2.Cu return strip and antenna keepouts
 are unchanged.
 
 | Copper section | Calculated resistance at 20 C |
 | --- | ---: |
 | Old In2.Cu branch | 292 milliohm |
-| Added rear copper | 40.0 milliohm |
-| Added 0.55 mm In2.Cu sections | 22.4 milliohm |
+| Added rear copper | 40.2 milliohm |
+| Added 0.55 mm In2.Cu sections | 18.7 milliohm |
 | Common 0.50 mm In2.Cu section | 3.1 milliohm |
-| Complete network between the original transition vias, traces only | about 54 milliohm |
-| Shared front traces from F100 pad 2 and to U100 pin 13 | 11.4 milliohm |
-| F100 pad 2 to U100 pin 13, traces only | 303 milliohm before; about 66 milliohm after |
+| 0.50 mm In2.Cu section at J101 | 6.4 milliohm |
+| Complete network between the original transition vias, traces only | 56.2 milliohm |
+| Shared front traces from F100 pad 2 and to U100 pin 13 | 11.3 milliohm |
+| F100 pad 2 to U100 pin 13, traces only | 303 milliohm before; 67.6 milliohm after |
 
 These are centerline calculations with `R = rho * length / (width *
 thickness)`, copper resistivity 1.724e-8 ohm m, 35 um outer copper and
 15.2 um inner copper from the saved stack. At a hypothetical 500 mA
 through this feed with the other VBUS loads off, the calculated trace
-drop falls from 152 mV to 33 mV. This is not a source-current grant.
+drop falls from 152 mV to 34 mV. This is not a source-current grant.
 The calculation excludes barrel plating, the PTC, contacts, return
 copper and hot resistance. Measure the connector voltage and U100 IN
 simultaneously under a granted load; TI gives an input voltage regulation
@@ -212,6 +215,13 @@ The pack must be a protected one-cell Li-ion pack with a 4.2 V charge basis. The
 
 The nominal hardware NTC window is 0 to 50 C, not 0 to 45 C. It is not an all-tolerance temperature guarantee. TI lists 72/75/78 uA TS bias, 270/300/330 mV hot threshold, and 2.0/2.1/2.2 V cold threshold. A TS fault stops charge and timer counting; CHG can remain low during the fault. The TS-disable exception described for BQ24072/73 does not apply to BQ24074. [S3, electrical table and Section 9.3.6]
 
+The [pack drawing](battery-larger.md) limits charging to 0 to 45 C. Neither
+the MCU nor the fuel gauge measures the cell thermistor. Keep the pack
+disconnected for USB tests. Before charging a cell, add an independent
+temperature cutoff with allowance for errors. Test it with a battery
+simulator. Verify that an open or shorted sensor stops battery current.
+Do not use CHG alone to make this check.
+
 **Keep charge disabled until the actual pack limits are obtained and checked.** Required limits include charge regulation voltage, current, precharge, termination, temperature range, protection behavior and connector polarity. The BQ regulation range is 4.16/4.20/4.23 V min/typ/max. A nominal 4.2 V pack description alone does not approve that full range. The current, timer, termination and TS ranges above must all be compatible with the actual pack. No pack is declared approved by this sheet.
 
 ## TPS63031DSKR fixed 3.3 V converter
@@ -275,6 +285,17 @@ Keep PERIPH_EN low until the firmware power policy permits startup. Before rail-
 TI lists 90 mohm typical at 3.6 V and 25 C, and maxima of 110/140/150/160 mohm at 3.6 V for the stated temperature ranges. It does not list a guaranteed maximum at exactly 3.3 V. Check the actual rail, temperature, switch and copper against the full-path limit. [S5, Section 7.5]
 
 The MAX-F10S layout keeps the wide rear supply route and adds a new local feed to pins 7 and 8. C202 and C203 are both 100 nF local bypass parts; C201 is 10 uF. The old DAN layout estimate of 0.030 ohm at 20 C and 0.038 ohm at 85 C is historical. It is not a result for the new route.
+
+At 20 C the calculated trace resistance from U102 pin 1 to U103 pin 1 is
+16.0 milliohm. The direct route from U103 pin 6 to U201 pin 8 adds
+22.3 milliohm without credit for parallel copper. The two layer changes
+add about 4.1 milliohm if the 0.30 and 0.20 mm holes have 18 um plating
+over 1.6 mm. This leaves about 158 milliohm for the switch and all other
+losses at 20 C. With a copper coefficient of 0.00393 per C, the allowance
+falls to about 147 milliohm at 85 C. There is no guaranteed hot margin.
+Measure the drop between the regulator and U201 under load. Reject
+20 mV or more at 100 mA with other switched loads off. Then check the
+supply voltage with the display and card active.
 
 The selected JLC04161H-3313 basis uses 35 um outer copper. Via plating and actual supply resistance still need a fabrication or physical check. Do not treat a routed and connected net as a proved voltage-drop result.
 

@@ -18,6 +18,22 @@ Reserve **35 x 52 x 6.2 mm** for the battery body in CAD, in width x length x th
 
 The drawing shows red and black UL1571 AWG24 wires. It gives **50 +/-3 mm** from the body end to the plug body. This dimension does not include the plug length. The connector is JST PHR-2. The drawing does not give the plug dimensions, wire bend radius, or lead-exit position tolerance. Confirm the pin order against the selected board connector. [1]
 
+## Plug and lead space for the test boards
+
+The [JST PH drawing](https://www.jst.com/wp-content/uploads/2021/09/ePH.pdf),
+page 1, gives a 7.6 mm side-entry header and a 9.6 mm mated length.
+The pins are 6.25 mm from the opening. The plug extends about 8.25 mm
+from the pin row. At PCB Y=131.45 mm, the old plug reached Y=123.20 mm.
+The maximum pack reaches Y=124.25 mm. The two parts overlapped by 1.05 mm.
+
+J101 now faces increasing PCB X. Its pins are at X=86.5 mm, Y=128.4 mm
+(positive) and 130.4 mm (ground). The mated space ends at X=95.15 mm.
+The 6.6 mm width leaves 1.35 mm to the battery reserve. The notch assumes
+a lead exit at case X=12 to 17 mm, on the side of the USB socket. Fit an
+insulator between the leads and the shell. Check the actual exit, bend
+radius, slack, connector engagement and polarity with an unpowered sample.
+The drawing does not specify these tolerances.
+
 ## Other packs checked
 
 | Pack | Primary-source body size, width x length x thickness | Decision |

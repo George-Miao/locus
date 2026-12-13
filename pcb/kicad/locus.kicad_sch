@@ -24,7 +24,7 @@
 		)
 		(uuid "71000000-0000-4000-8000-000000000001")
 	)
-	(text "Design basis\n\n48 x 70 mm case. MAX-F10S and the chip antenna are inside the front.\nThe display and SD card use separate SPI buses.\nOpen the case for card and SWD access.\nCheck panel V2, FPC fit, battery polarity, and L1/L5 radio performance.\nPCB: four-layer FR-4. See the fabrication notes."
+	(text "Design basis\n\n47.4 x 69.8 mm case. MAX-F10S and the chip antenna are inside the front.\nThe display and SD card use separate SPI buses.\nProgram by SWD before you install the display.\nUse USB only for initial tests. Keep charging off. Check the pack limits.\nPCB: four-layer FR-4. See the fabrication notes."
 		(exclude_from_sim no)
 		(at 25.4 215.9 0)
 		(effects

@@ -2361,7 +2361,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "TC2030-CTX SWD pads"
+			(property "Value" "TC2030-CTX-NL SWD pads"
 				(at -10.16 15.24 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2394,7 +2394,7 @@
 					)
 				)
 			)
-			(property "Description" "No fitted part; six pogo contact pads for Tag-Connect TC2030-CTX or ARM20-CTX ARM SWD map"
+			(property "Description" "Six pogo pads only; no fitted header; use the Tag-Connect TC2030-CTX-NL cable"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2809,7 +2809,7 @@
 		)
 		(uuid "44000000-0000-4000-8000-000000000013")
 	)
-	(text "No fitted header. Program before display assembly.\nTC2030-CTX: use the maker keepout and 0.508mm clearance to other signals.\nNo tracks or vias in the keepout. No solder paste on contact pads."
+	(text "No fitted header. Program before display assembly.\nTC2030-CTX-NL: keep 0.508 mm clearance to other signals.\nNo tracks or vias in the keepout. No solder paste on contact pads."
 		(exclude_from_sim no)
 		(at 302.26 246.38 0)
 		(effects
@@ -6407,7 +6407,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TC2030-CTX SWD pads"
+		(property "Value" "TC2030-CTX-NL SWD pads"
 			(at 342.9 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6440,7 +6440,7 @@
 				)
 			)
 		)
-		(property "Description" "Six pogo pads only; no fitted header; Tag-Connect TC2030-CTX or ARM20-CTX ARM cable map"
+		(property "Description" "Six pogo pads only; no fitted header; use the Tag-Connect TC2030-CTX-NL cable"
 			(at 353.06 233.68 0)
 			(hide yes)
 			(show_name no)
