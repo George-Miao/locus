@@ -32,7 +32,13 @@ jobs:
       - name: Test core and native bindings
         run: cargo test --locked --lib -p locus-core -p locus-android
       - name: Assemble bindings and app
+        env:
+          MAPS_API_KEY: ${{ github.event_name == 'push' && secrets.MAPS_API_KEY || '' }}
         run: |
+          if [[ $GITHUB_REF_TYPE == tag && -z $MAPS_API_KEY ]]; then
+            echo "::error::Set the MAPS_API_KEY Actions secret before releasing"
+            exit 1
+          fi
           nix shell --inputs-from . nixpkgs#cargo-ndk nixpkgs#uniffi-bindgen nixpkgs#gradle_9 \
             -c gradle --no-daemon -p client/android :bindings:assembleRelease :app:assembleRelease
       - name: Verify version, native libraries and APK alignment
