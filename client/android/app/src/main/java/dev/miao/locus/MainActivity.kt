@@ -18,11 +18,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntSize
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -129,8 +129,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             LocusTheme(darkBackdrop = true) {
                 BackHandler(enabled = editing) { map.cancelEdit() }
-                var controlsHeight by remember { mutableIntStateOf(0) }
-                map.Content(Modifier.fillMaxSize(), controlsHeight)
+                var insets by remember { mutableStateOf(IntSize.Zero) }
+                map.Content(Modifier.fillMaxSize(), insets)
                 if (!editing) {
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         MapControls(
@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
                             recording = recordingActive,
                             locating = locating != null,
                             loading = loading && transfers.current == null && busy == null,
-                            onHeight = { controlsHeight = it },
+                            onInsets = { insets = it },
                             onSource = ::selectSource,
                             onFilter = ::filters,
                             onLayers = map::layers,

@@ -100,99 +100,112 @@ internal class MapEditor(
             }
         }
         Surface {
-            Column(
+            BoxWithConstraints(
                 Modifier.fillMaxWidth()
-                    .navigationBarsPadding()
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(
+                            WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+                        )
+                    )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                contentAlignment = Alignment.Center,
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, color = color)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        message,
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (invalidFill) colors.error else colors.onSurfaceVariant,
-                    )
-                    IconAction(Glyph.Undo, "Undo", enabled = shapes.isNotEmpty() || pending) {
-                        if (pending) reset()
-                        else {
-                            shapes.removeAt(shapes.lastIndex)
-                            compute()
-                        }
-                    }
-                }
-                val adjustable = tool == Tool.BRUSH || tool == Tool.SEGMENT
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (adjustable) "$meters m" else "",
-                        modifier = Modifier.width(64.dp),
-                        fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Slider(
-                        value = meters.toFloat(),
-                        onValueChange = {
-                            meters = it.roundToInt()
-                            invalidate()
-                        },
-                        modifier =
-                            Modifier.weight(1f).semantics {
-                                contentDescription = "Width in meters"
-                            },
-                        enabled = adjustable,
-                        valueRange = minMeters.toFloat()..200f,
-                        steps = 199 - minMeters,
-                        colors =
-                            SliderDefaults.colors(
-                                activeTrackColor = color,
-                                thumbColor = color,
-                                activeTickColor = Color.Transparent,
-                                inactiveTickColor = Color.Transparent,
-                                disabledActiveTickColor = Color.Transparent,
-                                disabledInactiveTickColor = Color.Transparent,
-                            ),
-                    )
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    IconAction(Glyph.Close, "Cancel") { finish(null) }
-                    for (mode in Tool.entries) {
-                        Hint(mode.label) {
-                            IconToggleButton(
-                                checked = tool == mode,
-                                onCheckedChange = {
-                                    reset()
-                                    tool = mode
-                                },
-                                colors =
-                                    IconButtonDefaults.filledIconToggleButtonColors(
-                                        containerColor = Color.Transparent,
-                                        contentColor = colors.onSurfaceVariant,
-                                        checkedContainerColor = color,
-                                        checkedContentColor = contentColorFor(color),
-                                    ),
-                            ) {
-                                Symbol(mode.icon, mode.label)
+                val columns = if (maxWidth >= 624.dp) 2 else 1
+                Column(Modifier.widthIn(max = 864.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, style = MaterialTheme.typography.titleLarge, color = color)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            message,
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (invalidFill) colors.error else colors.onSurfaceVariant,
+                        )
+                        IconAction(Glyph.Undo, "Undo", enabled = shapes.isNotEmpty() || pending) {
+                            if (pending) reset()
+                            else {
+                                shapes.removeAt(shapes.lastIndex)
+                                compute()
                             }
                         }
                     }
-                    val label = if (kind == "delete") "Review deletion" else "Save"
-                    Hint(label) {
-                        FilledIconButton(
-                            onClick = { finish(shapes.toList()) },
-                            enabled = ready && !pending,
-                            colors =
-                                IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = color,
-                                    contentColor = contentColorFor(color),
-                                ),
+                    val adjustable = tool == Tool.BRUSH || tool == Tool.SEGMENT
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        maxItemsInEachRow = columns,
+                    ) {
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (adjustable) "$meters m" else "",
+                                modifier = Modifier.width(64.dp),
+                                fontFamily = FontFamily.Monospace,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                            Slider(
+                                value = meters.toFloat(),
+                                onValueChange = {
+                                    meters = it.roundToInt()
+                                    invalidate()
+                                },
+                                modifier =
+                                    Modifier.weight(1f).semantics {
+                                        contentDescription = "Width in meters"
+                                    },
+                                enabled = adjustable,
+                                valueRange = minMeters.toFloat()..200f,
+                                steps = 199 - minMeters,
+                                colors =
+                                    SliderDefaults.colors(
+                                        activeTrackColor = color,
+                                        thumbColor = color,
+                                        activeTickColor = Color.Transparent,
+                                        inactiveTickColor = Color.Transparent,
+                                        disabledActiveTickColor = Color.Transparent,
+                                        disabledInactiveTickColor = Color.Transparent,
+                                    ),
+                            )
+                        }
+                        Row(
+                            Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Symbol(Glyph.Check, label)
+                            IconAction(Glyph.Close, "Cancel") { finish(null) }
+                            for (mode in Tool.entries) {
+                                Hint(mode.label) {
+                                    IconToggleButton(
+                                        checked = tool == mode,
+                                        onCheckedChange = {
+                                            reset()
+                                            tool = mode
+                                        },
+                                        colors =
+                                            IconButtonDefaults.filledIconToggleButtonColors(
+                                                containerColor = Color.Transparent,
+                                                contentColor = colors.onSurfaceVariant,
+                                                checkedContainerColor = color,
+                                                checkedContentColor = contentColorFor(color),
+                                            ),
+                                    ) {
+                                        Symbol(mode.icon, mode.label)
+                                    }
+                                }
+                            }
+                            val label = if (kind == "delete") "Review deletion" else "Save"
+                            Hint(label) {
+                                FilledIconButton(
+                                    onClick = { finish(shapes.toList()) },
+                                    enabled = ready && !pending,
+                                    colors =
+                                        IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = color,
+                                            contentColor = contentColorFor(color),
+                                        ),
+                                ) {
+                                    Symbol(Glyph.Check, label)
+                                }
+                            }
                         }
                     }
                 }

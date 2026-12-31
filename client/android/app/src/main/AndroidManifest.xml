@@ -13,7 +13,8 @@
     <application android:label="Locus" android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar" android:icon="@mipmap/locus">
         <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsKey}" />
-        <activity android:name=".MainActivity" android:exported="true" android:configChanges="uiMode">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="uiMode|orientation|screenLayout|screenSize|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

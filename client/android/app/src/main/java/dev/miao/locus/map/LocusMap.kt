@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.common.ConnectionResult
@@ -198,12 +199,12 @@ class LocusMap(private val activity: Activity) {
     }
 
     @Composable
-    internal fun Content(modifier: Modifier, controlsHeight: Int) {
+    internal fun Content(modifier: Modifier, insets: IntSize) {
         val panel = editor
         val night = LocalDark.current
         val bottom = WindowInsets.safeDrawing.getBottom(LocalDensity.current)
-        LaunchedEffect(controlsHeight, bottom) {
-            overlayHeight = controlsHeight + bottom
+        LaunchedEffect(insets, bottom) {
+            overlay = IntSize(insets.width, insets.height + bottom)
             updatePadding()
         }
         LaunchedEffect(night) {
@@ -232,7 +233,7 @@ class LocusMap(private val activity: Activity) {
                                     bottom =
                                         if (panel == null)
                                             with(LocalDensity.current) {
-                                                (controlsHeight + bottom).toDp()
+                                                (insets.height + bottom).toDp()
                                             } + 8.dp
                                         else 8.dp,
                                 ),
@@ -399,12 +400,14 @@ class LocusMap(private val activity: Activity) {
         return true
     }
 
-    private var overlayHeight = 0
+    private var overlay = IntSize.Zero
 
     private fun updatePadding() {
-        // Equal insets keep the map center aligned with the drawing canvas.
-        val inset = if (editor == null) overlayHeight.coerceAtMost(root.height / 3) else 0
-        google?.setPadding(0, inset, 0, inset)
+        // Keep the floor picker and attribution clear of the dock without shifting the camera.
+        val inset = if (editor == null) overlay else IntSize.Zero
+        val x = inset.width.coerceAtMost(root.width / 3)
+        val y = inset.height.coerceAtMost(root.height / 3)
+        google?.setPadding(x, y, x, y)
     }
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) =

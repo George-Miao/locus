@@ -146,50 +146,55 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
     @Composable
     private fun RecordingScreen(state: RecordingState) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(
-                modifier =
-                    Modifier.safeDrawingPadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            Box(
+                Modifier.fillMaxSize().safeDrawingPadding(),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                Column(
+                    modifier =
+                        Modifier.widthIn(max = 640.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(
-                        "Recording",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    IconAction(Glyph.Close, "Done", onClick = ::finish)
-                }
-                Section {
-                    Text(
-                        state.status,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Detail(
-                        "Saves precise location on this device, even when closed. Stop from the notification."
-                    )
-                    Controls(state)
-                }
-                Section {
-                    SectionTitle(Glyph.Tune, "Sampling")
-                    Detail(
-                        "Moving: every second, or every 5 seconds in Eco. Low battery activates Eco automatically."
-                    )
-                    Option("Always use Eco", state.eco) {
-                        prefs.edit().putBoolean(Recorder.ECO, it).apply()
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "Recording",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                        IconAction(Glyph.Close, "Done", onClick = ::finish)
                     }
-                    SamplingIntervals()
-                }
-                Section {
-                    SectionTitle(Glyph.Shield, "Optional access")
-                    OptionalAccess(state)
+                    Section {
+                        Text(
+                            state.status,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Detail(
+                            "Saves precise location on this device, even when closed. Stop from the notification."
+                        )
+                        Controls(state)
+                    }
+                    Section {
+                        SectionTitle(Glyph.Tune, "Sampling")
+                        Detail(
+                            "Moving: every second, or every 5 seconds in Eco. Low battery activates Eco automatically."
+                        )
+                        Option("Always use Eco", state.eco) {
+                            prefs.edit().putBoolean(Recorder.ECO, it).apply()
+                        }
+                        SamplingIntervals()
+                    }
+                    Section {
+                        SectionTitle(Glyph.Shield, "Optional access")
+                        OptionalAccess(state)
+                    }
                 }
             }
         }
