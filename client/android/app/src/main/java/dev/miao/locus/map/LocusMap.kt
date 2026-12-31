@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -89,7 +90,11 @@ private fun VisitLegend() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Box(Modifier.size(12.dp).background(Color(tones[count]), CircleShape))
+                Box(
+                    Modifier.size(12.dp)
+                        .background(Color(tones[count]), CircleShape)
+                        .border(1.dp, Color.Black.copy(alpha = 0.2f), CircleShape)
+                )
                 Text(
                     if (count == 100) "100+" else count.toString(),
                     style = MaterialTheme.typography.labelMedium,
@@ -159,7 +164,6 @@ class LocusMap(private val activity: Activity) {
     private var autoCenter = true
     private var failed = false
     private var loaded = false
-    private var trailJob: Job? = null
     private var markerJob: Job? = null
     private var styleJob: Job? = null
     private var lastViewport: Viewport? = null
@@ -272,16 +276,10 @@ class LocusMap(private val activity: Activity) {
         catalog.Dialogs()
     }
 
-    fun show(dots: List<Dot>, latest: Coordinates?) {
+    internal fun show(trail: Trail?, latest: Coordinates?) {
         canvas.latest = latest
+        canvas.trail = trail
         if (latest != null && autoCenter) center(latest)
-        trailJob?.cancel()
-        if (dots.isEmpty()) canvas.trail = null
-        else
-            trailJob = scope.launch {
-                canvas.trail = withContext(Dispatchers.Default) { Trail(dots) }
-                canvas.invalidate()
-            }
         canvas.invalidate()
     }
 

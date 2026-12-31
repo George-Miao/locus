@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
             if (kind == "delete") deletion(shapes) else change(listOf(edit(kind, shapes)))
         }
         setContent {
-            LocusTheme {
+            LocusTheme(darkBackdrop = true) {
                 BackHandler(enabled = editing) { map.cancelEdit() }
                 var controlsHeight by remember { mutableIntStateOf(0) }
                 map.Content(Modifier.fillMaxSize(), controlsHeight)
@@ -196,16 +196,18 @@ class MainActivity : ComponentActivity() {
                 loading = true
             }
             try {
-                val (time, points, latest) =
+                val (time, trail, latest) =
                     withContext(renderWorker) {
                         val local = History.db(this@MainActivity, id)
                         val result =
                             if (account) Sync.map(this@MainActivity, id, query)
                             else 0L to History.local(local, query.toString())
                         val latest = if (showLatest) History.latest(local) else null
-                        Triple(result.first, dots(result.second), latest)
+                        val points = dots(result.second)
+                        val trail = if (points.isEmpty()) null else Trail(points, area.zoom)
+                        Triple(result.first, trail, latest)
                     }
-                map.show(points, latest)
+                map.show(trail, latest)
                 if (account) status = listOfNotNull(label, timestamp(time)).joinToString("\n")
             } catch (e: CancellationException) {
                 throw e
@@ -216,7 +218,7 @@ class MainActivity : ComponentActivity() {
                     refresh()
                     return@launch
                 }
-                map.show(emptyList(), null)
+                map.show(null, null)
                 status = if (account) "Account unavailable" else "History unavailable"
                 message(e.message ?: "Unable to draw history")
             } finally {
@@ -352,7 +354,7 @@ class MainActivity : ComponentActivity() {
     private fun change(changes: List<JSONObject>) {
         background("Saving changes", { History.change(this, changes) }) {
             remote = false
-            map.show(emptyList(), null)
+            map.show(null, null)
             refresh()
             if (Profiles.identity(this, profile) != null)
                 message("Saved locally. Account sync pending.")
@@ -577,7 +579,7 @@ class MainActivity : ComponentActivity() {
         if (selected != profile) {
             panel = null
             map.cancelEdit()
-            map.show(emptyList(), null)
+            map.show(null, null)
             profile = selected
             remote = false
             period = null

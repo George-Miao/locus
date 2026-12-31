@@ -125,7 +125,10 @@ private val LocalAppearance = staticCompositionLocalOf<Appearance> { error("Miss
 internal val LocalDark = compositionLocalOf { false }
 
 @Composable
-internal fun ComponentActivity.LocusTheme(content: @Composable () -> Unit) {
+internal fun ComponentActivity.LocusTheme(
+    darkBackdrop: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val appearance = remember { Appearance(applicationContext) }
     val night =
         when (appearance.mode) {
@@ -133,9 +136,9 @@ internal fun ComponentActivity.LocusTheme(content: @Composable () -> Unit) {
             Mode.Dark -> true
             Mode.Bright -> false
         }
-    LaunchedEffect(night) {
+    LaunchedEffect(night, darkBackdrop) {
         val bars =
-            if (night) SystemBarStyle.dark(TRANSPARENT)
+            if (night || darkBackdrop) SystemBarStyle.dark(TRANSPARENT)
             else SystemBarStyle.light(TRANSPARENT, TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     }

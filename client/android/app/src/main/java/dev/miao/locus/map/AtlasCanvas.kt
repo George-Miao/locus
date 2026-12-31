@@ -8,7 +8,11 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.view.View
 import android.widget.Toast
+import androidx.collection.MutableIntList
+import androidx.collection.MutableLongIntMap
+import androidx.core.graphics.ColorUtils
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.atanh
 import kotlin.math.cos
@@ -22,6 +26,8 @@ import org.locus.bindings.Coordinates
 
 internal const val E7 = 1e7
 private const val LIMIT = 85.0511287798066
+private const val FINEST = 22
+private const val TURN = 3_600_000_000L
 
 private fun mercator(lat: Double) =
     0.5 - atanh(sin(Math.toRadians(lat.coerceIn(-LIMIT, LIMIT)))) / (2 * PI)
@@ -71,14 +77,19 @@ internal class AtlasCamera(val density: Float) {
     }
 
     fun viewport(): Viewport {
-        // A grid cell covers roughly 2 dp until we switch to actual positions at street level.
-        val grid = (zoom.roundToInt() + 7).coerceIn(0, 22)
-        val margin = 4 * density
+        // Keep the grid finer than the stroke. Include neighbors just outside the screen.
+        val grid = (zoom.roundToInt() + 8).coerceAtMost(FINEST)
+        val margin = maxOf(4 * density, (world / (1 shl grid) * 2).toFloat())
         if (width + 2 * margin >= world / 2) return Viewport(emptyList(), grid)
         val nw = point(-margin, -margin)
         val se = point(width + margin, height + margin)
-        val north = if (centerY * world <= height / 2 + margin) 900_000_000 else nw.latE7
-        val south = if ((1 - centerY) * world <= height / 2 + margin) -900_000_000 else se.latE7
+        val row = (TURN shr grid).toInt()
+        val north =
+            if (centerY * world <= height / 2 + margin) 900_000_000
+            else (nw.latE7 + row).coerceAtMost(900_000_000)
+        val south =
+            if ((1 - centerY) * world <= height / 2 + margin) -900_000_000
+            else (se.latE7 - row).coerceAtLeast(-900_000_000)
         return Viewport(
             listOf(
                 Coordinates(north, nw.lonE7),
@@ -105,54 +116,136 @@ private fun color(count: Int, mint: Int, gold: Int, coral: Int): Int {
 }
 
 private val daytime =
-    IntArray(101) { color(it, 0xff00775e.toInt(), 0xffa35c00.toInt(), 0xffc33046.toInt()) }
+    IntArray(101) { color(it, 0xff69ffd0.toInt(), 0xffffcd48.toInt(), 0xffff685f.toInt()) }
+        .apply { this[0] = 0xffbceaff.toInt() }
 private val nighttime =
-    IntArray(101) { color(it, 0xff94f5ce.toInt(), 0xffffcc66.toInt(), 0xffff8187.toInt()) }
+    IntArray(101) { color(it, 0xff73ffcf.toInt(), 0xffffd864.toInt(), 0xffff837e.toInt()) }
+        .apply { this[0] = 0xffa3dfff.toInt() }
 
 internal fun visitColors(night: Boolean) = if (night) nighttime else daytime
 
 private fun Dot.tone() = count.coerceIn(0L, 100L).toInt()
 
-// Project latitude once off the UI thread. Batch round points of the same color into
-// one draw call; higher counts win overlaps. Never clamp the count used for hit testing.
-internal class Trail(private val dots: List<Dot>) {
-    private val ys = DoubleArray(dots.size) { mercator(dots[it].latE7 / E7) }
+// Density is an unordered set, not a track. Join only touching cells, never successive
+// entries in the response. Raw fixes retain their exact positions and finest resolution.
+internal class Trail(private val dots: List<Dot>, zoom: Int) {
+    private val xs = DoubleArray(dots.size)
+    private val ys = DoubleArray(dots.size)
     private val offsets = IntArray(daytime.size + 1)
     private val positions = FloatArray(2 * dots.size)
-    private val cursor = IntArray(daytime.size)
+    private val slots = IntArray(dots.size)
+    private val links = arrayOfNulls<MutableIntList>(daytime.size)
+    private val segments: FloatArray
+    private val raw = dots.firstOrNull()?.count == 0L
 
     init {
         for (dot in dots) offsets[dot.tone() + 1] += 2
-        for (i in cursor.indices) offsets[i + 1] += offsets[i]
-    }
+        for (i in daytime.indices) offsets[i + 1] += offsets[i]
+        val cursor = offsets.copyOf()
+        val columns = 1L shl if (raw) FINEST else zoom
+        val cells = MutableLongIntMap(dots.size)
+        val degree = if (raw) null else ByteArray(dots.size)
 
-    fun project(camera: AtlasCamera) {
-        offsets.copyInto(cursor, endIndex = cursor.size)
+        fun join(a: Int, b: Int) {
+            if (b < 0) return
+            val tone = minOf(dots[a].tone(), dots[b].tone())
+            val batch = links[tone] ?: MutableIntList().also { links[tone] = it }
+            batch.add(slots[a])
+            batch.add(slots[b])
+            if (degree == null) return
+            val dx = wrap((dots[b].lonE7.toDouble() - dots[a].lonE7) / TURN) * 360
+            val dy = dots[b].latE7 - dots[a].latE7
+            xs[a] += dx
+            xs[b] -= dx
+            ys[a] += dy
+            ys[b] -= dy
+            degree[a]++
+            degree[b]++
+        }
+
         for (i in dots.indices) {
             val dot = dots[i]
             val tone = dot.tone()
-            val start = cursor[tone]
-            positions[start] = camera.x(dot.lonE7 / E7)
-            positions[start + 1] = camera.projectedY(ys[i])
+            slots[i] = cursor[tone]
             cursor[tone] += 2
+            val x = ((dot.lonE7 + TURN / 2) * columns / TURN) % columns
+            val y = (TURN / 4 - dot.latE7).coerceAtMost(TURN / 2 - 1) * columns / TURN
+            val prior = cells.put(y * columns + x, i, -1)
+            if (prior >= 0) join(prior, i)
+        }
+        // Visit each shared edge once. Diagonals are only needed across an empty corner.
+        cells.forEach { cell, i ->
+            val x = cell % columns
+            val east = if (x == columns - 1) cell + 1 - columns else cell + 1
+            val west = if (x == 0L) cell - 1 + columns else cell - 1
+            val right = cells.getOrDefault(east, -1)
+            val below = cells.getOrDefault(cell + columns, -1)
+            if (right >= 0) join(i, right)
+            if (below >= 0) join(i, below)
+            else {
+                if (right < 0) join(i, cells.getOrDefault(east + columns, -1))
+                if (west !in cells) join(i, cells.getOrDefault(west + columns, -1))
+            }
+        }
+        // A single 1:2:1 pass softens grid stairs. Pin endpoints, junctions and raw fixes.
+        for (i in dots.indices) {
+            val weight = if (degree != null && degree[i].toInt() == 2) 0.25 else 0.0
+            xs[i] = dots[i].lonE7 / E7 + xs[i] * weight
+            ys[i] = mercator((dots[i].latE7 + ys[i] * weight) / E7)
+        }
+        segments = FloatArray(minOf(8192, 2 * links.maxOf { it?.size ?: 0 }))
+    }
+
+    fun project(camera: AtlasCamera) {
+        for (i in dots.indices) {
+            val start = slots[i]
+            positions[start] = camera.x(xs[i])
+            positions[start + 1] = camera.projectedY(ys[i])
         }
     }
 
-    fun draw(canvas: Canvas, paint: Paint, colors: IntArray) {
+    private fun width(camera: AtlasCamera) =
+        if (raw) 2.7f * camera.density
+        else maxOf(2.4f * camera.density, (1.06 * camera.world / (1 shl FINEST)).toFloat())
+
+    fun draw(canvas: Canvas, camera: AtlasCamera, paint: Paint, colors: IntArray) {
+        paint.strokeWidth = width(camera)
+        val world = camera.world.toFloat()
         for (tone in colors.indices) {
             val size = offsets[tone + 1] - offsets[tone]
             if (size == 0) continue
             paint.color = colors[tone]
+            val batch = links[tone]
+            if (batch != null) {
+                var used = 0
+                for (index in 0 until batch.size step 2) {
+                    val a = batch[index]
+                    val b = batch[index + 1]
+                    val x = positions[a]
+                    var end = positions[b]
+                    if (abs(end - x) > world / 2) end += if (end < x) world else -world
+                    segments[used++] = x
+                    segments[used++] = positions[a + 1]
+                    segments[used++] = end
+                    segments[used++] = positions[b + 1]
+                    if (used == segments.size) {
+                        canvas.drawLines(segments, paint)
+                        used = 0
+                    }
+                }
+                if (used != 0) canvas.drawLines(segments, 0, used, paint)
+            }
+            // Keep isolated fixes and the higher-count end of a color transition visible.
             canvas.drawPoints(positions, offsets[tone], size, paint)
         }
     }
 
     fun nearest(camera: AtlasCamera, lat: Double, lon: Double): Dot? {
         val y = mercator(lat)
-        var best = (16 * camera.density / camera.world).pow(2)
+        var best = (maxOf(16 * camera.density, width(camera) / 2) / camera.world).pow(2)
         var found: Dot? = null
         for (i in dots.indices) {
-            val dx = wrap((dots[i].lonE7 / E7 - lon) / 360)
+            val dx = wrap((xs[i] - lon) / 360)
             val dy = ys[i] - y
             val distance = dx * dx + dy * dy
             if (distance < best || (distance == best && dots[i].count > (found?.count ?: -1))) {
@@ -170,7 +263,7 @@ internal class AtlasCanvas(context: Context, val camera: AtlasCamera) : View(con
     var latest: Coordinates? = null
     var current: Coordinates? = null
     var trail: Trail? = null
-    private val dots = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val marker = Paint(Paint.ANTI_ALIAS_FLAG)
     private val halo =
         RadialGradient(
@@ -204,28 +297,35 @@ internal class AtlasCanvas(context: Context, val camera: AtlasCamera) : View(con
         countToast = Toast.makeText(context, label, Toast.LENGTH_SHORT).also { it.show() }
     }
 
-    private fun radius(): Float {
-        if (google) {
-            val z = camera.zoom.roundToInt().coerceIn(2, 21)
-            return (0.75f + 0.15f * (z - 9).coerceIn(0, 8)) * 2.0.pow(camera.zoom - z).toFloat()
-        }
-        val z = (camera.zoom - 1).toFloat().coerceIn(1f, 19f)
-        return when {
-            z < 8 -> 0.7f + (z - 1) * 0.1f / 7
-            z < 14 -> 0.8f + (z - 8) * 0.35f / 6
-            else -> 1.15f + (z - 14) * 0.45f / 5
-        }
-    }
-
     override fun onDraw(canvas: Canvas) {
-        if (google) canvas.drawColor(if (night) 0x54102227 else 0x42f1f8f3)
-        dots.strokeWidth = 2 * camera.density * radius()
-        trail?.project(camera)
-        val copies = ((width + 18 * camera.density) / camera.world / 2).roundToInt()
-        for (copy in -copies..copies) {
-            canvas.save()
-            canvas.translate((copy * camera.world).toFloat(), 0f)
-            trail?.draw(canvas, dots, visitColors(night))
+        // Google can supply daylight tiles even with the dark scheme requested.
+        val fog =
+            when {
+                !night -> 0xe7071523.toInt()
+                google -> 0xec010f20.toInt()
+                else -> 0x61041525
+            }
+        val opacity =
+            when {
+                !night -> 148
+                google -> 176
+                else -> 214
+            }
+        val path = trail
+        if (path == null) {
+            canvas.drawColor(ColorUtils.setAlphaComponent(fog, Color.alpha(fog) * opacity / 255))
+        } else {
+            // Composite once so overlaps don't darken and roads show through the cleared area.
+            canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), opacity)
+            canvas.drawColor(fog)
+            path.project(camera)
+            val copies = ((width + 18 * camera.density) / camera.world / 2).roundToInt()
+            for (copy in -copies..copies) {
+                canvas.save()
+                canvas.translate((copy * camera.world).toFloat(), 0f)
+                path.draw(canvas, camera, stroke, visitColors(night))
+                canvas.restore()
+            }
             canvas.restore()
         }
         (current ?: latest)?.let { point ->
@@ -235,7 +335,8 @@ internal class AtlasCanvas(context: Context, val camera: AtlasCamera) : View(con
             marker.shader = if (google) halo else atlasHalo
             canvas.drawCircle(0f, 0f, 9 * camera.density, marker)
             marker.shader = null
-            marker.color = if (google) 0xff4291ff.toInt() else 0xff366c91.toInt()
+            canvas.drawCircle(0f, 0f, 7.5f * camera.density, marker)
+            marker.color = 0xff217aff.toInt()
             canvas.drawCircle(0f, 0f, 6 * camera.density, marker)
             canvas.restore()
         }
