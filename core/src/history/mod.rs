@@ -1,6 +1,7 @@
 //! Account history is a set of immutable edits plus sequenced uploads. Neither
 //! their arrival order nor the wall clocks of two editors resolve conflicts.
 
+mod coverage;
 mod layers;
 mod map;
 mod shape;
@@ -11,6 +12,7 @@ mod tests;
 
 use serde::{Deserialize, Serialize};
 
+pub use self::coverage::Coverage;
 pub use self::layers::visible_coverage;
 pub use self::map::render;
 pub use self::tracks::{redact, visible_runs};

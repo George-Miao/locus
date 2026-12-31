@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
-use super::{Coord, Edit, Error, shape};
-use crate::Fix;
+use super::{Coord, Coverage, Edit, Error, shape};
 use crate::density::{Cell, MAX_ZOOM, grid};
 use crate::sync::{Origin, Stream};
+use crate::{Fix, Polygon};
 
 /// Only imports have an origin here: removal applies to every piece of that
 /// import, even pieces received after the removal, but never to a second copy.
@@ -62,6 +62,7 @@ impl Layers {
         rules: &Rules<'_>,
         undated: bool,
         streams: &HashSet<Stream>,
+        indexed: Option<(&Coverage, u8, Option<&Polygon>)>,
     ) -> Result<Self, Error> {
         let mut undone = HashSet::new();
         for edit in edits {
@@ -73,9 +74,10 @@ impl Layers {
             }
         }
         let additions = undated
-            && edits
-                .iter()
-                .any(|e| !e.shapes.is_empty() && matches!(e.kind.as_str(), "paint" | "import"));
+            && (indexed.is_some()
+                || edits.iter().any(|e| {
+                    !e.shapes.is_empty() && matches!(e.kind.as_str(), "paint" | "import")
+                }));
         let mut layers = Self::default();
         let mut barriers = Vec::new();
         for edit in edits {
@@ -128,6 +130,16 @@ impl Layers {
             }
             layers.undated.extend(cells);
         }
+        if let Some((index, zoom, viewport)) = indexed {
+            index.extend(
+                &mut layers.undated,
+                rules,
+                streams,
+                &barriers,
+                zoom,
+                viewport,
+            );
+        }
         Ok(layers)
     }
 
@@ -168,6 +180,6 @@ pub(super) fn centers(cells: HashSet<Cell>) -> Vec<Coord> {
 pub fn visible_coverage(edits: &[Edit]) -> Result<Vec<Coord>, Error> {
     let rules = Rules::new(edits)?;
     Ok(centers(
-        Layers::new(edits, &rules, true, &HashSet::new())?.undated,
+        Layers::new(edits, &rules, true, &HashSet::new(), None)?.undated,
     ))
 }

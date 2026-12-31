@@ -221,6 +221,83 @@ fn import_removal_is_scoped_by_both_stream_and_import_even_for_delayed_frames() 
 }
 
 #[test]
+fn indexed_imports_match_strokes_across_tile_edges_masks_and_viewports() {
+    let a = Origin {
+        import: Some(1),
+        ..PHONE
+    };
+    let b = Origin {
+        import: Some(2),
+        ..WATCH
+    };
+    let erase = edit(1, "erase", vec![line(&[p(254, 0), p(256, 0)])]);
+    let delete = edit(2, "delete", vec![line(&[p(257, 0)])]);
+    let mut remove = import(3, b, vec![]);
+    remove.kind = "remove".into();
+    let mut fresh = import(4, a, vec![line(&[p(254, 0)])]);
+    fresh.seen.push(erase.id.clone());
+    let imports = [
+        import(
+            5,
+            a,
+            vec![line(&[p(258, 0), p(254, 0)]), line(&[p(258, 0)])],
+        ),
+        fresh,
+        import(6, b, vec![line(&[p(255, 0), p(260, 2)])]),
+    ];
+    let mut coverage = Coverage::default();
+    for edit in &imports {
+        coverage.add(edit).unwrap();
+    }
+    let frames = [PHONE.seal(0, &[fix(99, 258)]).unwrap()];
+    let masks = [
+        erase.clone(),
+        delete,
+        remove,
+        undo(7, &erase),
+        edit(8, "delete", vec![]),
+    ];
+    for n in 0..=masks.len() {
+        let edits = &masks[..n];
+        let wire: Vec<_> = imports.iter().chain(edits).cloned().collect();
+        for query in [
+            Query::default(),
+            Query {
+                zoom: 14,
+                ..street()
+            },
+            Query {
+                zoom: 18,
+                ..street()
+            },
+            Query {
+                streams: vec!["11".repeat(16)],
+                ..street()
+            },
+            Query {
+                vertices: vec![p(255, 0), p(257, 0), p(257, 2), p(255, 2)],
+                ..street()
+            },
+            Query {
+                start: Some(1),
+                ..street()
+            },
+            Query {
+                raw: true,
+                ..street()
+            },
+            street(),
+        ] {
+            assert_eq!(
+                coverage.render(&query, edits, &frames).unwrap(),
+                render(&query, &wire, &frames).unwrap(),
+                "{n} masks, {query:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn causality_not_clocks_or_delivery_order_decides_paint_and_undo() {
     let mut old = edit(1, "paint", vec![line(&[p(0, 0), p(2, 0)])]);
     old.at = i64::MAX;

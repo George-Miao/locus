@@ -123,7 +123,7 @@ pub(super) fn runs<'a>(
 pub fn visible_runs(frame: &[u8], edits: &[Edit]) -> Result<Vec<Vec<Fix>>, Error> {
     let uploads = [Upload::parse(frame)?];
     let rules = Rules::new(edits)?;
-    let layers = Layers::new(edits, &rules, false, &HashSet::new())?;
+    let layers = Layers::new(edits, &rules, false, &HashSet::new(), None)?;
     Ok(runs(&uploads, &rules, Some(&layers))
         .iter()
         .map(|run| run.fixes().collect())

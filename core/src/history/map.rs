@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
+use super::coverage::{Coverage, parent};
 use super::layers::{Layers, Rules};
 use super::{Dot, Edit, Error, Query, stream, tracks};
 use crate::density::{self, Cell, MAX_ZOOM, Observation, State};
@@ -24,15 +25,6 @@ fn uploads<'a>(frames: &'a [Vec<u8>], streams: &HashSet<Stream>) -> Result<Vec<U
         return Err(Error::Overlap);
     }
     Ok(uploads)
-}
-
-fn aggregate(cell: Cell, zoom: u8) -> Cell {
-    let shift = cell.zoom - zoom;
-    Cell {
-        zoom,
-        x: cell.x >> shift,
-        y: cell.y >> shift,
-    }
 }
 
 #[derive(Default)]
@@ -66,7 +58,7 @@ impl Map<'_> {
             if layers.has_erasures() && layers.hidden(cell, span.time_ms) {
                 return;
             }
-            let cell = aggregate(cell, zoom);
+            let cell = parent(cell, zoom);
             if previous.replace(cell) != Some(cell) {
                 self.cells.entry(cell).or_default().state.record(&span);
             }
@@ -107,10 +99,7 @@ impl Map<'_> {
 
     fn dots(mut self, undated: HashSet<Cell>) -> Vec<Dot> {
         for cell in undated {
-            let bucket = self
-                .cells
-                .entry(aggregate(cell, self.query.zoom))
-                .or_default();
+            let bucket = self.cells.entry(parent(cell, self.query.zoom)).or_default();
             bucket.state.count = bucket.state.count.max(1);
         }
         let mut dots = Vec::with_capacity(self.positions.len());
@@ -145,6 +134,27 @@ impl Map<'_> {
 /// outside the viewport. Apply time filters to occupied intervals, not just
 /// arrivals. Raw mode preserves every surviving fix, including poor samples.
 pub fn render(query: &Query, edits: &[Edit], frames: &[Vec<u8>]) -> Result<Vec<Dot>, Error> {
+    snapshot(query, edits, frames, None)
+}
+
+impl Coverage {
+    /// Render indexed imports with the current masks, manual edits and tracks.
+    pub fn render(
+        &self,
+        query: &Query,
+        edits: &[Edit],
+        frames: &[Vec<u8>],
+    ) -> Result<Vec<Dot>, Error> {
+        snapshot(query, edits, frames, Some(self))
+    }
+}
+
+fn snapshot(
+    query: &Query,
+    edits: &[Edit],
+    frames: &[Vec<u8>],
+    coverage: Option<&Coverage>,
+) -> Result<Vec<Dot>, Error> {
     let viewport = query.viewport()?;
     let streams = query.streams.iter().filter_map(|id| stream(id)).collect();
     let rules = Rules::new(edits)?;
@@ -168,7 +178,8 @@ pub fn render(query: &Query, edits: &[Edit], frames: &[Vec<u8>]) -> Result<Vec<D
         return Ok(dots);
     }
     let undated = query.start.is_none() && query.end.is_none();
-    let layers = Layers::new(edits, &rules, undated, &streams)?;
+    let indexed = coverage.map(|index| (index, query.zoom, viewport.as_ref()));
+    let layers = Layers::new(edits, &rules, undated, &streams, indexed)?;
     let runs = tracks::runs(&uploads, &rules, None);
     let mut map = Map {
         query,

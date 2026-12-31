@@ -9,7 +9,7 @@ const WIDTH: i64 = 1 << MAX_ZOOM;
 const STEP: f64 = TURN as f64 / WIDTH as f64;
 const METERS: f64 = 40_030_230.0 / WIDTH as f64;
 const MAX_POINTS: usize = 65_536;
-const MAX_CELLS: usize = 262_144;
+pub(super) const MAX_CELLS: usize = 262_144;
 const MAX_STEPS: u64 = 4_194_304;
 
 // Fractional finest-grid coordinates. Unwrap each stroke segment along the
