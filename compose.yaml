@@ -1,0 +1,58 @@
+services:
+  postgres:
+    build:
+      context: ./server
+      dockerfile: postgres.Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: locus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a PostgreSQL administrator password}
+      LOCUS_DB_PASSWORD: ${PGPASSWORD:?Set a separate Locus database password}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - data:/var/lib/postgresql
+    networks: [storage]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, locus]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: locus
+      PGDATABASE: locus
+      PGPASSWORD: ${PGPASSWORD:?Set a separate Locus database password}
+      LOCUS_ISSUER: ${LOCUS_ISSUER:?Set the HTTPS OIDC issuer}
+      LOCUS_CLIENT_ID: ${LOCUS_CLIENT_ID:?Set the public Android OIDC client ID}
+      LOCUS_AUDIENCE: ${LOCUS_AUDIENCE:?Set the distinct access token API audience}
+      LOCUS_LISTEN: 0.0.0.0:8443
+      LOCUS_TRUST_PROXY: ${LOCUS_TRUST_PROXY:-false}
+      SSL_CERT_FILE: ${LOCUS_ISSUER_CA:-/etc/ssl/certs/ca-certificates.crt}
+    ports:
+      - "${LOCUS_PUBLISH:-127.0.0.1:8443}:8443"
+    volumes:
+      - ${LOCUS_TLS_DIR:-./tls}:/tls:ro
+    networks: [default, storage]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      # Docker blocks io_uring by default. Supply a local seccomp profile
+      # permitting io_uring_{setup,enter,register} for tighter isolation.
+      - seccomp=${LOCUS_SECCOMP:-unconfined}
+
+networks:
+  storage:
+    internal: true
+
+volumes:
+  data:

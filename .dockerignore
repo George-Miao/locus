@@ -1,0 +1,9 @@
+**
+!Cargo.toml
+!Cargo.lock
+!core/Cargo.toml
+!core/src/**
+!server/Cargo.toml
+!server/src/**
+!client/android/bindings/Cargo.toml
+!client/android/bindings/src/**

@@ -1,0 +1,15 @@
+[package]
+name = "locus-android"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+locus-core.workspace = true
+hex = "0.4"
+serde_json = "1"
+thiserror.workspace = true
+uniffi.workspace = true

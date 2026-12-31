@@ -1,0 +1,12 @@
+[workspace]
+members = ["core", "server", "client/android/bindings"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+locus-core = { path = "core" }
+thiserror = "2"
+uniffi = { version = "=0.33.0", default-features = false, features = ["macro-scaffolding"] }
