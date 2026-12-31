@@ -1,0 +1,58 @@
+{
+  "version": 8,
+  "name": "Locus offline atlas",
+  "glyphs": "asset://atlas/fonts/{fontstack}/{range}.pbf",
+  "sources": {
+    "atlas": {"type": "vector", "url": "pmtiles://asset://atlas/earth.pmtiles"}
+  },
+  "layers": [
+    {"id": "water", "type": "background", "paint": {"background-color": "@water"}},
+    {
+      "id": "land", "type": "fill", "source": "atlas", "source-layer": "land",
+      "paint": {"fill-color": ["interpolate", ["linear"], ["zoom"], 5, "@land", 12, "@ground"], "fill-outline-color": "@coast"}
+    },
+    {
+      "id": "rivers", "type": "line", "source": "atlas", "source-layer": "river",
+      "paint": {"line-color": "@river", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.5, 9, 1.2]}
+    },
+    {
+      "id": "highways", "type": "line", "source": "atlas", "source-layer": "road",
+      "layout": {"line-join": "round"},
+      "paint": {"line-color": "@highway", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.45, 10, 1.1]}
+    },
+    {
+      "id": "region-boundary", "type": "line", "source": "atlas", "source-layer": "boundary",
+      "paint": {"line-color": "@boundary", "line-width": 0.8, "line-dasharray": [3, 2]}
+    },
+    {
+      "id": "city-point", "type": "circle", "source": "atlas", "source-layer": "city",
+      "paint": {"circle-color": "@point", "circle-radius": 1.5}
+    },
+    {
+      "id": "city-label", "type": "symbol", "source": "atlas", "source-layer": "city",
+      "layout": {
+        "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "symbol-sort-key": ["get", "rank"],
+        "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.4,
+        "text-size": ["interpolate", ["linear"], ["zoom"], 3, 10, 8, 12, 13, 14], "text-padding": 3
+      },
+      "paint": {"text-color": "@city", "text-halo-color": "@halo", "text-halo-width": 0.8}
+    },
+    {
+      "id": "region-label", "type": "symbol", "source": "atlas", "source-layer": "region", "maxzoom": 9,
+      "layout": {
+        "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "symbol-sort-key": ["get", "rank"],
+        "text-transform": "uppercase", "text-letter-spacing": 0.09, "text-size": 11, "text-padding": 5
+      },
+      "paint": {"text-color": "@region", "text-halo-color": "@halo", "text-halo-width": 0.7}
+    },
+    {
+      "id": "country-label", "type": "symbol", "source": "atlas", "source-layer": "country", "maxzoom": 7,
+      "layout": {
+        "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "symbol-sort-key": ["get", "rank"],
+        "text-transform": "uppercase", "text-letter-spacing": 0.1, "text-size": ["interpolate", ["linear"], ["zoom"], 0, 10, 5, 14],
+        "text-padding": 5
+      },
+      "paint": {"text-color": "@country", "text-halo-color": "@halo", "text-halo-width": 0.8}
+    }
+  ]
+}

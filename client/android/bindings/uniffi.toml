@@ -1,0 +1,4 @@
+[bindings.kotlin]
+package_name = "org.locus.bindings"
+android = true
+generate_immutable_records = true

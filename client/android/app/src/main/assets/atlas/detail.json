@@ -1,0 +1,24 @@
+[
+  {"id":"land", "type":"fill", "source-layer":"coverage", "paint":{"fill-color":"@ground", "fill-antialias":false}},
+  {"id":"parks", "type":"fill", "source-layer":"land", "paint":{"fill-color":"@park", "fill-opacity":0.55}},
+  {"id":"ocean", "type":"fill", "source-layer":"ocean", "paint":{"fill-color":"@water", "fill-antialias":false}},
+  {"id":"water", "type":"fill", "source-layer":"water_polygons", "paint":{"fill-color":"@water", "fill-antialias":false}},
+  {"id":"rivers", "type":"line", "source-layer":"water_lines", "paint":{"line-color":"@water", "line-width":1.2}},
+  {"id":"buildings", "type":"fill", "source-layer":"buildings", "minzoom":13, "paint":{"fill-color":"@building"}},
+  {
+    "id":"roads", "type":"line", "source-layer":"streets", "layout":{"line-cap":"round", "line-join":"round"},
+    "paint":{"line-color":"@street", "line-width":["interpolate",["linear"],["zoom"],6,0.6,11,1.1,14,2,18,5]}
+  },
+  {
+    "id":"street-names", "type":"symbol", "source-layer":"street_labels", "minzoom":12,
+    "layout":{"symbol-placement":"line", "symbol-spacing":300, "text-field":["coalesce",["get","name_en"],["get","name:en"],["get","name"],""],
+      "text-font":["Noto Sans Regular"], "text-size":["interpolate",["linear"],["zoom"],10,10,16,12]},
+    "paint":{"text-color":"@streetname", "text-halo-color":"@halo", "text-halo-width":0.7}
+  },
+  {
+    "id":"towns", "type":"symbol", "source-layer":"place_labels", "minzoom":9,
+    "layout":{"text-field":["coalesce",["get","name_en"],["get","name:en"],["get","name"],""],
+      "text-font":["Noto Sans Regular"], "text-size":13, "text-padding":6},
+    "paint":{"text-color":"@city", "text-halo-color":"@halo", "text-halo-width":0.8}
+  }
+]

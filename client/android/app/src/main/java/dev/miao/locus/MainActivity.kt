@@ -1,0 +1,595 @@
+package dev.miao.locus
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
+import org.json.JSONObject
+import org.locus.bindings.Coordinates
+import org.locus.bindings.previewShapes
+
+class MainActivity : ComponentActivity() {
+    private lateinit var map: LocusMap
+    private var status by mutableStateOf("All time")
+    private var recordingActive by mutableStateOf(false)
+    private var editing by mutableStateOf(false)
+    private var panel by mutableStateOf<Panel?>(null)
+    private var profile = ""
+    private var remote by mutableStateOf(false)
+    private var raw = false
+    private var period: Period? = null
+    private var viewport: Viewport? = null
+    private var rendering: Job? = null
+    private var last: Coordinates? = null
+    private var pickerProfile: String? = null
+    private val db
+        get() = History.db(this, profile)
+
+    private val localDate =
+        DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm").withZone(ZoneId.systemDefault())
+
+    private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pickerProfile = savedInstanceState?.getString("picker")
+        map = LocusMap(this)
+        profile = Profiles.current(this)
+        map.onEditing = { editing = it }
+        map.onViewport = {
+            viewport = it
+            refresh()
+        }
+        map.preview = { previewShapes(it.shapes().toString()) }
+        map.onSave = { kind, shapes ->
+            if (kind == "delete") deletion(shapes) else change(listOf(edit(kind, shapes)))
+        }
+        setContent {
+            LocusTheme {
+                BackHandler(enabled = editing) { map.cancelEdit() }
+                var controlsHeight by remember { mutableIntStateOf(0) }
+                map.Content(Modifier.fillMaxSize(), controlsHeight)
+                if (!editing) {
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        MapControls(
+                            remote = remote,
+                            status = status,
+                            recording = recordingActive,
+                            onHeight = { controlsHeight = it },
+                            onSource = ::selectSource,
+                            onFilter = ::filters,
+                            onLayers = map::layers,
+                            onRecord = ::recording,
+                            onLocate = {
+                                last?.let(map::center) ?: message("No recorded position yet")
+                            },
+                            onEdit = map::edit,
+                            onMore = ::menu,
+                        )
+                    }
+                }
+                panel?.let { PanelContent(it) { panel = null } }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    History.updated.collectLatest { id ->
+                        if (id == profile) {
+                            delay(120)
+                            recordingLabel()
+                            if (!remote) refresh()
+                        }
+                    }
+                }
+                Sync.completed.collect { id ->
+                    if (id == profile) refresh()
+                }
+            }
+        }
+    }
+
+    private fun refresh() {
+        val area = viewport ?: return
+        val id = profile
+        val account = remote
+        val query = area.query(period, raw)
+        rendering?.cancel()
+        val label = if (raw) "Raw fixes" else if (period == null) "All time" else "Date range"
+        status = label
+        rendering = lifecycleScope.launch {
+            try {
+                val (time, points, latest) =
+                    withContext(Dispatchers.IO) {
+                        val local = History.db(this@MainActivity, id)
+                        val result =
+                            if (account) Sync.map(this@MainActivity, id, query)
+                            else 0L to History.local(local, query.toString())
+                        Triple(result.first, dots(result.second), History.latest(local))
+                    }
+                last = latest
+                map.show(points, latest.takeIf { period == null && !account })
+                if (account) status = "$label\n${localDate.format(Date(time).toInstant())}"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (account && e is java.io.IOException && e !is Rejected) {
+                    remote = false
+                    message("No account snapshot for this area. Showing this device.")
+                    refresh()
+                    return@launch
+                }
+                map.show(emptyList(), null)
+                status = if (account) "Account unavailable" else "History unavailable"
+                message(e.message ?: "Unable to draw history")
+            }
+        }
+    }
+
+    private fun recordingLabel() {
+        recordingActive = Recorder.running(this)
+    }
+
+    private fun recording() {
+        if (!Recorder.running(this)) Recorder.start(this)
+        else
+            sheet(
+                "Recording",
+                listOf(
+                    "Pause" to
+                        {
+                            Recorder.pause(this)
+                            recordingLabel()
+                        },
+                    "Stop recording" to
+                        {
+                            Recorder.stop(this)
+                            recordingLabel()
+                        },
+                ),
+            )
+    }
+
+    private fun sheet(title: String, items: List<Pair<String, () -> Unit>>) {
+        panel = Panel.Actions(title, items)
+    }
+
+    private fun confirm(title: String, explanation: String, positive: String, action: () -> Unit) {
+        panel = Panel.Confirmation(title, explanation, positive, action)
+    }
+
+    private fun <T> background(work: () -> T, done: (T) -> Unit) {
+        lifecycleScope.launch {
+            try {
+                done(withContext(Dispatchers.IO) { work() })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message(e.message ?: "Operation failed")
+            }
+        }
+    }
+
+    private fun menu() {
+        panel =
+            Panel.Menu(
+                listOf(
+                    MenuItem(Glyph.Tune, "Recording settings") { Recorder.settings(this) },
+                    MenuItem(Glyph.Calendar, "Time range and raw history", ::filters),
+                    MenuItem(Glyph.Undo, "Undo edits and imports", ::undo),
+                    MenuItem(Glyph.Files, "Import, export and backup", ::files),
+                    MenuItem(Glyph.Account, "Accounts and sync", ::accounts),
+                    MenuItem(Glyph.Trash, "Permanently delete a time range") {
+                        chooseDates { confirmDelete(emptyList(), it) }
+                    },
+                )
+            )
+    }
+
+    private fun selectSource() {
+        if (!Login.signedIn(this, profile)) {
+            accounts()
+            return
+        }
+        sheet(
+            "History",
+            listOf(
+                "This device" to
+                    {
+                        remote = false
+                        refresh()
+                    },
+                "Account snapshot" to
+                    {
+                        remote = true
+                        refresh()
+                    },
+                "Sync now" to { synchronize() },
+            ),
+        )
+    }
+
+    private fun filters() =
+        sheet(
+            "History",
+            listOf(
+                "All time" to
+                    {
+                        period = null
+                        refresh()
+                    },
+                "Select dates" to
+                    {
+                        chooseDates {
+                            period = it
+                            refresh()
+                        }
+                    },
+                (if (raw) "Show visit density" else "Show raw fixes") to
+                    {
+                        raw = !raw
+                        refresh()
+                    },
+            ),
+        )
+
+    private fun chooseDates(done: (Period) -> Unit) {
+        panel = Panel.Dates(done)
+    }
+
+    private fun deletion(shapes: List<Shape>) =
+        sheet(
+            "Delete inside the selected area",
+            listOf(
+                "All history through now" to { confirmDelete(shapes, null) },
+                "Select dates" to { chooseDates { confirmDelete(shapes, it) } },
+            ),
+        )
+
+    private fun confirmDelete(shapes: List<Shape>, range: Period?) {
+        val area = if (shapes.isEmpty()) "everywhere" else "inside the selection"
+        val dates =
+            range?.let { "from ${Date(it.start)} through ${Date(it.end - 1)}" }
+                ?: "through now, including undated coverage"
+        confirm(
+            "Permanently delete history?",
+            "Deletes recordings $area $dates across all devices. Offline devices update when they reconnect. Older backups cannot restore the deleted history.",
+            "Delete",
+        ) {
+            change(listOf(edit("delete", shapes, range)))
+        }
+    }
+
+    private fun change(changes: List<JSONObject>) {
+        background({ History.change(this, changes) }) {
+            remote = false
+            map.show(emptyList(), null)
+            refresh()
+            if (Profiles.identity(this, profile) != null)
+                message("Saved locally. Account sync pending.")
+        }
+    }
+
+    private fun undo() {
+        background({ History.edits(db) }) { edits ->
+            val undone =
+                edits.mapNotNull { it.optString("target").takeIf(String::isNotEmpty) }.toSet()
+            val removed =
+                edits
+                    .filter { it.getString("kind") == "remove" }
+                    .map { it.getLong("import") }
+                    .toSet()
+            val items = mutableListOf<Pair<String, () -> Unit>>()
+            for (e in edits.asReversed()) {
+                val kind = e.getString("kind")
+                if (kind !in listOf("paint", "erase") || e.getString("id") in undone) continue
+                items.add(
+                    "Undo $kind · ${Date(e.getLong("at"))}" to
+                        {
+                            change(listOf(edit("undo").put("target", e.getString("id"))))
+                        }
+                )
+            }
+            edits
+                .filter { it.getString("kind") == "import" }
+                .groupBy { it.getLong("import") }
+                .forEach { (id, group) ->
+                    if (id !in removed)
+                        items.add(
+                            "Remove import · ${Date(group.first().getLong("at"))}" to
+                                {
+                                    confirm(
+                                        "Remove this import?",
+                                        "This removes only this import, across all devices.",
+                                        "Remove",
+                                    ) {
+                                        change(
+                                            group
+                                                .map { it.getString("stream") }
+                                                .distinct()
+                                                .map {
+                                                    edit("remove")
+                                                        .put("stream", it)
+                                                        .put("import", id)
+                                                }
+                                        )
+                                    }
+                                }
+                        )
+                }
+            if (items.isEmpty()) message("No edits or imports to undo")
+            else sheet("Edits and imports", items)
+        }
+    }
+
+    private fun synchronize() {
+        val id = profile
+        message("Syncing history")
+        background({ Sync.run(this, id) }) { message("Sync complete") }
+    }
+
+    private fun accounts() {
+        val identity = Profiles.identity(this, profile)
+        val choices = mutableListOf<Pair<String, () -> Unit>>()
+        if (Login.signedIn(this, profile)) {
+            choices.add("Sync now" to { synchronize() })
+            choices.add("Sync preferences" to { preferences() })
+            choices.add(
+                "Sign out and keep local history" to
+                    {
+                        background({ Login.signOut(this, profile) }) {
+                            remote = false
+                            refresh()
+                        }
+                    }
+            )
+        }
+        if (identity != null && !Login.signedIn(this, profile)) {
+            choices.add(
+                "Remove profile from this phone" to
+                    {
+                        if (Recorder.running(this))
+                            message("Stop recording before removing a profile")
+                        else
+                            confirm(
+                                "Remove $identity?",
+                                "This permanently removes local history and unsynced changes. Server history is not deleted.",
+                                "Remove",
+                            ) {
+                                val id = profile
+                                rendering?.cancel()
+                                Recorder.end(
+                                    this,
+                                    completed = {
+                                        runOnUiThread {
+                                            background({ Profiles.remove(this, id) }) {
+                                                updateProfile()
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                    }
+            )
+        }
+        choices.add(
+            "Connect to a server" to
+                {
+                    panel = Panel.Server(identity?.server ?: "https://") { Login.start(this, it) }
+                }
+        )
+        for (id in Profiles.list(this) - profile) choices.add(
+            "Switch to ${Profiles.identity(this,id)}" to
+                {
+                    background({ Profiles.switch(this, id) }) { updateProfile() }
+                }
+        )
+        val prefs = Sync.prefs(this, profile)
+        val sync =
+            prefs
+                .getLong("last", 0L)
+                .takeIf { it > 0 }
+                ?.let { "\nLast sync: ${Date(it)}" }
+                .orEmpty()
+        val error = prefs.getString("error", null)?.let { "\n$it" }.orEmpty()
+        sheet((identity?.toString() ?: "Standalone") + sync + error, choices)
+    }
+
+    private fun preferences() {
+        val prefs = Sync.prefs(this, profile)
+        panel =
+            Panel.SyncSettings(
+                prefs.getBoolean("wifi", true),
+                prefs.getBoolean("charging", false),
+                prefs.getLong("minutes", 60L),
+            ) { wifi, charging, minutes ->
+                prefs
+                    .edit()
+                    .putBoolean("wifi", wifi)
+                    .putBoolean("charging", charging)
+                    .putLong("minutes", minutes)
+                    .apply()
+                Sync.schedule(this, profile)
+            }
+    }
+
+    private fun files() {
+        val items =
+            mutableListOf<Pair<String, () -> Unit>>(
+                "Import GPX, KML or Fog of World" to { pick(IMPORT) },
+                "Import Fog of World Sync folder" to { pick(FOLDER) },
+                "Restore Locus backup" to { pick(RESTORE) },
+                "Export device history as GPX" to { export(GPX) },
+                "Back up this device" to { export(LOCAL) },
+            )
+        if (Login.signedIn(this, profile))
+            items.add("Back up complete account" to { export(ACCOUNT) })
+        sheet("History files", items)
+    }
+
+    private fun export(code: Int) =
+        confirm(
+            "Export location history?",
+            "This file is not encrypted. Anyone with the file can read your history, including recordings hidden by the eraser.",
+            "Choose file",
+        ) {
+            pick(code)
+        }
+
+    private fun pick(code: Int) {
+        val intent =
+            when (code) {
+                FOLDER -> Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                IMPORT,
+                RESTORE ->
+                    Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .setType("*/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                else ->
+                    Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .setType(
+                            if (code == GPX) "application/gpx+xml" else "application/octet-stream"
+                        )
+                        .putExtra(
+                            Intent.EXTRA_TITLE,
+                            "Locus-${LocalDate.now()}." + if (code == GPX) "gpx" else "locus",
+                        )
+            }
+        pickerProfile = profile
+        startActivityForResult(intent, code)
+    }
+
+    private fun transfer(uri: Uri, code: Int, foreign: Boolean = false) {
+        val id = profile
+        lifecycleScope.launch {
+            try {
+                val result =
+                    withContext(Dispatchers.IO) {
+                        when (code) {
+                            IMPORT,
+                            FOLDER -> Archive.importFile(this@MainActivity, id, uri)
+                            RESTORE -> {
+                                requireNotNull(contentResolver.openInputStream(uri)).use {
+                                    Archive.restore(this@MainActivity, id, it, foreign)
+                                }
+                            }
+                            else -> {
+                                requireNotNull(contentResolver.openOutputStream(uri, "wt")).use {
+                                    if (code == GPX)
+                                        Archive.gpx(History.db(this@MainActivity, id), it)
+                                    else Archive.write(this@MainActivity, id, it, code == ACCOUNT)
+                                }
+                                "Export complete"
+                            }
+                        }
+                    }
+                message(result)
+                refresh()
+            } catch (_: Archive.DifferentAccount) {
+                confirm(
+                    "Import from another account?",
+                    "Only visible history will be imported. It will be uploaded if this profile is linked. No credentials or deletion rules transfer.",
+                    "Import",
+                ) {
+                    transfer(uri, code, true)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message(e.message ?: "File operation failed")
+            }
+        }
+    }
+
+    private fun updateProfile() {
+        val selected = Profiles.current(this)
+        if (selected != profile) {
+            panel = null
+            map.cancelEdit()
+            map.show(emptyList(), null)
+            last = null
+            profile = selected
+            remote = false
+            period = null
+            raw = false
+        }
+        Sync.schedule(this, profile)
+        refresh()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("picker", pickerProfile)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (map.onActivityResult(requestCode, resultCode, data) || resultCode != RESULT_OK) return
+        if (requestCode == Login.REQUEST) updateProfile()
+        else if (requestCode in IMPORT..ACCOUNT && pickerProfile == Profiles.current(this))
+            data?.data?.let { transfer(it, requestCode) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        map.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        map.onResume()
+        recordingLabel()
+        updateProfile()
+    }
+
+    override fun onPause() {
+        map.onPause()
+        super.onPause()
+    }
+
+    override fun onStop() {
+        rendering?.cancel()
+        map.onStop()
+        super.onStop()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        map.onLowMemory()
+    }
+
+    override fun onDestroy() {
+        map.onDestroy()
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val IMPORT = 130
+        const val FOLDER = 131
+        const val RESTORE = 132
+        const val GPX = 133
+        const val LOCAL = 134
+        const val ACCOUNT = 135
+    }
+}
