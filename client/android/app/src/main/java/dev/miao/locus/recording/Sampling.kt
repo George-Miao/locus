@@ -13,9 +13,12 @@ private fun Float.milli(): UInt? =
         (this * 1000.0).roundToLong().toUInt()
     } else null
 
+internal fun Location.coordinates() =
+    Coordinates((latitude * 1e7).roundToInt(), (longitude * 1e7).roundToInt())
+
 internal fun Location.fix(): Fix =
     Fix(
-        point = Coordinates((latitude * 1e7).roundToInt(), (longitude * 1e7).roundToInt()),
+        point = coordinates(),
         timeMs = time,
         provider =
             when (provider) {

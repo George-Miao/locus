@@ -44,6 +44,7 @@ internal fun BoxScope.MapControls(
     remote: Boolean,
     status: String?,
     recording: Boolean,
+    locating: Boolean,
     loading: Boolean,
     onHeight: (Int) -> Unit,
     onSource: () -> Unit,
@@ -135,7 +136,17 @@ internal fun BoxScope.MapControls(
                             }
                         }
                     }
-                    IconAction(Glyph.Locate, "Locate", onClick = onLocate)
+                    if (locating) {
+                        val cancel = "Cancel GPS search"
+                        Hint(cancel) {
+                            IconButton(onClick = onLocate) {
+                                CircularProgressIndicator(
+                                    Modifier.size(22.dp).semantics { contentDescription = cancel },
+                                    strokeWidth = 2.dp,
+                                )
+                            }
+                        }
+                    } else IconAction(Glyph.Locate, "Locate", onClick = onLocate)
                     IconAction(Glyph.More, "More", onClick = onMore)
                 }
                 if (loading)

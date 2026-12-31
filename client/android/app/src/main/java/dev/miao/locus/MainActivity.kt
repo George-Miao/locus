@@ -1,12 +1,17 @@
 package dev.miao.locus
 
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
+import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.content.Intent
 import android.content.SharedPreferences
+import android.location.LocationManager
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -29,7 +35,6 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import org.json.JSONObject
-import org.locus.bindings.Coordinates
 import org.locus.bindings.previewShapes
 
 class MainActivity : ComponentActivity() {
@@ -51,7 +56,12 @@ class MainActivity : ComponentActivity() {
     private var viewport: Viewport? = null
     private var rendering: Job? = null
     private val renderWorker = Dispatchers.IO.limitedParallelism(1)
-    private var last: Coordinates? = null
+    private var locating by mutableStateOf<CancellationSignal?>(null)
+    private val locationPermission =
+        registerForActivityResult(RequestMultiplePermissions()) { permissions ->
+            if (permissions[ACCESS_FINE_LOCATION] == true) locate()
+            else message("Allow precise location to use GPS.")
+        }
     private var pickerProfile: String? = null
     private val db
         get() = History.db(this, profile)
@@ -63,12 +73,51 @@ class MainActivity : ComponentActivity() {
 
     private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
+    private fun cancelLocate() {
+        locating?.cancel()
+        locating = null
+    }
+
+    private fun locate() {
+        if (locating != null) return cancelLocate()
+        if (!granted(ACCESS_FINE_LOCATION)) {
+            locationPermission.launch(arrayOf(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION))
+            return
+        }
+        val locations = getSystemService(LocationManager::class.java)!!
+        if (!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            message("Turn on location to use GPS.")
+            return
+        }
+        val request = CancellationSignal()
+        locating = request
+        try {
+            LocationManagerCompat.getCurrentLocation(
+                locations,
+                LocationManager.GPS_PROVIDER,
+                request,
+                mainExecutor,
+            ) { location ->
+                if (request.isCanceled) return@getCurrentLocation
+                locating = null
+                if (location == null) message("No GPS fix. Try again outdoors.")
+                else map.locate(location.coordinates())
+            }
+        } catch (_: SecurityException) {
+            cancelLocate()
+            message("Allow precise location to use GPS.")
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pickerProfile = savedInstanceState?.getString("picker")
         map = LocusMap(this)
         profile = Profiles.current(this)
-        map.onEditing = { editing = it }
+        map.onEditing = {
+            if (it) cancelLocate()
+            editing = it
+        }
         map.onViewport = {
             viewport = it
             refresh()
@@ -88,15 +137,14 @@ class MainActivity : ComponentActivity() {
                             remote = remote,
                             status = status,
                             recording = recordingActive,
+                            locating = locating != null,
                             loading = loading && transfers.current == null && busy == null,
                             onHeight = { controlsHeight = it },
                             onSource = ::selectSource,
                             onFilter = ::filters,
                             onLayers = map::layers,
                             onRecord = ::toggleRecording,
-                            onLocate = {
-                                last?.let(map::center) ?: message("No recorded position yet")
-                            },
+                            onLocate = ::locate,
                             onEdit = map::edit,
                             onMore = ::menu,
                         )
@@ -132,6 +180,7 @@ class MainActivity : ComponentActivity() {
         val id = profile
         val account = remote
         val query = area.query(period, raw)
+        val showLatest = !account && period == null
         rendering?.cancel()
         val label =
             when {
@@ -153,10 +202,10 @@ class MainActivity : ComponentActivity() {
                         val result =
                             if (account) Sync.map(this@MainActivity, id, query)
                             else 0L to History.local(local, query.toString())
-                        Triple(result.first, dots(result.second), History.latest(local))
+                        val latest = if (showLatest) History.latest(local) else null
+                        Triple(result.first, dots(result.second), latest)
                     }
-                last = latest
-                map.show(points, latest.takeIf { period == null && !account })
+                map.show(points, latest)
                 if (account) status = listOfNotNull(label, timestamp(time)).joinToString("\n")
             } catch (e: CancellationException) {
                 throw e
@@ -529,7 +578,6 @@ class MainActivity : ComponentActivity() {
             panel = null
             map.cancelEdit()
             map.show(emptyList(), null)
-            last = null
             profile = selected
             remote = false
             period = null
@@ -574,6 +622,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        cancelLocate()
         rendering?.cancel()
         map.onStop()
         super.onStop()

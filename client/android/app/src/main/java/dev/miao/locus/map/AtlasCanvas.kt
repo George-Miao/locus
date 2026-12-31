@@ -168,6 +168,7 @@ internal class AtlasCanvas(context: Context, val camera: AtlasCamera) : View(con
     var google = false
     var night = false
     var latest: Coordinates? = null
+    var current: Coordinates? = null
     var trail: Trail? = null
     private val dots = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val marker = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -227,7 +228,7 @@ internal class AtlasCanvas(context: Context, val camera: AtlasCamera) : View(con
             trail?.draw(canvas, dots, visitColors(night))
             canvas.restore()
         }
-        latest?.let { point ->
+        (current ?: latest)?.let { point ->
             canvas.save()
             canvas.translate(camera.x(point.lonE7 / E7), camera.y(point.latE7 / E7))
             marker.color = Color.WHITE

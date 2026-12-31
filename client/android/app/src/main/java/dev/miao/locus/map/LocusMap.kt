@@ -44,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -159,6 +160,7 @@ class LocusMap(private val activity: Activity) {
     private var failed = false
     private var loaded = false
     private var trailJob: Job? = null
+    private var markerJob: Job? = null
     private var styleJob: Job? = null
     private var lastViewport: Viewport? = null
     private val timeout = Runnable { if (!loaded && googleSelected()) fallback() }
@@ -283,7 +285,18 @@ class LocusMap(private val activity: Activity) {
         canvas.invalidate()
     }
 
-    fun center(point: Coordinates) = move(point, maxOf(13.0, camera.zoom))
+    fun locate(point: Coordinates) {
+        markerJob?.cancel()
+        canvas.current = point
+        center(point)
+        markerJob = scope.launch {
+            delay(30_000)
+            canvas.current = null
+            canvas.invalidate()
+        }
+    }
+
+    private fun center(point: Coordinates) = move(point, maxOf(13.0, camera.zoom))
 
     private fun move(point: Coordinates, zoom: Double) {
         autoCenter = false
