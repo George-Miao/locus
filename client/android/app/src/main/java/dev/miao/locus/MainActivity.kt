@@ -1,15 +1,17 @@
 package dev.miao.locus
 
 import android.content.Intent
-import android.net.Uri
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,10 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import dev.miao.locus.FileAction.*
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Date
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import org.json.JSONObject
@@ -31,8 +34,14 @@ import org.locus.bindings.previewShapes
 
 class MainActivity : ComponentActivity() {
     private lateinit var map: LocusMap
-    private var status by mutableStateOf("All time")
+    private var status by mutableStateOf<String?>(null)
+    private var loading by mutableStateOf(false)
+    private var busy by mutableStateOf<String?>(null)
+    private val transfers by viewModels<FileTransfers>()
     private var recordingActive by mutableStateOf(false)
+    private val recordingListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == Recorder.ACTIVE) recordingActive = Recorder.running(this)
+    }
     private var editing by mutableStateOf(false)
     private var panel by mutableStateOf<Panel?>(null)
     private var profile = ""
@@ -41,6 +50,7 @@ class MainActivity : ComponentActivity() {
     private var period: Period? = null
     private var viewport: Viewport? = null
     private var rendering: Job? = null
+    private val renderWorker = Dispatchers.IO.limitedParallelism(1)
     private var last: Coordinates? = null
     private var pickerProfile: String? = null
     private val db
@@ -48,6 +58,8 @@ class MainActivity : ComponentActivity() {
 
     private val localDate =
         DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm").withZone(ZoneId.systemDefault())
+
+    private fun timestamp(millis: Long) = localDate.format(Instant.ofEpochMilli(millis))
 
     private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
@@ -76,11 +88,12 @@ class MainActivity : ComponentActivity() {
                             remote = remote,
                             status = status,
                             recording = recordingActive,
+                            loading = loading && transfers.current == null && busy == null,
                             onHeight = { controlsHeight = it },
                             onSource = ::selectSource,
                             onFilter = ::filters,
                             onLayers = map::layers,
-                            onRecord = ::recording,
+                            onRecord = ::toggleRecording,
                             onLocate = {
                                 last?.let(map::center) ?: message("No recorded position yet")
                             },
@@ -90,6 +103,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 panel?.let { PanelContent(it) { panel = null } }
+                val task = transfers.current
+                if (task != null) {
+                    LaunchedEffect(task) { receive(task) }
+                    TransferDialog(task)
+                } else busy?.let { ProgressDialog(it, Glyph.Sync) }
             }
         }
         lifecycleScope.launch {
@@ -98,7 +116,6 @@ class MainActivity : ComponentActivity() {
                     History.updated.collectLatest { id ->
                         if (id == profile) {
                             delay(120)
-                            recordingLabel()
                             if (!remote) refresh()
                         }
                     }
@@ -116,12 +133,22 @@ class MainActivity : ComponentActivity() {
         val account = remote
         val query = area.query(period, raw)
         rendering?.cancel()
-        val label = if (raw) "Raw fixes" else if (period == null) "All time" else "Date range"
+        val label =
+            when {
+                raw && period != null -> "Raw fixes · Date range"
+                raw -> "Raw fixes"
+                period != null -> "Date range"
+                else -> null
+            }
         status = label
         rendering = lifecycleScope.launch {
+            val indicator = launch {
+                delay(300)
+                loading = true
+            }
             try {
                 val (time, points, latest) =
-                    withContext(Dispatchers.IO) {
+                    withContext(renderWorker) {
                         val local = History.db(this@MainActivity, id)
                         val result =
                             if (account) Sync.map(this@MainActivity, id, query)
@@ -130,7 +157,7 @@ class MainActivity : ComponentActivity() {
                     }
                 last = latest
                 map.show(points, latest.takeIf { period == null && !account })
-                if (account) status = "$label\n${localDate.format(Date(time).toInstant())}"
+                if (account) status = listOfNotNull(label, timestamp(time)).joinToString("\n")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -143,35 +170,18 @@ class MainActivity : ComponentActivity() {
                 map.show(emptyList(), null)
                 status = if (account) "Account unavailable" else "History unavailable"
                 message(e.message ?: "Unable to draw history")
+            } finally {
+                indicator.cancel()
+                loading = false
             }
         }
     }
 
-    private fun recordingLabel() {
-        recordingActive = Recorder.running(this)
+    private fun toggleRecording() {
+        if (recordingActive) Recorder.stop(this) else Recorder.start(this)
     }
 
-    private fun recording() {
-        if (!Recorder.running(this)) Recorder.start(this)
-        else
-            sheet(
-                "Recording",
-                listOf(
-                    "Pause" to
-                        {
-                            Recorder.pause(this)
-                            recordingLabel()
-                        },
-                    "Stop recording" to
-                        {
-                            Recorder.stop(this)
-                            recordingLabel()
-                        },
-                ),
-            )
-    }
-
-    private fun sheet(title: String, items: List<Pair<String, () -> Unit>>) {
+    private fun sheet(title: String, items: List<MenuItem>) {
         panel = Panel.Actions(title, items)
     }
 
@@ -179,14 +189,17 @@ class MainActivity : ComponentActivity() {
         panel = Panel.Confirmation(title, explanation, positive, action)
     }
 
-    private fun <T> background(work: () -> T, done: (T) -> Unit) {
+    private fun <T> background(title: String, work: () -> T, done: (T) -> Unit) {
         lifecycleScope.launch {
+            busy = title
             try {
                 done(withContext(Dispatchers.IO) { work() })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 message(e.message ?: "Operation failed")
+            } finally {
+                busy = null
             }
         }
     }
@@ -195,12 +208,12 @@ class MainActivity : ComponentActivity() {
         panel =
             Panel.Menu(
                 listOf(
-                    MenuItem(Glyph.Tune, "Recording settings") { Recorder.settings(this) },
-                    MenuItem(Glyph.Calendar, "Time range and raw history", ::filters),
-                    MenuItem(Glyph.Undo, "Undo edits and imports", ::undo),
-                    MenuItem(Glyph.Files, "Import, export and backup", ::files),
-                    MenuItem(Glyph.Account, "Accounts and sync", ::accounts),
-                    MenuItem(Glyph.Trash, "Permanently delete a time range") {
+                    MenuItem(Glyph.Files, "Files", action = ::files),
+                    MenuItem(Glyph.Undo, "Undo", action = ::undo),
+                    MenuItem(Glyph.Calendar, "History", action = ::filters),
+                    MenuItem(Glyph.Tune, "Recording") { Recorder.settings(this) },
+                    MenuItem(Glyph.Account, "Accounts", action = ::accounts),
+                    MenuItem(Glyph.Trash, "Delete") {
                         chooseDates { confirmDelete(emptyList(), it) }
                     },
                 )
@@ -213,19 +226,17 @@ class MainActivity : ComponentActivity() {
             return
         }
         sheet(
-            "History",
+            "Source",
             listOf(
-                "This device" to
-                    {
-                        remote = false
-                        refresh()
-                    },
-                "Account snapshot" to
-                    {
-                        remote = true
-                        refresh()
-                    },
-                "Sync now" to { synchronize() },
+                MenuItem(Glyph.System, "This device", selected = !remote) {
+                    remote = false
+                    refresh()
+                },
+                MenuItem(Glyph.Cloud, "Account snapshot", selected = remote) {
+                    remote = true
+                    refresh()
+                },
+                MenuItem(Glyph.Sync, "Sync now", action = ::synchronize),
             ),
         )
     }
@@ -234,23 +245,29 @@ class MainActivity : ComponentActivity() {
         sheet(
             "History",
             listOf(
-                "All time" to
-                    {
-                        period = null
+                MenuItem(Glyph.Restore, "All time", selected = period == null) {
+                    period = null
+                    refresh()
+                },
+                MenuItem(
+                    Glyph.Calendar,
+                    "Select dates",
+                    period?.let { "${timestamp(it.start)} to ${timestamp(it.end - 1)}" },
+                    selected = period != null,
+                ) {
+                    chooseDates {
+                        period = it
                         refresh()
-                    },
-                "Select dates" to
-                    {
-                        chooseDates {
-                            period = it
-                            refresh()
-                        }
-                    },
-                (if (raw) "Show visit density" else "Show raw fixes") to
-                    {
-                        raw = !raw
-                        refresh()
-                    },
+                    }
+                },
+                MenuItem(Glyph.Density, "Visit density", selected = !raw) {
+                    raw = false
+                    refresh()
+                },
+                MenuItem(Glyph.Path, "Raw fixes", selected = raw) {
+                    raw = true
+                    refresh()
+                },
             ),
         )
 
@@ -260,17 +277,19 @@ class MainActivity : ComponentActivity() {
 
     private fun deletion(shapes: List<Shape>) =
         sheet(
-            "Delete inside the selected area",
+            "Delete in selection",
             listOf(
-                "All history through now" to { confirmDelete(shapes, null) },
-                "Select dates" to { chooseDates { confirmDelete(shapes, it) } },
+                MenuItem(Glyph.Trash, "All history", "Through now") { confirmDelete(shapes, null) },
+                MenuItem(Glyph.Calendar, "Select dates") {
+                    chooseDates { confirmDelete(shapes, it) }
+                },
             ),
         )
 
     private fun confirmDelete(shapes: List<Shape>, range: Period?) {
         val area = if (shapes.isEmpty()) "everywhere" else "inside the selection"
         val dates =
-            range?.let { "from ${Date(it.start)} through ${Date(it.end - 1)}" }
+            range?.let { "from ${timestamp(it.start)} through ${timestamp(it.end - 1)}" }
                 ?: "through now, including undated coverage"
         confirm(
             "Permanently delete history?",
@@ -282,7 +301,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun change(changes: List<JSONObject>) {
-        background({ History.change(this, changes) }) {
+        background("Saving changes", { History.change(this, changes) }) {
             remote = false
             map.show(emptyList(), null)
             refresh()
@@ -292,7 +311,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun undo() {
-        background({ History.editHeaders(db) }) { edits ->
+        background("Loading edits", { History.editHeaders(db) }) { edits ->
             val undone =
                 edits.mapNotNull { it.optString("target").takeIf(String::isNotEmpty) }.toSet()
             val removed =
@@ -300,15 +319,18 @@ class MainActivity : ComponentActivity() {
                     .filter { it.getString("kind") == "remove" }
                     .map { it.getLong("import") }
                     .toSet()
-            val items = mutableListOf<Pair<String, () -> Unit>>()
+            val items = mutableListOf<MenuItem>()
             for (e in edits.asReversed()) {
                 val kind = e.getString("kind")
                 if (kind !in listOf("paint", "erase") || e.getString("id") in undone) continue
                 items.add(
-                    "Undo $kind · ${Date(e.getLong("at"))}" to
-                        {
-                            change(listOf(edit("undo").put("target", e.getString("id"))))
-                        }
+                    MenuItem(
+                        if (kind == "paint") Glyph.Brush else Glyph.Erase,
+                        "Undo $kind",
+                        timestamp(e.getLong("at")),
+                    ) {
+                        change(listOf(edit("undo").put("target", e.getString("id"))))
+                    }
                 )
             }
             edits
@@ -317,25 +339,26 @@ class MainActivity : ComponentActivity() {
                 .forEach { (id, group) ->
                     if (id !in removed)
                         items.add(
-                            "Remove import · ${Date(group.first().getLong("at"))}" to
-                                {
-                                    confirm(
-                                        "Remove this import?",
-                                        "This removes only this import, across all devices.",
-                                        "Remove",
-                                    ) {
-                                        change(
-                                            group
-                                                .map { it.getString("stream") }
-                                                .distinct()
-                                                .map {
-                                                    edit("remove")
-                                                        .put("stream", it)
-                                                        .put("import", id)
-                                                }
-                                        )
-                                    }
+                            MenuItem(
+                                Glyph.Trash,
+                                "Remove import",
+                                timestamp(group.first().getLong("at")),
+                            ) {
+                                confirm(
+                                    "Remove this import?",
+                                    "This removes only this import, across all devices.",
+                                    "Remove",
+                                ) {
+                                    change(
+                                        group
+                                            .map { it.getString("stream") }
+                                            .distinct()
+                                            .map {
+                                                edit("remove").put("stream", it).put("import", id)
+                                            }
+                                    )
                                 }
+                            }
                         )
                 }
             if (items.isEmpty()) message("No edits or imports to undo")
@@ -345,75 +368,69 @@ class MainActivity : ComponentActivity() {
 
     private fun synchronize() {
         val id = profile
-        message("Syncing history")
-        background({ Sync.run(this, id) }) { message("Sync complete") }
+        background("Syncing history", { Sync.run(this, id) }) { message("Sync complete") }
     }
 
     private fun accounts() {
         val identity = Profiles.identity(this, profile)
-        val choices = mutableListOf<Pair<String, () -> Unit>>()
-        if (Login.signedIn(this, profile)) {
-            choices.add("Sync now" to { synchronize() })
-            choices.add("Sync preferences" to { preferences() })
+        val choices = mutableListOf<MenuItem>()
+        val signedIn = Login.signedIn(this, profile)
+        if (signedIn) {
+            choices.add(MenuItem(Glyph.Sync, "Sync now", action = ::synchronize))
+            choices.add(MenuItem(Glyph.Tune, "Background sync", action = ::preferences))
             choices.add(
-                "Sign out and keep local history" to
-                    {
-                        background({ Login.signOut(this, profile) }) {
-                            remote = false
-                            refresh()
-                        }
+                MenuItem(Glyph.SignOut, "Sign out", "Keep local history") {
+                    background("Signing out", { Login.signOut(this, profile) }) {
+                        remote = false
+                        refresh()
                     }
+                }
             )
         }
-        if (identity != null && !Login.signedIn(this, profile)) {
+        if (identity != null && !signedIn) {
             choices.add(
-                "Remove profile from this phone" to
-                    {
-                        if (Recorder.running(this))
-                            message("Stop recording before removing a profile")
-                        else
-                            confirm(
-                                "Remove $identity?",
-                                "This permanently removes local history and unsynced changes. Server history is not deleted.",
-                                "Remove",
-                            ) {
-                                val id = profile
-                                rendering?.cancel()
-                                Recorder.end(
-                                    this,
-                                    completed = {
-                                        runOnUiThread {
-                                            background({ Profiles.remove(this, id) }) {
-                                                updateProfile()
-                                            }
+                MenuItem(Glyph.Trash, "Remove profile", "This device only") {
+                    if (Recorder.running(this)) message("Stop recording before removing a profile")
+                    else
+                        confirm(
+                            "Remove $identity?",
+                            "This permanently removes local history and unsynced changes. Server history is not deleted.",
+                            "Remove",
+                        ) {
+                            val id = profile
+                            rendering?.cancel()
+                            Recorder.end(
+                                this,
+                                completed = {
+                                    runOnUiThread {
+                                        background(
+                                            "Removing profile",
+                                            { Profiles.remove(this, id) },
+                                        ) {
+                                            updateProfile()
                                         }
-                                    },
-                                )
-                            }
-                    }
+                                    }
+                                },
+                            )
+                        }
+                }
             )
         }
         choices.add(
-            "Connect to a server" to
-                {
-                    panel = Panel.Server(identity?.server ?: "https://") { Login.start(this, it) }
-                }
+            MenuItem(Glyph.SignIn, "Connect server") {
+                panel = Panel.Server(identity?.server ?: "https://") { Login.start(this, it) }
+            }
         )
         for (id in Profiles.list(this) - profile) choices.add(
-            "Switch to ${Profiles.identity(this,id)}" to
-                {
-                    background({ Profiles.switch(this, id) }) { updateProfile() }
-                }
+            MenuItem(Glyph.Account, "Switch profile", Profiles.identity(this, id)?.toString()) {
+                background("Switching profile", { Profiles.switch(this, id) }) { updateProfile() }
+            }
         )
         val prefs = Sync.prefs(this, profile)
         val sync =
-            prefs
-                .getLong("last", 0L)
-                .takeIf { it > 0 }
-                ?.let { "\nLast sync: ${Date(it)}" }
-                .orEmpty()
-        val error = prefs.getString("error", null)?.let { "\n$it" }.orEmpty()
-        sheet((identity?.toString() ?: "Standalone") + sync + error, choices)
+            prefs.getLong("last", 0L).takeIf { it > 0 }?.let { "Last sync: ${timestamp(it)}" }
+        val detail = listOfNotNull(identity?.toString() ?: "This device", sync).joinToString("\n")
+        panel = Panel.Actions("Accounts", choices, detail, prefs.getString("error", null))
     }
 
     private fun preferences() {
@@ -436,19 +453,19 @@ class MainActivity : ComponentActivity() {
 
     private fun files() {
         val items =
-            mutableListOf<Pair<String, () -> Unit>>(
-                "Import GPX, KML or Fog of World" to { pick(IMPORT) },
-                "Import Fog of World Sync folder" to { pick(FOLDER) },
-                "Restore Locus backup" to { pick(RESTORE) },
-                "Export device history as GPX" to { export(GPX) },
-                "Back up this device" to { export(LOCAL) },
+            mutableListOf(
+                MenuItem(Glyph.Import, "Import file", "GPX, KML, Fog of World") { pick(IMPORT) },
+                MenuItem(Glyph.Files, "Import folder", "Fog of World Sync") { pick(FOLDER) },
+                MenuItem(Glyph.Export, "Export GPX", "Recorded tracks") { export(GPX) },
+                MenuItem(Glyph.Restore, "Restore", "Locus backup") { pick(RESTORE) },
+                MenuItem(Glyph.Backup, "Back up device") { export(LOCAL) },
             )
         if (Login.signedIn(this, profile))
-            items.add("Back up complete account" to { export(ACCOUNT) })
-        sheet("History files", items)
+            items.add(MenuItem(Glyph.Cloud, "Back up account") { export(ACCOUNT) })
+        sheet("Files", items)
     }
 
-    private fun export(code: Int) =
+    private fun export(code: FileAction) =
         confirm(
             "Export location history?",
             "This file is not encrypted. Anyone with the file can read your history, including recordings hidden by the eraser.",
@@ -457,7 +474,7 @@ class MainActivity : ComponentActivity() {
             pick(code)
         }
 
-    private fun pick(code: Int) {
+    private fun pick(code: FileAction) {
         val intent =
             when (code) {
                 FOLDER -> Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
@@ -477,49 +494,33 @@ class MainActivity : ComponentActivity() {
                         )
             }
         pickerProfile = profile
-        startActivityForResult(intent, code)
+        startActivityForResult(intent, code.request)
     }
 
-    private fun transfer(uri: Uri, code: Int, foreign: Boolean = false) {
-        val id = profile
-        lifecycleScope.launch {
-            try {
-                val result =
-                    withContext(Dispatchers.IO) {
-                        when (code) {
-                            IMPORT,
-                            FOLDER -> Archive.importFile(this@MainActivity, id, uri)
-                            RESTORE -> {
-                                requireNotNull(contentResolver.openInputStream(uri)).use {
-                                    Archive.restore(this@MainActivity, id, it, foreign)
-                                }
-                            }
-                            else -> {
-                                requireNotNull(contentResolver.openOutputStream(uri, "wt")).use {
-                                    if (code == GPX)
-                                        Archive.gpx(History.db(this@MainActivity, id), it)
-                                    else Archive.write(this@MainActivity, id, it, code == ACCOUNT)
-                                }
-                                "Export complete"
-                            }
-                        }
-                    }
-                message(result)
-                refresh()
-            } catch (_: Archive.DifferentAccount) {
-                confirm(
-                    "Import from another account?",
-                    "Only visible history will be imported. It will be uploaded if this profile is linked. No credentials or deletion rules transfer.",
-                    "Import",
-                ) {
-                    transfer(uri, code, true)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                message(e.message ?: "File operation failed")
+    private suspend fun receive(task: FileTransfers.Task) {
+        try {
+            message(task.result.await())
+            refresh()
+        } catch (_: Archive.DifferentAccount) {
+            confirm(
+                "Import from another account?",
+                "Only visible history transfers. Linked profiles will upload it. Credentials and deletion rules stay behind.",
+                "Import",
+            ) {
+                transfers.start(
+                    applicationContext,
+                    task.profile,
+                    task.action,
+                    task.uri,
+                    foreign = true,
+                )
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            message(e.message ?: "File operation failed")
         }
+        transfers.current = null
     }
 
     private fun updateProfile() {
@@ -547,8 +548,10 @@ class MainActivity : ComponentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (map.onActivityResult(requestCode, resultCode, data) || resultCode != RESULT_OK) return
         if (requestCode == Login.REQUEST) updateProfile()
-        else if (requestCode in IMPORT..ACCOUNT && pickerProfile == Profiles.current(this))
-            data?.data?.let { transfer(it, requestCode) }
+        else if (pickerProfile == Profiles.current(this)) {
+            val action = FileAction.entries.firstOrNull { it.request == requestCode } ?: return
+            data?.data?.let { transfers.start(applicationContext, profile, action, it) }
+        }
     }
 
     override fun onStart() {
@@ -559,11 +562,13 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         map.onResume()
-        recordingLabel()
+        recording().registerOnSharedPreferenceChangeListener(recordingListener)
+        recordingActive = Recorder.running(this)
         updateProfile()
     }
 
     override fun onPause() {
+        recording().unregisterOnSharedPreferenceChangeListener(recordingListener)
         map.onPause()
         super.onPause()
     }
@@ -582,14 +587,5 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         map.onDestroy()
         super.onDestroy()
-    }
-
-    private companion object {
-        const val IMPORT = 130
-        const val FOLDER = 131
-        const val RESTORE = 132
-        const val GPX = 133
-        const val LOCAL = 134
-        const val ACCOUNT = 135
     }
 }

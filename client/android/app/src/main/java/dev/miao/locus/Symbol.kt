@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 
 internal enum class Glyph(path: String, strokeWidth: Float = 1.9f) {
     Down("M6 9L12 15L18 9"),
-    Next("M9 6L15 12L9 18"),
     Check("M4 12L9 17L20 6", 2.4f),
     Close("M5 5L19 19 M5 19L19 5"),
     Stop("M6 6H18V18H6Z", 2.5f),

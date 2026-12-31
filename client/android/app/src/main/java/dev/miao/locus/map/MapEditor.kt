@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -33,11 +33,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.locus.bindings.Coordinates
 
-private enum class Tool(val label: String) {
-    BRUSH("Brush"),
-    SEGMENT("Line"),
-    LASSO("Fill"),
-    MOVE("Move"),
+private enum class Tool(val label: String, val icon: Glyph) {
+    BRUSH("Brush", Glyph.Brush),
+    SEGMENT("Line", Glyph.Line),
+    LASSO("Fill", Glyph.Lasso),
+    MOVE("Move", Glyph.Move),
 }
 
 internal class MapEditor(
@@ -78,13 +78,13 @@ internal class MapEditor(
     fun Toolbar() {
         val message =
             when {
-                invalidFill -> "Trace a closed area with at least three points"
-                tool == Tool.SEGMENT && pending -> "Tap the end of the line"
+                invalidFill -> "Trace at least three points"
+                tool == Tool.SEGMENT && pending -> "Tap the endpoint"
                 summary.isNotBlank() -> summary
-                tool == Tool.SEGMENT -> "Tap the start and end of each line"
-                tool == Tool.BRUSH -> "Drag or tap to mark a stroke"
-                tool == Tool.LASSO -> "Trace an area, then lift to close it"
-                else -> "Pan or zoom the map"
+                tool == Tool.SEGMENT -> "Tap two points"
+                tool == Tool.BRUSH -> "Tap or drag"
+                tool == Tool.LASSO -> "Trace an area"
+                else -> "Pan or zoom"
             }
         val colors = MaterialTheme.colorScheme
         val color =
@@ -106,39 +106,31 @@ internal class MapEditor(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    "$title · $message",
-                    color = color,
-                    textAlign = TextAlign.Center,
-                    minLines = 2,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    for (mode in Tool.entries) {
-                        SegmentedButton(
-                            selected = tool == mode,
-                            onClick = {
-                                reset()
-                                tool = mode
-                            },
-                            shape =
-                                SegmentedButtonDefaults.itemShape(mode.ordinal, Tool.entries.size),
-                            colors =
-                                SegmentedButtonDefaults.colors(
-                                    activeContainerColor = color,
-                                    activeContentColor = contentColorFor(color),
-                                    inactiveContainerColor = colors.surfaceContainerLow,
-                                    inactiveContentColor = colors.onSurface,
-                                ),
-                            icon = {},
-                        ) {
-                            Text(mode.label)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, color = color)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        message,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (invalidFill) colors.error else colors.onSurfaceVariant,
+                    )
+                    IconAction(Glyph.Undo, "Undo", enabled = shapes.isNotEmpty() || pending) {
+                        if (pending) reset()
+                        else {
+                            shapes.removeAt(shapes.lastIndex)
+                            compute()
                         }
                     }
                 }
                 val adjustable = tool == Tool.BRUSH || tool == Tool.SEGMENT
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (adjustable) "$meters m" else "", modifier = Modifier.width(64.dp))
+                    Text(
+                        if (adjustable) "$meters m" else "",
+                        modifier = Modifier.width(64.dp),
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                     Slider(
                         value = meters.toFloat(),
                         onValueChange = {
@@ -163,35 +155,45 @@ internal class MapEditor(
                             ),
                     )
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { finish(null) }, modifier = Modifier.weight(1f)) {
-                        Text("Cancel")
-                    }
-                    TextButton(
-                        onClick = {
-                            if (pending) reset()
-                            else {
-                                shapes.removeAt(shapes.lastIndex)
-                                compute()
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    IconAction(Glyph.Close, "Cancel") { finish(null) }
+                    for (mode in Tool.entries) {
+                        Hint(mode.label) {
+                            IconToggleButton(
+                                checked = tool == mode,
+                                onCheckedChange = {
+                                    reset()
+                                    tool = mode
+                                },
+                                colors =
+                                    IconButtonDefaults.filledIconToggleButtonColors(
+                                        containerColor = Color.Transparent,
+                                        contentColor = colors.onSurfaceVariant,
+                                        checkedContainerColor = color,
+                                        checkedContentColor = contentColorFor(color),
+                                    ),
+                            ) {
+                                Symbol(mode.icon, mode.label)
                             }
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = shapes.isNotEmpty() || pending,
-                    ) {
-                        Text("Undo")
+                        }
                     }
-                    Button(
-                        onClick = { finish(shapes.toList()) },
-                        modifier = Modifier.weight(1f),
-                        enabled = ready && !pending,
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = color,
-                                contentColor = contentColorFor(color),
-                            ),
-                    ) {
-                        Text(if (kind == "delete") "Review" else "Save")
+                    val label = if (kind == "delete") "Review deletion" else "Save"
+                    Hint(label) {
+                        FilledIconButton(
+                            onClick = { finish(shapes.toList()) },
+                            enabled = ready && !pending,
+                            colors =
+                                IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = color,
+                                    contentColor = contentColorFor(color),
+                                ),
+                        ) {
+                            Symbol(Glyph.Check, label)
+                        }
                     }
                 }
             }

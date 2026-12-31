@@ -12,28 +12,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +39,6 @@ import androidx.compose.ui.unit.dp
 private data class RecordingState(
     val status: String,
     val active: Boolean,
-    val paused: Boolean,
     val showPermissions: Boolean,
     val locationEnabled: Boolean,
     val eco: Boolean,
@@ -114,7 +97,6 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
 
     private fun refresh() {
         val active = Recorder.running(this)
-        val paused = prefs.getBoolean(Recorder.PAUSED, false)
         val access = granted(Manifest.permission.ACCESS_FINE_LOCATION) && notifications.enabled()
         val enabled = locations.isLocationEnabled
         val permitted = recognitionAvailable && Motion.permitted(this)
@@ -122,16 +104,14 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
         val status =
             when {
                 active -> "Recording"
-                !access -> "Allow precise location and notifications to record."
-                !enabled -> "Location is turned off."
-                paused -> "Paused"
+                !access -> "Precise location and notifications required"
+                !enabled -> "Location is off"
                 else -> prefs.getString(Recorder.REASON, null) ?: "Stopped"
             }
         screen =
             RecordingState(
                 status = status,
                 active = active,
-                paused = paused,
                 showPermissions = !access || (recognitionAvailable && !permitted),
                 locationEnabled = enabled,
                 eco = prefs.getBoolean(Recorder.ECO, false),
@@ -179,11 +159,11 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        "Location recording",
+                        "Recording",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.headlineSmall,
                     )
-                    TextButton(onClick = ::finish) { Text("Done") }
+                    IconAction(Glyph.Close, "Done", onClick = ::finish)
                 }
                 Section {
                     Text(
@@ -192,26 +172,46 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(
-                        "Precise location is saved on this device, even when Locus is closed. Use the notification to pause or stop."
+                    Detail(
+                        "Saves precise location on this device, even when closed. Stop from the notification."
                     )
                     Controls(state)
                 }
                 Section {
-                    Text("Sampling", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "Moving: every second. Low battery temporarily turns on Eco. Motion or a change in position restores the moving rate."
+                    SectionTitle(Glyph.Tune, "Sampling")
+                    Detail(
+                        "Moving: every second, or every 5 seconds in Eco. Low battery activates Eco automatically."
                     )
-                    Option("Always use Eco (every 5 seconds while moving)", state.eco) {
+                    Option("Always use Eco", state.eco) {
                         prefs.edit().putBoolean(Recorder.ECO, it).apply()
                     }
                     SamplingIntervals()
                 }
                 Section {
-                    Text("Optional access", style = MaterialTheme.typography.titleLarge)
+                    SectionTitle(Glyph.Shield, "Optional access")
                     OptionalAccess(state)
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun Detail(text: String) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    @Composable
+    private fun SectionTitle(icon: Glyph, title: String) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(icon.vector, null, tint = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleLarge)
         }
     }
 
@@ -229,23 +229,19 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
 
     @Composable
     private fun Controls(state: RecordingState) {
-        if (state.active) {
-            Button(onClick = { Recorder.pause(this) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Pause")
-            }
-        } else {
-            Button(onClick = ::requestStart, modifier = Modifier.fillMaxWidth()) {
-                Text(if (state.paused) "Resume recording" else "Start recording")
-            }
-        }
-        if (state.active || state.paused) {
-            OutlinedButton(onClick = { Recorder.stop(this) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Stop")
-            }
+        Button(
+            onClick = { if (state.active) Recorder.stop(this) else requestStart() },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Symbol(if (state.active) Glyph.Stop else Glyph.Play, size = 18.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(if (state.active) "Stop" else "Start")
         }
         if (state.showPermissions) {
             OutlinedButton(onClick = ::appSettings, modifier = Modifier.fillMaxWidth()) {
-                Text("Open app permissions and notifications")
+                Symbol(Glyph.Shield, size = 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("Permissions")
             }
         }
         if (!state.locationEnabled) {
@@ -272,7 +268,7 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
         val delay = threshold.toIntOrNull()?.takeIf { it in 5..3600 }
         val every = interval.toIntOrNull()?.takeIf { it in 5..3600 }
         SecondsField(
-            "Time still before slowing down",
+            "Delay before slowing",
             threshold,
             thresholdFocus,
             ImeAction.Next,
@@ -281,7 +277,7 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
             threshold = it
         }
         SecondsField(
-            "Interval while stationary",
+            "Stationary interval",
             interval,
             intervalFocus,
             ImeAction.Done,
@@ -307,7 +303,7 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
                 }
             },
         ) {
-            Text("Save sampling intervals")
+            Text("Save intervals")
         }
     }
 
@@ -315,7 +311,7 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
     private fun OptionalAccess(state: RecordingState) {
         var showDialog by rememberSaveable { mutableStateOf(false) }
         Option(
-            "Use physical activity to detect movement sooner",
+            "Detect movement sooner",
             state.recognition,
             enabled = recognitionAvailable,
         ) { checked ->
@@ -323,27 +319,24 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
                 recognitionPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION)
             } else prefs.edit().putBoolean(Recorder.RECOGNITION, checked).apply()
         }
-        Text(
+        Detail(
             if (recognitionAvailable)
-                "Without this permission Locus uses location fixes and the device’s motion sensor when available."
-            else
-                "Play services unavailable. Locus will use location and any available motion sensor."
+                "Uses physical activity. Otherwise, Locus uses location and motion sensors."
+            else "Play services unavailable. Using location and motion sensors."
         )
-        Option("Resume active recording after reboot", state.reboot) { checked ->
+        Option("Record after reboot", state.reboot) { checked ->
             prefs.edit().putBoolean(Recorder.REBOOT, checked).apply()
             showDialog = checked && !backgroundLocation()
         }
-        Text(
-            "This only resumes a running track. Paused or stopped tracks stay off. Without background access you’ll get a reminder instead."
-        )
+        Detail("Active tracks only. Without background location, you’ll get a reminder instead.")
         if (state.needsBackground) {
             OutlinedButton(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Allow background location for reboot")
+                Text("Allow background location")
             }
             if (showDialog) {
                 AlertDialog(
                     onDismissRequest = { showDialog = false },
-                    title = { Text("Resume after restart?") },
+                    title = { Text("Record after reboot?") },
                     text = {
                         Text(
                             "To restart location recording without opening Locus, allow precise location, then select “Allow all the time” in Android location permissions. This is optional."
@@ -388,18 +381,20 @@ private fun Option(
                 .toggleable(
                     checked,
                     enabled = enabled,
-                    role = Role.Checkbox,
+                    role = Role.Switch,
                     onValueChange = onCheckedChange,
                 )
                 .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, enabled = enabled, onCheckedChange = null)
         Text(
             label,
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
         )
+        Switch(checked = checked, enabled = enabled, onCheckedChange = null)
     }
 }
 
@@ -416,7 +411,8 @@ private fun SecondsField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        label = { Text("$label (seconds)") },
+        label = { Text(label) },
+        suffix = { Text("sec") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = action),
         isError = error,

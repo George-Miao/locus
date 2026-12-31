@@ -11,6 +11,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -25,9 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.common.ConnectionResult
@@ -59,10 +58,10 @@ import org.maplibre.android.maps.MapView as LibreView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.module.http.HttpRequestUtil
 
-private enum class Layer(val label: String, val type: Int) {
-    TERRAIN("Google Terrain", GoogleMap.MAP_TYPE_TERRAIN),
-    ROAD("Google Road", GoogleMap.MAP_TYPE_NORMAL),
-    OFFLINE("Offline atlas", GoogleMap.MAP_TYPE_NONE),
+private enum class Layer(val label: String, val icon: Glyph, val type: Int) {
+    TERRAIN("Google Terrain", Glyph.Terrain, GoogleMap.MAP_TYPE_TERRAIN),
+    ROAD("Google Road", Glyph.Road, GoogleMap.MAP_TYPE_NORMAL),
+    OFFLINE("Offline atlas", Glyph.Map, GoogleMap.MAP_TYPE_NONE),
 }
 
 private enum class MapSheet {
@@ -70,15 +69,34 @@ private enum class MapSheet {
     EDIT,
 }
 
-private fun visits(night: Boolean) = buildAnnotatedString {
-    val tones = visitColors(night)
-    append("Visits: ")
-    withStyle(SpanStyle(color = Color(tones[1]))) { append("1 mint") }
-    append(" · ")
-    withStyle(SpanStyle(color = Color(tones[10]))) { append("10 gold") }
-    append(" · ")
-    withStyle(SpanStyle(color = Color(tones[100]))) { append("100+ coral") }
-    append("\nTap a dot for its exact count")
+@Composable
+private fun VisitLegend() {
+    val tones = visitColors(LocalDark.current)
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            "Visits",
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        for (count in listOf(1, 10, 100)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Box(Modifier.size(12.dp).background(Color(tones[count]), CircleShape))
+                Text(
+                    if (count == 100) "100+" else count.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontFamily = FontFamily.Monospace,
+                )
+            }
+        }
+    }
 }
 
 // MapLibre never uses the catalog's HTTP client. Styles, glyphs and tiles all live locally.
@@ -127,7 +145,7 @@ class LocusMap(private val activity: Activity) {
             if (region != null) move(region.center, region.zoom)
             if (refresh) refreshStyle()
         }
-    private var credits by mutableStateOf("Natural Earth · Map credits")
+    private var credits by mutableStateOf("Natural Earth")
     private var preferred =
         Layer.entries.firstOrNull { it.name == prefs.getString("layer", null) } ?: Layer.TERRAIN
     private var active by mutableStateOf<Layer?>(null)
@@ -216,11 +234,14 @@ class LocusMap(private val activity: Activity) {
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ) {
-                        Text(
-                            credits,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
+                        Row(
+                            Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Symbol(Glyph.Info, "Map credits", 14.dp)
+                            Text(credits, style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
             }
@@ -232,9 +253,15 @@ class LocusMap(private val activity: Activity) {
                 ActionSheet(
                     "Edit coverage",
                     listOf(
-                        "Paint · add undated coverage" to { beginEdit("paint") },
-                        "Erase · hide coverage, keep recordings" to { beginEdit("erase") },
-                        "Delete · permanently remove history" to { beginEdit("delete") },
+                        MenuItem(Glyph.Brush, "Paint", "Add undated coverage") {
+                            beginEdit("paint")
+                        },
+                        MenuItem(Glyph.Erase, "Erase", "Hide coverage, keep recordings") {
+                            beginEdit("erase")
+                        },
+                        MenuItem(Glyph.Trash, "Delete", "Permanently remove history") {
+                            beginEdit("delete")
+                        },
                     ),
                     onDismiss = { sheet = null },
                 )
@@ -297,32 +324,29 @@ class LocusMap(private val activity: Activity) {
 
     @Composable
     private fun LayerPicker() {
-        val options =
-            buildList<Pair<String, () -> Unit>> {
-                for (layer in Layer.entries) {
-                    val unavailable = !configured && layer != Layer.OFFLINE
-                    val suffix =
-                        when {
-                            unavailable -> " · key required"
-                            layer == active -> " · active"
-                            layer == preferred -> " · preferred"
-                            else -> ""
-                        }
-                    add(
-                        (layer.label + suffix) to
-                            {
-                                if (unavailable) message("This build has no Google Maps key")
-                                else select(layer)
-                            }
-                    )
-                }
-                add("Download or manage regions" to catalog::manage)
-                add("Import PMTiles file" to catalog::openFile)
-                add("Catalog URL" to catalog::configure)
-                add("Map credits" to catalog::credits)
+        val options = buildList {
+            for (layer in Layer.entries) {
+                val unavailable = !configured && layer != Layer.OFFLINE
+                val detail =
+                    when {
+                        unavailable -> "Key required"
+                        layer == preferred && layer != active -> "Preferred"
+                        else -> null
+                    }
+                add(
+                    MenuItem(layer.icon, layer.label, detail, selected = layer == active) {
+                        if (unavailable) message("This build has no Google Maps key")
+                        else select(layer)
+                    }
+                )
             }
-        ActionSheet("Map layers", options, onDismiss = { sheet = null }) {
-            Text(visits(LocalDark.current), style = MaterialTheme.typography.bodyMedium)
+            add(MenuItem(Glyph.Import, "Offline regions", action = catalog::manage))
+            add(MenuItem(Glyph.Files, "Import PMTiles", action = catalog::openFile))
+            add(MenuItem(Glyph.Tune, "Catalog URL", action = catalog::configure))
+            add(MenuItem(Glyph.Info, "Map credits", action = catalog::credits))
+        }
+        ActionSheet("Layers", options, onDismiss = { sheet = null }) {
+            VisitLegend()
         }
     }
 
@@ -531,9 +555,7 @@ class LocusMap(private val activity: Activity) {
                     val regions = files.installed()
                     files.style(regions, night) to regions.isNotEmpty()
                 }
-            credits =
-                if (detail) "© OpenStreetMap contributors · Map credits"
-                else "Natural Earth · Map credits"
+            credits = if (detail) "© OpenStreetMap contributors" else "Natural Earth"
             ready.setStyle(Style.Builder().fromJson(style)) { if (libre === ready) idle() }
         }
     }

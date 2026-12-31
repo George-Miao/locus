@@ -46,11 +46,11 @@ internal class RecordingNotifications(private val context: Context) {
             PendingIntent.FLAG_IMMUTABLE,
         )
 
-    private fun control(action: String, label: String): Notification.Action {
-        val command = Intent(context, RecordingReceiver::class.java).setAction(action)
+    private fun stopAction(): Notification.Action {
+        val command = Intent(context, RecordingReceiver::class.java).setAction(Recorder.STOP)
         return Notification.Action.Builder(
                 null,
-                label,
+                "Stop",
                 PendingIntent.getBroadcast(context, 0, command, PendingIntent.FLAG_IMMUTABLE),
             )
             .build()
@@ -71,23 +71,12 @@ internal class RecordingNotifications(private val context: Context) {
         message(TRACKING, "Recording location", detail)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .addAction(control(Recorder.PAUSE, "Pause"))
-            .addAction(control(Recorder.STOP, "Stop"))
+            .addAction(stopAction())
             .apply {
                 if (Build.VERSION.SDK_INT >= 31)
                     setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             }
             .build()
-
-    fun paused() {
-        val message =
-            message(TRACKING, "Recording paused", "Resume to start a new track.")
-                .addAction(
-                    Notification.Action.Builder(null, "Resume", open(Recorder.START)).build()
-                )
-                .addAction(control(Recorder.STOP, "Stop"))
-        manager.notify(STATUS, message.build())
-    }
 
     fun alert(text: String) {
         if (!enabled(ALERTS)) {
@@ -98,7 +87,7 @@ internal class RecordingNotifications(private val context: Context) {
             val message =
                 message(ALERTS, "Location recording stopped", text)
                     .addAction(
-                        Notification.Action.Builder(null, "Resume", open(Recorder.START)).build()
+                        Notification.Action.Builder(null, "Start", open(Recorder.START)).build()
                     )
                     .setAutoCancel(true)
             manager.notify(STATUS, message.build())

@@ -82,36 +82,24 @@ internal class AtlasCatalog(
     fun Dialogs() {
         when (val current = dialog) {
             is Prompt -> PanelContent(current.panel, ::dismiss)
-            is Progress -> ProgressDialog(current)
+            is Progress -> {
+                val counts = current.counts
+                val known = counts?.takeIf { it.total > 0 }
+                ProgressDialog(
+                    current.title,
+                    Glyph.Map,
+                    fraction = known?.let { (it.bytes.toFloat() / it.total).coerceIn(0f, 1f) },
+                    detail =
+                        if (known != null) "${size(known.bytes)} / ${size(known.total)}"
+                        else counts?.let { size(it.bytes) },
+                    cancel = ::cancel,
+                )
+            }
             is Message -> MessageDialog(current)
             is Catalog -> RegionPicker(current.items)
             Settings -> SettingsDialog()
             null -> Unit
         }
-    }
-
-    @Composable
-    private fun ProgressDialog(progress: Progress) {
-        AlertDialog(
-            onDismissRequest = ::cancel,
-            title = { Text(progress.title) },
-            text = {
-                val counts = progress.counts
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (counts != null && counts.total > 0) {
-                        Text("${size(counts.bytes)} of ${size(counts.total)}")
-                        LinearProgressIndicator(
-                            progress = { counts.bytes.toFloat() / counts.total },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    } else {
-                        Text(if (counts == null) "Please wait…" else size(counts.bytes))
-                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = ::cancel) { Text("Cancel") } },
-        )
     }
 
     @Composable
@@ -261,25 +249,23 @@ internal class AtlasCatalog(
 
     fun manage() {
         run("Offline maps", { files.installed() }) { installed ->
-            val choices =
-                buildList<Pair<String, () -> Unit>> {
-                    add("Download a region" to ::browse)
-                    add("Import PMTiles file" to ::openFile)
-                    add("World overview · included" to overview)
-                    for (region in installed) {
-                        add(
-                            "${region.name} · ${size(region.map.length())}" to
-                                {
-                                    dialog =
-                                        Message(
-                                            region.name,
-                                            "${region.updated}\n${region.attribution}".trim(),
-                                            region,
-                                        )
-                                }
-                        )
-                    }
+            val choices = buildList {
+                add(MenuItem(Glyph.Import, "Download region", action = ::browse))
+                add(MenuItem(Glyph.Files, "Import PMTiles", action = ::openFile))
+                add(MenuItem(Glyph.Map, "World", "Included", action = overview))
+                for (region in installed) {
+                    add(
+                        MenuItem(Glyph.Map, region.name, size(region.map.length())) {
+                            dialog =
+                                Message(
+                                    region.name,
+                                    "${region.updated}\n${region.attribution}".trim(),
+                                    region,
+                                )
+                        }
+                    )
                 }
+            }
             dialog = Prompt(Panel.Actions("Offline maps", choices))
         }
     }
@@ -348,12 +334,15 @@ internal class AtlasCatalog(
     @Composable
     private fun RegionPicker(items: List<Listing>) {
         var query by remember { mutableStateOf("") }
-        val options = remember(items) { items.map { item -> item.name to { checkRegion(item) } } }
+        val options =
+            remember(items) {
+                items.map { item -> MenuItem(Glyph.Map, item.name) { checkRegion(item) } }
+            }
         val matches =
             remember(options, query) {
                 val term = query.trim()
                 if (term.isEmpty()) options
-                else options.filter { it.first.contains(term, ignoreCase = true) }
+                else options.filter { it.label.contains(term, ignoreCase = true) }
             }
         val title = if (url.isBlank()) "BBBike · cities" else "Download a region"
         ActionSheet(title, matches, ::dismiss) {

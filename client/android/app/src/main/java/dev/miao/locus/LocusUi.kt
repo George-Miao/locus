@@ -14,16 +14,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun Hint(label: String, content: @Composable () -> Unit) {
+    TooltipBox(
+        positionProvider =
+            TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+        content = content,
+    )
+}
+
+@Composable
+internal fun IconAction(icon: Glyph, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Hint(label) {
+        IconButton(onClick = onClick, enabled = enabled) { Symbol(icon, label, 24.dp) }
+    }
+}
 
 @Composable
 internal fun BoxScope.MapControls(
     remote: Boolean,
-    status: String,
+    status: String?,
     recording: Boolean,
+    loading: Boolean,
     onHeight: (Int) -> Unit,
     onSource: () -> Unit,
     onFilter: () -> Unit,
@@ -34,37 +55,28 @@ internal fun BoxScope.MapControls(
     onMore: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val span = Modifier.widthIn(max = 540.dp).fillMaxWidth().padding(horizontal = 16.dp)
+    val span = Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(horizontal = 16.dp)
     Row(
         span.align(Alignment.TopCenter).padding(top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Surface(onClick = onSource, shape = RoundedCornerShape(20.dp), shadowElevation = 4.dp) {
-            Column(
-                Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                LocusLogo(19.dp)
+        val source = if (remote) "Account snapshot" else "This device"
+        Hint(source) {
+            Surface(onClick = onSource, shape = CircleShape, shadowElevation = 4.dp) {
                 Row(
+                    Modifier.height(48.dp).padding(start = 17.dp, end = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Text(
-                        if (remote) "Account" else "Device",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.onSurfaceVariant,
-                    )
-                    Symbol(Glyph.Down, size = 14.dp)
+                    LocusLogo(18.dp)
+                    VerticalDivider(Modifier.padding(horizontal = 11.dp).height(18.dp))
+                    Symbol(if (remote) Glyph.Cloud else Glyph.System, source, 18.dp)
+                    Symbol(Glyph.Down, size = 16.dp)
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
-        Surface(onClick = onLayers, shape = CircleShape, shadowElevation = 4.dp) {
-            Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-                Symbol(Glyph.Layers, "Layers", 24.dp)
-            }
+        Surface(shape = CircleShape, shadowElevation = 4.dp) {
+            IconAction(Glyph.Layers, "Layers", onClick = onLayers)
         }
     }
     Column(
@@ -72,108 +84,126 @@ internal fun BoxScope.MapControls(
             .align(Alignment.BottomCenter)
             .onSizeChanged { onHeight(it.height) }
             .padding(bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Surface(
-                onClick = onFilter,
-                modifier = Modifier.weight(1f, fill = false),
-                shape = RoundedCornerShape(18.dp),
-                shadowElevation = 3.dp,
-            ) {
+        if (status != null) {
+            Surface(onClick = onFilter, shape = RoundedCornerShape(18.dp), shadowElevation = 3.dp) {
                 Row(
-                    Modifier.heightIn(min = 48.dp).padding(horizontal = 15.dp, vertical = 5.dp),
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Symbol(Glyph.Calendar, size = 19.dp)
-                    Text(
-                        status,
-                        modifier = Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Symbol(Glyph.Down, size = 16.dp)
-                }
-            }
-            Spacer(Modifier.width(10.dp))
-            Surface(onClick = onLocate, shape = CircleShape, shadowElevation = 4.dp) {
-                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-                    Symbol(Glyph.Locate, "Locate", 24.dp)
+                    Symbol(Glyph.Calendar, size = 18.dp)
+                    Text(status, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
-        Surface(shape = RoundedCornerShape(28.dp), shadowElevation = 7.dp) {
-            Row(
-                Modifier.fillMaxWidth().padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Button(
-                    onClick = onRecord,
-                    modifier = Modifier.weight(1.55f).heightIn(min = 54.dp),
-                    shape = RoundedCornerShape(21.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp),
-                    colors =
-                        if (recording)
-                            ButtonDefaults.buttonColors(
-                                containerColor = colors.tertiary,
-                                contentColor = colors.onTertiary,
-                            )
-                        else ButtonDefaults.buttonColors(),
+        Surface(shape = CircleShape, shadowElevation = 6.dp) {
+            Box {
+                Row(
+                    Modifier.fillMaxWidth().padding(7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    val ink = LocalContentColor.current
-                    Canvas(Modifier.size(21.dp)) {
-                        drawCircle(ink, radius = size.width * 0.44f, style = Stroke(2.dp.toPx()))
-                        drawCircle(ink, radius = size.width * 0.24f)
+                    IconAction(Glyph.Calendar, "History filters", onClick = onFilter)
+                    IconAction(Glyph.Edit, "Edit coverage", onClick = onEdit)
+                    val label = if (recording) "Stop recording" else "Start recording"
+                    Hint(label) {
+                        FilledIconButton(
+                            onClick = onRecord,
+                            modifier = Modifier.size(54.dp),
+                            colors =
+                                IconButtonDefaults.filledIconButtonColors(
+                                    containerColor =
+                                        if (recording) colors.tertiary else colors.primary
+                                ),
+                        ) {
+                            if (recording) Symbol(Glyph.Stop, label, 26.dp)
+                            else {
+                                val ink = LocalContentColor.current
+                                Canvas(
+                                    Modifier.size(26.dp).semantics { contentDescription = label }
+                                ) {
+                                    drawCircle(
+                                        ink,
+                                        radius = size.width * 0.45f,
+                                        style = Stroke(2.dp.toPx()),
+                                    )
+                                    drawCircle(ink, radius = size.width * 0.25f)
+                                }
+                            }
+                        }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (recording) "Recording" else "Record", fontWeight = FontWeight.SemiBold)
+                    IconAction(Glyph.Locate, "Locate", onClick = onLocate)
+                    IconAction(Glyph.More, "More", onClick = onMore)
                 }
-                DockAction(Glyph.Edit, "Edit", onEdit)
-                VerticalDivider(Modifier.height(24.dp))
-                DockAction(Glyph.More, "More", onMore)
+                if (loading)
+                    LinearProgressIndicator(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
             }
         }
     }
 }
 
-@Composable
-private fun RowScope.DockAction(icon: Glyph, label: String, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier.weight(1f),
-        contentPadding = PaddingValues(4.dp),
-        colors =
-            ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Symbol(icon)
-            Text(label, style = MaterialTheme.typography.labelMedium)
-        }
-    }
+internal class MenuItem(
+    val icon: Glyph,
+    val label: String,
+    val detail: String? = null,
+    val selected: Boolean = false,
+    val action: () -> Unit,
+) {
+    val destructive
+        get() = icon == Glyph.Trash
 }
-
-internal class MenuItem(val icon: Glyph, val label: String, val action: () -> Unit)
 
 @Composable
 internal fun MenuSheet(entries: List<MenuItem>, dismiss: () -> Unit) {
-    Sheet(dismiss, title = { LocusLogo(26.dp) }) {
-        item { AppearancePicker() }
-        items(entries) { item ->
-            val destructive = item.icon == Glyph.Trash
-            if (destructive)
-                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
-            SheetRow(item.label, item.icon, destructive) {
-                dismiss()
-                item.action()
+    Sheet(
+        dismiss,
+        title = {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                LocusLogo(23.dp)
+                AppearancePicker()
+            }
+        },
+    ) {
+        items(entries.chunked(3)) { row ->
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 5.dp)
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                for (item in row) {
+                    val colors = MaterialTheme.colorScheme
+                    Surface(
+                        onClick = {
+                            dismiss()
+                            item.action()
+                        },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        color = colors.surfaceContainerLow,
+                        contentColor = if (item.destructive) colors.error else colors.primary,
+                        shape = RoundedCornerShape(20.dp),
+                    ) {
+                        Column(
+                            Modifier.padding(horizontal = 4.dp, vertical = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(9.dp),
+                        ) {
+                            Symbol(item.icon, size = 25.dp)
+                            Text(
+                                item.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (item.destructive) colors.error else colors.onSurface,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -182,7 +212,7 @@ internal fun MenuSheet(entries: List<MenuItem>, dismiss: () -> Unit) {
 @Composable
 internal fun ActionSheet(
     title: String,
-    items: List<Pair<String, () -> Unit>>,
+    items: List<MenuItem>,
     onDismiss: () -> Unit,
     subtitle: @Composable (() -> Unit)? = null,
 ) {
@@ -191,18 +221,24 @@ internal fun ActionSheet(
         title = {
             Text(
                 title,
+                Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = (-0.5).sp,
             )
         },
     ) {
         if (subtitle != null)
-            item { Box(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) { subtitle() } }
-        items(items) { (label, action) ->
-            SheetRow(label) {
+            item {
+                Column(
+                    Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    subtitle()
+                }
+            }
+        items(items) { item ->
+            SheetRow(item) {
                 onDismiss()
-                action()
+                item.action()
             }
         }
     }
@@ -221,21 +257,14 @@ private fun Sheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         LazyColumn(contentPadding = PaddingValues(bottom = 18.dp)) {
-            item {
-                Box(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)) { title() }
-            }
+            item { Box(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 10.dp)) { title() } }
             body()
         }
     }
 }
 
 @Composable
-private fun SheetRow(
-    label: String,
-    icon: Glyph? = null,
-    destructive: Boolean = false,
-    action: () -> Unit,
-) {
+private fun SheetRow(item: MenuItem, action: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth()
@@ -245,23 +274,39 @@ private fun SheetRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (icon != null)
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = if (destructive) colors.errorContainer else colors.surfaceContainerLow,
-                contentColor = if (destructive) colors.onErrorContainer else colors.primary,
-            ) {
-                Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                    Symbol(icon, size = 20.dp)
-                }
+        Surface(
+            shape = RoundedCornerShape(13.dp),
+            color =
+                when {
+                    item.destructive -> colors.errorContainer
+                    item.selected -> colors.primary
+                    else -> colors.surfaceContainerLow
+                },
+            contentColor =
+                when {
+                    item.destructive -> colors.onErrorContainer
+                    item.selected -> colors.onPrimary
+                    else -> colors.primary
+                },
+        ) {
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Symbol(item.icon) }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                item.label,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (item.destructive) colors.error else colors.onSurface,
+                fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
+            )
+            item.detail?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
             }
-        Text(
-            label,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = if (destructive) colors.error else colors.onSurface,
-        )
-        Icon(Glyph.Next.vector, null, Modifier.size(17.dp), tint = colors.outline)
+        }
+        if (item.selected)
+            Icon(Glyph.Check.vector, "Selected", Modifier.size(20.dp), tint = colors.primary)
     }
 }

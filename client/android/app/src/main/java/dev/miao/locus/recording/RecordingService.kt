@@ -84,17 +84,17 @@ class RecordingService :
         if (!granted(Manifest.permission.ACCESS_FINE_LOCATION) || !notifications.enabled()) {
             Recorder.end(
                 this,
-                reason = "Allow precise location and recording notifications to resume.",
+                reason = "Allow precise location and recording notifications.",
             )
             return START_NOT_STICKY
         }
         try {
             startForeground(RecordingNotifications.FOREGROUND, notifications.ongoing(detail))
         } catch (_: SecurityException) {
-            Recorder.end(this, reason = "Open Locus to grant location access and resume.")
+            Recorder.end(this, reason = "Open Locus to grant location access.")
             return START_NOT_STICKY
         } catch (_: IllegalStateException) {
-            Recorder.end(this, reason = "Android blocked recording. Open Locus to resume.")
+            Recorder.end(this, reason = "Android blocked recording. Start recording in Locus.")
             return START_NOT_STICKY
         }
         if (!::session.isInitialized || session !== run) {
@@ -150,7 +150,7 @@ class RecordingService :
         if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
             Recorder.end(
                 this,
-                reason = "Precise location access was removed. Grant access to resume.",
+                reason = "Precise location access was removed. Grant access to record again.",
             )
             return
         }
@@ -159,7 +159,7 @@ class RecordingService :
         if (source == null) {
             Recorder.end(
                 this,
-                reason = "No location provider is enabled. Turn on location to resume.",
+                reason = "Turn on location to record again.",
             )
             return
         }
@@ -182,13 +182,13 @@ class RecordingService :
             } catch (_: SecurityException) {
                 Recorder.end(
                     this,
-                    reason = "Android denied precise location access. Check permissions to resume.",
+                    reason = "Android denied precise location access. Check permissions.",
                 )
                 return
             } catch (_: IllegalArgumentException) {
                 Recorder.end(
                     this,
-                    reason = "Location provider unavailable. Check location settings to resume.",
+                    reason = "Location provider unavailable. Check location settings.",
                 )
                 return
             }

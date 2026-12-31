@@ -27,10 +27,8 @@ internal fun Context.recording(): SharedPreferences =
 object Recorder {
     internal const val START = "dev.miao.locus.START"
     internal const val SETTINGS = "dev.miao.locus.SETTINGS"
-    internal const val PAUSE = "dev.miao.locus.PAUSE"
     internal const val STOP = "dev.miao.locus.STOP"
     internal const val ACTIVE = "activeProfile"
-    internal const val PAUSED = "paused"
     internal const val REASON = "reason"
     internal const val REBOOT = "reboot"
     internal const val RECOGNITION = "recognition"
@@ -48,9 +46,7 @@ object Recorder {
 
     fun running(context: Context): Boolean = context.recording().contains(ACTIVE)
 
-    fun stop(context: Context) = end(context.applicationContext)
-
-    fun pause(context: Context) = end(context.applicationContext, pause = true)
+    fun stop(context: Context) = end(context)
 
     // Each run pins the profile selected at start. Stop queues a seal *after* accepted
     // samples, even if the UI immediately switches accounts or starts another run.
@@ -78,7 +74,7 @@ object Recorder {
             val profile = Profiles.current(app)
             val run = Session(profile)
             current = run
-            prefs.edit().putString(ACTIVE, profile).remove(PAUSED).remove(REASON).apply()
+            prefs.edit().putString(ACTIVE, profile).remove(REASON).apply()
             writer.execute {
                 // A process exit or full disk can interrupt the seal queued on stop.
                 // Don't join a new track to those already durable samples.
@@ -89,16 +85,15 @@ object Recorder {
         try {
             app.startForegroundService(Intent(app, RecordingService::class.java))
         } catch (_: IllegalStateException) {
-            end(app, reason = "Android blocked background recording. Open Locus to resume.")
+            end(app, reason = "Android blocked background recording. Start recording in Locus.")
         } catch (_: SecurityException) {
-            end(app, reason = "Check location permissions and resume from Locus.")
+            end(app, reason = "Check location permissions before starting again.")
         }
     }
 
     @Synchronized
     internal fun end(
         context: Context,
-        pause: Boolean = false,
         reason: String? = null,
         completed: (() -> Unit)? = null,
     ) {
@@ -108,7 +103,6 @@ object Recorder {
         app.recording()
             .edit()
             .remove(ACTIVE)
-            .putBoolean(PAUSED, pause)
             .putString(REASON, reason)
             .apply {
                 if (session != null) putBoolean("unfinished:${session.profile}", true)
@@ -117,7 +111,7 @@ object Recorder {
         app.stopService(Intent(app, RecordingService::class.java))
         val notifications = RecordingNotifications(app)
         notifications.clear()
-        if (reason != null) notifications.alert(reason) else if (pause) notifications.paused()
+        if (reason != null) notifications.alert(reason)
         writer.execute {
             try {
                 if (session != null && !session.failed) finish(app, session)
@@ -164,11 +158,11 @@ object Recorder {
                 write()
                 return
             } catch (_: SQLiteException) {
-                "Cannot save location history. Check free storage before resuming."
+                "Cannot save location history. Check free storage."
             } catch (_: HistoryException) {
-                "Cannot encode location history. Check the recording before resuming."
+                "Cannot encode location history. Check the recording before starting again."
             } catch (_: JournalException) {
-                "Cannot finalize location history. Check the recording before resuming."
+                "Cannot finalize location history. Check the recording before starting again."
             }
         session.failed = true
         synchronized(this) {
@@ -194,19 +188,14 @@ class RecordingReceiver : BroadcastReceiver() {
                     val result = goAsync()
                     Recorder.end(
                         context,
-                        reason = "Phone restarted. Tap Resume to continue recording.",
+                        reason = "Phone restarted. Tap Start to record again.",
                         completed = result::finish,
                     )
                 }
             }
-            Recorder.PAUSE,
             Recorder.STOP -> {
                 val result = goAsync()
-                Recorder.end(
-                    context,
-                    pause = intent.action == Recorder.PAUSE,
-                    completed = result::finish,
-                )
+                Recorder.end(context, completed = result::finish)
             }
             Motion.TRANSITION -> Motion.receive(intent)
         }

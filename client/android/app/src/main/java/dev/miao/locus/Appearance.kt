@@ -18,8 +18,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 
@@ -79,6 +81,29 @@ private val dark =
         surfaceTint = Color(0xFF84E5C1),
     )
 
+private val type =
+    Typography(
+        headlineSmall =
+            TextStyle(
+                fontSize = 25.sp,
+                lineHeight = 32.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.6).sp,
+            ),
+        titleLarge =
+            TextStyle(
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.3).sp,
+            ),
+        titleMedium =
+            TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+        labelLarge =
+            TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+        bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
+    )
+
 private enum class Mode(val label: String, val icon: Glyph) {
     System("System", Glyph.System),
     Bright("Bright", Glyph.Sun),
@@ -115,7 +140,11 @@ internal fun ComponentActivity.LocusTheme(content: @Composable () -> Unit) {
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     }
     CompositionLocalProvider(LocalAppearance provides appearance, LocalDark provides night) {
-        MaterialTheme(colorScheme = if (night) dark else bright, content = content)
+        MaterialTheme(
+            colorScheme = if (night) dark else bright,
+            typography = type,
+            content = content,
+        )
     }
 }
 
@@ -132,40 +161,25 @@ internal fun AppearancePicker() {
     }
     val appearance = LocalAppearance.current
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 10.dp)) {
-        Text(
-            "Appearance",
-            style = MaterialTheme.typography.labelLarge,
-            color = colors.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        Surface(color = colors.surfaceContainer, shape = RoundedCornerShape(18.dp)) {
-            Row(Modifier.fillMaxWidth().selectableGroup().padding(4.dp)) {
-                for (mode in Mode.entries) {
-                    val selected = appearance.mode == mode
+    Surface(color = colors.surfaceContainer, shape = RoundedCornerShape(24.dp)) {
+        Row(Modifier.selectableGroup()) {
+            for (mode in Mode.entries) {
+                val selected = appearance.mode == mode
+                Hint(mode.label) {
                     Surface(
-                        color = if (selected) colors.surface else Color.Transparent,
-                        contentColor = if (selected) colors.primary else colors.onSurfaceVariant,
-                        shape = RoundedCornerShape(14.dp),
-                        shadowElevation = if (selected) 2.dp else 0.dp,
-                        modifier = Modifier.weight(1f),
+                        color = if (selected) colors.primary else Color.Transparent,
+                        contentColor = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                        shape = RoundedCornerShape(24.dp),
+                        modifier =
+                            Modifier.clip(RoundedCornerShape(24.dp)).selectable(
+                                selected,
+                                role = Role.RadioButton,
+                            ) {
+                                appearance.select(mode)
+                            },
                     ) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(14.dp))
-                                .selectable(selected, role = Role.RadioButton) {
-                                    appearance.select(mode)
-                                }
-                                .heightIn(min = 48.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement =
-                                Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                        ) {
-                            Symbol(mode.icon, size = 18.dp)
-                            Text(
-                                mode.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            )
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            Symbol(mode.icon, mode.label, 20.dp)
                         }
                     }
                 }
