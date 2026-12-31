@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -23,6 +25,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -49,6 +52,49 @@ internal fun IconAction(icon: Glyph, label: String, enabled: Boolean = true, onC
     }
 }
 
+@Composable
+private fun LocateButton(searching: Boolean, bars: Int, onClick: () -> Unit) {
+    val label = if (searching) "Cancel location search" else "Locate"
+    val signal = if (bars == 0) "GPS signal unavailable" else "GPS signal: $bars of 4"
+    val colors = MaterialTheme.colorScheme
+    val active = if (bars <= 2) colors.tertiary else colors.primary
+    val inactive = colors.onSurface.copy(alpha = 0.26f)
+    Hint("$label · $signal") {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier.size(48.dp).semantics { stateDescription = signal },
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (searching)
+                    CircularProgressIndicator(
+                        Modifier.size(22.dp).semantics { contentDescription = label },
+                        strokeWidth = 2.dp,
+                    )
+                else Symbol(Glyph.Locate, label, 22.dp)
+                Canvas(Modifier.size(16.dp, 14.dp)) {
+                    val step = size.width / 4
+                    val stroke = step * 0.68f
+                    val bottom = size.height - stroke / 2
+                    repeat(4) { index ->
+                        val x = step * (index + 0.5f)
+                        val height = (size.height - stroke) * (index + 1) / 4
+                        drawLine(
+                            if (index < bars) active else inactive,
+                            Offset(x, bottom),
+                            Offset(x, bottom - height),
+                            strokeWidth = stroke,
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Use the current window, not the device type: folding and split screen can change both axes.
 @Composable
 private fun sideControls(): Boolean {
@@ -64,6 +110,7 @@ internal fun BoxScope.MapControls(
     status: String?,
     recording: Boolean,
     locating: Boolean,
+    gpsBars: Int,
     loading: Boolean,
     onInsets: (IntSize) -> Unit,
     onSource: () -> Unit,
@@ -150,17 +197,7 @@ internal fun BoxScope.MapControls(
                 }
             }
         }
-        if (locating) {
-            val cancel = "Cancel GPS search"
-            Hint(cancel) {
-                IconButton(onClick = onLocate) {
-                    CircularProgressIndicator(
-                        Modifier.size(22.dp).semantics { contentDescription = cancel },
-                        strokeWidth = 2.dp,
-                    )
-                }
-            }
-        } else IconAction(Glyph.Locate, "Locate", onClick = onLocate)
+        LocateButton(locating, gpsBars, onLocate)
         IconAction(Glyph.More, "More", onClick = onMore)
     }
     if (rail) {

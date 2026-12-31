@@ -4,9 +4,7 @@ import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.content.Intent
 import android.content.SharedPreferences
-import android.location.LocationManager
 import android.os.Bundle
-import android.os.CancellationSignal
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -23,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
-import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -56,11 +53,10 @@ class MainActivity : ComponentActivity() {
     private var viewport: TrailWindow? = null
     private var rendering: Job? = null
     private val renderWorker = Dispatchers.IO.limitedParallelism(1)
-    private var locating by mutableStateOf<CancellationSignal?>(null)
     private val locationPermission =
         registerForActivityResult(RequestMultiplePermissions()) { permissions ->
-            if (permissions[ACCESS_FINE_LOCATION] == true) locate()
-            else message("Allow precise location to use GPS.")
+            if (permissions[ACCESS_COARSE_LOCATION] == true) map.location.locate()
+            else message("Allow location access to use Locate.")
         }
     private var pickerProfile: String? = null
     private val db
@@ -73,40 +69,9 @@ class MainActivity : ComponentActivity() {
 
     private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
-    private fun cancelLocate() {
-        locating?.cancel()
-        locating = null
-    }
-
     private fun locate() {
-        if (locating != null) return cancelLocate()
-        if (!granted(ACCESS_FINE_LOCATION)) {
-            locationPermission.launch(arrayOf(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION))
-            return
-        }
-        val locations = getSystemService(LocationManager::class.java)!!
-        if (!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            message("Turn on location to use GPS.")
-            return
-        }
-        val request = CancellationSignal()
-        locating = request
-        try {
-            LocationManagerCompat.getCurrentLocation(
-                locations,
-                LocationManager.GPS_PROVIDER,
-                request,
-                mainExecutor,
-            ) { location ->
-                if (request.isCanceled) return@getCurrentLocation
-                locating = null
-                if (location == null) message("No GPS fix. Try again outdoors.")
-                else map.locate(location.coordinates())
-            }
-        } catch (_: SecurityException) {
-            cancelLocate()
-            message("Allow precise location to use GPS.")
-        }
+        if (granted(ACCESS_COARSE_LOCATION)) map.location.locate()
+        else locationPermission.launch(arrayOf(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,10 +79,7 @@ class MainActivity : ComponentActivity() {
         pickerProfile = savedInstanceState?.getString("picker")
         map = LocusMap(this)
         profile = Profiles.current(this)
-        map.onEditing = {
-            if (it) cancelLocate()
-            editing = it
-        }
+        map.onEditing = { editing = it }
         map.onViewport = {
             // Keep one load in flight and one latest destination, not a queue of camera frames.
             viewport = it
@@ -138,7 +100,8 @@ class MainActivity : ComponentActivity() {
                             remote = remote,
                             status = status,
                             recording = recordingActive,
-                            locating = locating != null,
+                            locating = map.location.searching,
+                            gpsBars = map.location.signal.bars,
                             loading = loading && transfers.current == null && busy == null,
                             onInsets = { insets = it },
                             onSource = ::selectSource,
@@ -655,7 +618,6 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        cancelLocate()
         rendering?.cancel()
         map.onStop()
         super.onStop()

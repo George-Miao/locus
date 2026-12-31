@@ -46,7 +46,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -124,6 +123,7 @@ class LocusMap(private val activity: Activity) {
     private val prefs = activity.getSharedPreferences("atlas", Activity.MODE_PRIVATE)
     private val camera = AtlasCamera(activity.resources.displayMetrics.density)
     private val canvas = AtlasCanvas(activity, camera)
+    internal val location = MapLocation(canvas, ::center, ::message)
     private val manager =
         activity.getSystemService(Activity.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val configured =
@@ -165,7 +165,6 @@ class LocusMap(private val activity: Activity) {
     private var autoCenter = true
     private var failed = false
     private var loaded = false
-    private var markerJob: Job? = null
     private var styleJob: Job? = null
     private var lastViewport: TrailWindow? = null
     private val timeout = Runnable { if (!loaded && googleSelected()) fallback() }
@@ -292,21 +291,18 @@ class LocusMap(private val activity: Activity) {
     }
 
     internal fun show(trail: Trail?, latest: Coordinates?) {
-        canvas.latest = latest
+        // A load overtaken by a reversal must not replace a still-visible layer with a blank edge.
+        if (trail != null && trail.window !== lastViewport && !trail.window.covers(camera)) return
+        if (trail == null || trail.window.global) canvas.overview = null
         canvas.trail = trail
+        location.showLatest(latest)
         if (latest != null && autoCenter) center(latest)
         canvas.invalidate()
     }
 
-    fun locate(point: Coordinates) {
-        markerJob?.cancel()
-        canvas.current = point
-        center(point)
-        markerJob = scope.launch {
-            delay(30_000)
-            canvas.current = null
-            canvas.invalidate()
-        }
+    private fun gesture() {
+        autoCenter = false
+        location.gesture()
     }
 
     private fun center(point: Coordinates) = move(point, maxOf(13.0, camera.zoom))
@@ -393,6 +389,7 @@ class LocusMap(private val activity: Activity) {
 
     private fun beginEdit(kind: String) {
         autoCenter = false
+        location.cancel()
         val panel =
             MapEditor(activity, camera, scope, kind, preview) { shapes ->
                 cancelEdit()
@@ -500,8 +497,7 @@ class LocusMap(private val activity: Activity) {
                 moved(value.target.latitude, value.target.longitude, value.zoom.toDouble())
             }
             ready.setOnCameraMoveStartedListener { reason ->
-                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE)
-                    autoCenter = false
+                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) gesture()
             }
             ready.setOnCameraMoveListener { capture() }
             ready.setOnCameraIdleListener {
@@ -556,8 +552,7 @@ class LocusMap(private val activity: Activity) {
                 value.target?.let { moved(it.latitude, it.longitude, value.zoom + 1) }
             }
             ready.addOnCameraMoveStartedListener { reason ->
-                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
-                    autoCenter = false
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) gesture()
             }
             ready.addOnCameraMoveListener { capture() }
             ready.addOnCameraIdleListener {
@@ -601,6 +596,7 @@ class LocusMap(private val activity: Activity) {
 
     fun onResume() {
         resumed = true
+        location.resume()
         when (val map = sdk) {
             is GoogleView -> {
                 map.onResume()
@@ -612,6 +608,7 @@ class LocusMap(private val activity: Activity) {
 
     fun onPause() {
         resumed = false
+        location.pause()
         root.removeCallbacks(timeout)
         when (val map = sdk) {
             is GoogleView -> map.onPause()
