@@ -16,7 +16,6 @@ import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.roundToInt
 import kotlin.math.sinh
-import org.locus.bindings.Coordinates
 
 private const val BLOCKS = 128 * 128
 private const val RECORD_BYTES = 512 + 3
@@ -36,7 +35,10 @@ internal class FogReader(private val sink: ImportSink) {
         tile(input, requireNotNull(tileId(name)) { "Invalid Fog of World tile name" })
     }
 
-    fun folder(resolver: ContentResolver, tree: Uri) {
+    fun folder(resolver: ContentResolver, tree: Uri, progress: ReportProgress?) {
+        // Count only valid tile documents, including a nested Sync directory.
+        // Keep document IDs, never compressed or decoded tiles, between passes.
+        val tiles = mutableListOf<Pair<String, Int>>()
         val columns =
             arrayOf(
                 Document.COLUMN_DOCUMENT_ID,
@@ -56,16 +58,19 @@ internal class FogReader(private val sink: ImportSink) {
                             continue
                         }
                         val id = tileId(name) ?: continue
-                        val file =
-                            DocumentsContract.buildDocumentUriUsingTree(tree, rows.getString(0))
-                        requireNotNull(resolver.openInputStream(file)) {
-                                "Cannot open Fog of World tile"
-                            }
-                            .use { tile(it, id) }
+                        tiles.add(rows.getString(0) to id)
                     }
                 }
         }
         scan(DocumentsContract.getTreeDocumentId(tree), true)
+        val total = tiles.size.toLong()
+        progress?.invoke(0, total)
+        for ((index, entry) in tiles.withIndex()) {
+            val file = DocumentsContract.buildDocumentUriUsingTree(tree, entry.first)
+            requireNotNull(resolver.openInputStream(file)) { "Cannot open Fog of World tile" }
+                .use { tile(it, entry.second) }
+            progress?.invoke(index + 1L, total)
+        }
     }
 
     fun archive(input: InputStream) {
@@ -149,14 +154,13 @@ internal class FogReader(private val sink: ImportSink) {
             if (bits == 0L) continue
             val mercator = PI * (1.0 - 2.0 * (y + row + 0.5) / WORLD)
             val lat = (Math.toDegrees(atan(sinh(mercator))) * 1e7).roundToInt()
-            fun center(column: Int) =
-                Coordinates(lat, (((x + column + 0.5) / WORLD * 360 - 180) * 1e7).roundToInt())
+            fun center(column: Int) = (((x + column + 0.5) / WORLD * 360 - 180) * 1e7).roundToInt()
             while (bits != 0L) {
                 val start = bits.countLeadingZeroBits()
                 val length = (bits shl start).inv().countLeadingZeroBits()
                 val end = start + length
                 val first = center(start)
-                sink.bitmapRun(first, if (length == 1) first else center(end - 1), length)
+                sink.bitmapRun(lat, first, if (length == 1) first else center(end - 1), length)
                 if (end == 64) break
                 bits = bits and (-1L ushr end)
             }

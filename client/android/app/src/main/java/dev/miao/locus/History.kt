@@ -22,7 +22,7 @@ internal fun DB.scalar(sql: String, vararg args: String): Long =
     rawQuery(sql, args).use { if (it.moveToFirst()) it.getLong(0) else 0L }
 
 private class Journal(context: Context, profile: String) :
-    SQLiteOpenHelper(context, "history-$profile.db", null, 1) {
+    SQLiteOpenHelper(context, "history-$profile.db", null, 2) {
     init {
         setWriteAheadLoggingEnabled(true)
     }
@@ -38,8 +38,9 @@ private class Journal(context: Context, profile: String) :
         db.execSQL("CREATE INDEX latest ON frames(end_ms)")
         db.execSQL("CREATE INDEX pending ON frames(sent,stream,first)")
         db.execSQL(
-            "CREATE TABLE edits (id TEXT PRIMARY KEY, kind TEXT NOT NULL, body TEXT NOT NULL, sent INTEGER NOT NULL)"
+            "CREATE TABLE edits (id TEXT PRIMARY KEY, kind TEXT NOT NULL, body TEXT NOT NULL, sent INTEGER NOT NULL, runs BLOB)"
         )
+        db.execSQL("CREATE INDEX edit_kind ON edits(kind)")
         db.execSQL(
             "CREATE TABLE state (id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, generation INTEGER NOT NULL)"
         )
@@ -49,8 +50,11 @@ private class Journal(context: Context, profile: String) :
         )
     }
 
-    override fun onUpgrade(db: DB, oldVersion: Int, newVersion: Int) =
-        error("Unsupported history database")
+    override fun onUpgrade(db: DB, oldVersion: Int, newVersion: Int) {
+        // Existing edits keep their original JSON, IDs and sync receipts.
+        db.execSQL("ALTER TABLE edits ADD COLUMN runs BLOB")
+        db.execSQL("CREATE INDEX edit_kind ON edits(kind)")
+    }
 }
 
 object History {
@@ -61,6 +65,14 @@ object History {
         )
     private val journals = mutableMapOf<String, Journal>()
 
+    private class Snapshot(val db: DB) {
+        val edits = MapEdits()
+        var last = 0L
+    }
+
+    private var snapshot: Snapshot? = null
+    private val EMPTY = ByteArray(0)
+
     fun db(context: Context, profile: String = Profiles.current(context)): DB =
         synchronized(journals) {
             journals
@@ -68,10 +80,15 @@ object History {
                 .writableDatabase
         }
 
+    @Synchronized
     internal fun remove(context: Context, profile: String) {
         synchronized(journals) {
-            journals.remove(profile)?.close()
             val name = "history-$profile.db"
+            if (snapshot?.db?.path == context.getDatabasePath(name).path) {
+                snapshot?.edits?.destroy()
+                snapshot = null
+            }
+            journals.remove(profile)?.close()
             check(!context.getDatabasePath(name).exists() || context.deleteDatabase(name)) {
                 "Could not remove local history"
             }
@@ -137,8 +154,44 @@ object History {
         db.execSQL("DELETE FROM staging")
     }
 
-    fun edits(db: DB) =
-        db.rows("SELECT body FROM edits ORDER BY rowid") { JSONObject(it.getString(0)) }
+    fun editHeaders(db: DB) =
+        db.rows("SELECT CAST(body AS BLOB) FROM edits ORDER BY rowid") {
+            JSONObject(editHeader(it.getBlob(0)))
+        }
+
+    // Keyset scans keep CursorWindow refills from rescanning long journals.
+    // The upper bound belongs to the same snapshot as the frames and staging.
+    private fun scan(db: DB, after: Long, end: Long, visit: (Cursor) -> Unit) {
+        var last = after
+        while (last < end) {
+            db.rawQuery(
+                    "SELECT rowid,CAST(body AS BLOB),runs FROM edits WHERE rowid>? AND rowid<=? ORDER BY rowid LIMIT 32",
+                    arrayOf(last.toString(), end.toString()),
+                )
+                .use { rows ->
+                    check(rows.moveToFirst()) { "Missing history edits" }
+                    do {
+                        visit(rows)
+                        last = rows.getLong(0)
+                    } while (rows.moveToNext())
+                }
+        }
+    }
+
+    private fun wire(row: Cursor): ByteArray {
+        val body = row.getBlob(1)
+        return if (row.isNull(2)) body else expandEdit(body, row.getBlob(2))
+    }
+
+    fun forEachEdit(db: DB, visit: (ByteArray) -> Unit) {
+        scan(db, 0, db.scalar("SELECT max(rowid) FROM edits")) { visit(wire(it)) }
+    }
+
+    fun pendingEdit(db: DB, id: String): ByteArray =
+        db.rawQuery("SELECT rowid,CAST(body AS BLOB),runs FROM edits WHERE id=?", arrayOf(id)).use {
+            check(it.moveToFirst())
+            wire(it)
+        }
 
     fun permanent(db: DB) =
         db.rows("SELECT body FROM edits WHERE kind IN ('delete','remove')") {
@@ -180,7 +233,7 @@ object History {
     )
 
     // Redact in key order. Replacements never extend beyond the original range.
-    private fun redact(db: DB, rule: JSONObject) {
+    private fun redact(db: DB, rule: String) {
         val rules = "[$rule]"
         var stream = ""
         var first = 0L
@@ -214,24 +267,29 @@ object History {
         }
     }
 
-    fun apply(db: DB, operation: JSONObject, remote: Boolean = false, restored: Boolean = false) {
+    fun apply(db: DB, operation: JSONObject, runs: ByteArray? = null) {
         val id = operation.getString("id")
         val kind = operation.getString("kind")
-        if (db.scalar("SELECT count(*) FROM edits WHERE id=?", id) != 0L) return
-        if (!remote && !restored && kind in listOf("paint", "import")) {
+        if (kind == "paint" || kind == "import") {
             val seen =
                 db.rows("SELECT id FROM edits WHERE kind IN ('erase','delete')") { it.getString(0) }
             operation.put("seen", JSONArray(seen))
         }
         val body = operation.toString()
         validateEdit(body)
+        apply(db, StoredEdit(id, kind, body, runs), false)
+    }
+
+    fun apply(db: DB, edit: StoredEdit, remote: Boolean) {
+        val (id, kind, body, runs) = edit
+        if (db.scalar("SELECT count(*) FROM edits WHERE id=?", id) != 0L) return
         if (kind == "delete" || kind == "remove") {
             seal(db)
-            redact(db, operation)
+            redact(db, body)
         }
         db.execSQL(
-            "INSERT INTO edits VALUES (?,?,?,?)",
-            arrayOf(id, kind, body, if (remote) 1 else 0),
+            "INSERT INTO edits VALUES (?,?,?,?,?)",
+            arrayOf(id, kind, body, if (remote) 1 else 0, runs),
         )
         invalidate(db, true)
     }
@@ -327,6 +385,7 @@ object History {
         return parts.first().first to output.toString("UTF-8")
     }
 
+    @Synchronized
     fun local(db: DB, query: String): String {
         cached(db, query, false)?.let {
             return it.second
@@ -334,7 +393,7 @@ object History {
         val filter = JSONObject(query)
         // Sealing moves fixes between tables. Capture both sides of that move at one
         // generation, then release the writer before native density computation.
-        val (generation, operations, input) =
+        val (generation, end, input) =
             db.transaction(exclusive = false) {
                 // Density needs observations preceding the interval for overlapping visits.
                 val frames =
@@ -351,11 +410,23 @@ object History {
                 frames.addAll(pendingFrames(this))
                 Triple(
                     scalar("SELECT generation FROM state"),
-                    JSONArray(edits(this)).toString(),
+                    scalar("SELECT max(rowid) FROM edits"),
                     frames,
                 )
             }
-        val result = renderMap(query, operations, input)
+        // Edits are immutable and append-only. Keep one native index, not a
+        // second copy of the journal for every pan, zoom or recorded fix.
+        val view =
+            snapshot?.takeIf { it.db === db }
+                ?: run {
+                    snapshot?.edits?.destroy()
+                    Snapshot(db).also { snapshot = it }
+                }
+        scan(db, view.last, end) { row ->
+            view.edits.append(row.getBlob(1), if (row.isNull(2)) EMPTY else row.getBlob(2))
+            view.last = row.getLong(0)
+        }
+        val result = view.edits.render(query, input)
         cache(db, query, false, generation, result)
         return result
     }

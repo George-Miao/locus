@@ -292,7 +292,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun undo() {
-        background({ History.edits(db) }) { edits ->
+        background({ History.editHeaders(db) }) { edits ->
             val undone =
                 edits.mapNotNull { it.optString("target").takeIf(String::isNotEmpty) }.toSet()
             val removed =

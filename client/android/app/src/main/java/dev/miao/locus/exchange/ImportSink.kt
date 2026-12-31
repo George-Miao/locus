@@ -1,5 +1,6 @@
 package dev.miao.locus
 
+import java.nio.ByteBuffer
 import kotlin.math.abs
 import org.locus.bindings.Coordinates
 import org.locus.bindings.Fix
@@ -11,6 +12,7 @@ private const val CELLS = 65_536
 internal class ImportSink(
     private val track: (List<Fix>, Boolean) -> Unit,
     private val coverage: (List<Shape>) -> Unit,
+    private val bitmap: (ByteArray, Int) -> Unit,
 ) {
     private var emitted = false
     private var startsTrack = true
@@ -19,6 +21,8 @@ internal class ImportSink(
     private var shapes = ArrayList<Shape>()
     private var points = 0
     private var cells = 0
+    private var runs: ByteBuffer? = null
+    private var pixels = 0
 
     fun dated(fix: Fix) {
         endPath()
@@ -75,12 +79,22 @@ internal class ImportSink(
         cells += cost
     }
 
-    fun bitmapRun(first: Coordinates, last: Coordinates, length: Int) {
-        if (points + 2 > POINTS || cells + length > CELLS) flushCoverage()
-        val run = if (length == 1) listOf(first) else listOf(first, last)
-        shapes.add(Shape(run, 0.0, false))
-        points += run.size
-        cells += length
+    // Store exact E7 endpoints as big-endian triples, not a JSON object per stroke.
+    // Even 4096 full 64-pixel rows fit the per-edit raster budget.
+    fun bitmapRun(lat: Int, first: Int, last: Int, length: Int) {
+        val batch = runs ?: ByteBuffer.allocate(4096 * 12).also { runs = it }
+        batch.putInt(lat).putInt(first).putInt(last)
+        pixels += length
+        if (!batch.hasRemaining()) flushBitmap(batch)
+    }
+
+    private fun flushBitmap(batch: ByteBuffer) {
+        if (pixels == 0) return
+        val bytes = batch.array()
+        bitmap(if (batch.hasRemaining()) bytes.copyOf(batch.position()) else bytes, pixels)
+        emitted = true
+        pixels = 0
+        batch.clear()
     }
 
     fun boundary() {
@@ -115,6 +129,7 @@ internal class ImportSink(
     fun finish() {
         boundary()
         flushCoverage()
+        runs?.let(::flushBitmap)
         require(emitted) { "No GPX, KML or Fog of World locations found" }
     }
 }

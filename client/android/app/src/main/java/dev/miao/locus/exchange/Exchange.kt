@@ -17,39 +17,39 @@ object Exchange {
         uri: Uri,
         track: (fixes: List<Fix>, startsTrack: Boolean) -> Unit,
         coverage: (List<Shape>) -> Unit,
+        bitmap: (runs: ByteArray, pixels: Int) -> Unit,
+        progress: ReportProgress? = null,
     ) {
-        val sink = ImportSink(track, coverage)
+        val sink = ImportSink(track, coverage, bitmap)
         val resolver = context.contentResolver
         if (DocumentsContract.isTreeUri(uri) && !DocumentsContract.isDocumentUri(context, uri)) {
-            FogReader(sink).folder(resolver, uri)
+            FogReader(sink).folder(resolver, uri, progress)
         } else {
-            requireNotNull(resolver.openInputStream(uri)) { "Cannot open import" }
-                .buffered()
-                .use { input ->
-                    input.mark(2)
-                    val first = input.read()
-                    val second = input.read()
-                    input.reset()
-                    when {
-                        first == 'P'.code && second == 'K'.code -> FogReader(sink).archive(input)
-                        first == 0x78 -> {
-                            val name =
-                                if (uri.scheme == "content") {
-                                    resolver
-                                        .query(
-                                            uri,
-                                            arrayOf(OpenableColumns.DISPLAY_NAME),
-                                            null,
-                                            null,
-                                            null,
-                                        )
-                                        ?.use { if (it.moveToFirst()) it.getString(0) else null }
-                                } else null
-                            FogReader(sink).single(input, name ?: uri.lastPathSegment.orEmpty())
-                        }
-                        else -> TrackXml(sink, context.cacheDir).read(input)
+            resolver.measuredInput(uri, progress).buffered().use { input ->
+                input.mark(2)
+                val first = input.read()
+                val second = input.read()
+                input.reset()
+                when {
+                    first == 'P'.code && second == 'K'.code -> FogReader(sink).archive(input)
+                    first == 0x78 -> {
+                        val name =
+                            if (uri.scheme == "content") {
+                                resolver
+                                    .query(
+                                        uri,
+                                        arrayOf(OpenableColumns.DISPLAY_NAME),
+                                        null,
+                                        null,
+                                        null,
+                                    )
+                                    ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                            } else null
+                        FogReader(sink).single(input, name ?: uri.lastPathSegment.orEmpty())
                     }
+                    else -> TrackXml(sink, context.cacheDir).read(input)
                 }
+            }
         }
         sink.finish()
     }

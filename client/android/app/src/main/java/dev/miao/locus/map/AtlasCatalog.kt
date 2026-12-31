@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
-import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
@@ -16,9 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import java.io.FilterInputStream
 import java.io.IOException
-import java.io.InputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -487,25 +484,5 @@ internal class AtlasCatalog(
         ) {
             dialog = Message("Map credits", it)
         }
-    }
-}
-
-private class Metered(
-    stream: InputStream,
-    private val total: Long,
-    private val update: (Long, Long) -> Unit,
-) : FilterInputStream(stream) {
-    private var bytes = 0L
-    private var last = 0L
-
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        val n = super.read(buffer, offset, length)
-        if (n > 0) bytes += n
-        val now = SystemClock.elapsedRealtime()
-        if (now - last > 150 || bytes == total) {
-            last = now
-            update(bytes, total)
-        }
-        return n
     }
 }

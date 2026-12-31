@@ -40,5 +40,6 @@ androidComponents.onVariants { variant ->
 tasks.named("preBuild") { dependsOn(generateBindings) }
 
 dependencies {
+    compileOnly("androidx.annotation:annotation:1.9.1")
     implementation("net.java.dev.jna:jna:5.19.1@aar")
 }

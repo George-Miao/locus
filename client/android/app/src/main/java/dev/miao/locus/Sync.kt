@@ -13,7 +13,9 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody
 import org.json.JSONObject
+import org.locus.bindings.decodeEdit
 
 class Rejected(val status: Int) :
     IOException(
@@ -27,7 +29,12 @@ class Rejected(val status: Int) :
 class Remote(private val context: Context, private val profile: String) {
     private val server = requireNotNull(Profiles.identity(context, profile)).server.trimEnd('/')
 
-    private fun request(path: String, bytes: ByteArray, type: String): JSONObject {
+    private fun <T> request(
+        path: String,
+        bytes: ByteArray,
+        type: String,
+        read: (ResponseBody) -> T,
+    ): T {
         val request =
             Request.Builder()
                 .url("$server/$path")
@@ -37,15 +44,28 @@ class Remote(private val context: Context, private val profile: String) {
                 .build()
         return http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw Rejected(response.code)
-            JSONObject(requireNotNull(response.body).string())
+            read(requireNotNull(response.body))
         }
     }
 
     fun post(path: String, json: JSONObject) =
-        request(path, json.toString().toByteArray(), "application/json")
+        request(path, json.toString().toByteArray(), "application/json") { JSONObject(it.string()) }
+
+    fun changes(after: Long, visit: (ByteArray) -> Unit): Long =
+        request(
+            "changes",
+            JSONObject().put("after", after).toString().toByteArray(),
+            "application/json",
+        ) {
+            readChanges(it.source(), visit)
+        }
+
+    fun edit(body: ByteArray) = request("edit", body, "application/json") { Unit }
 
     fun upload(bytes: ByteArray) =
-        request("upload", bytes, "application/octet-stream").getLong("next")
+        request("upload", bytes, "application/octet-stream") {
+            JSONObject(it.string()).getLong("next")
+        }
 
     companion object {
         private val http =
@@ -125,15 +145,15 @@ object Sync {
             val filter = if (urgent) " AND kind IN ('delete','remove')" else ""
             val changes =
                 db.rows(
-                    "SELECT body FROM edits WHERE sent=0$filter ORDER BY kind NOT IN ('delete','remove'),rowid"
+                    "SELECT id FROM edits WHERE sent=0$filter ORDER BY kind NOT IN ('delete','remove'),rowid"
                 ) {
-                    JSONObject(it.getString(0))
+                    it.getString(0)
                 }
-            for (change in changes) {
-                remote.post("edit", change)
-                db.execSQL("UPDATE edits SET sent=1 WHERE id=?", arrayOf(change.getString("id")))
+            for (id in changes) {
+                remote.edit(History.pendingEdit(db, id))
+                db.execSQL("UPDATE edits SET sent=1 WHERE id=?", arrayOf(id))
             }
-            pull(db, remote)
+            pull(context, db, remote)
             if (!urgent) {
                 db.transaction { History.seal(this) }
                 val pending =
@@ -167,7 +187,7 @@ object Sync {
                         acknowledge()
                     }
                 }
-                pull(db, remote)
+                pull(context, db, remote)
                 prefs(context, profile)
                     .edit()
                     .remove("error")
@@ -178,16 +198,15 @@ object Sync {
             Unit
         }
 
-    private fun pull(db: SQLiteDatabase, remote: Remote) {
+    private fun pull(context: Context, db: SQLiteDatabase, remote: Remote) {
         val after = db.scalar("SELECT revision FROM state")
-        val changes = remote.post("changes", JSONObject().put("after", after))
-        val revision = changes.getLong("revision")
-        db.transaction {
-            changes.getJSONArray("edits").objects().forEach {
-                History.apply(this, it, remote = true)
+        EditSpool(context.cacheDir).use { edits ->
+            val revision = remote.changes(after, edits::add)
+            db.transaction {
+                edits.forEach { History.apply(this, decodeEdit(it), remote = true) }
+                execSQL("UPDATE state SET revision=?", arrayOf(revision))
+                execSQL("DELETE FROM cache WHERE remote=1 AND revision<>?", arrayOf(revision))
             }
-            execSQL("UPDATE state SET revision=?", arrayOf(revision))
-            execSQL("DELETE FROM cache WHERE remote=1 AND revision<>?", arrayOf(revision))
         }
     }
 
