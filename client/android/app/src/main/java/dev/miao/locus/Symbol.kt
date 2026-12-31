@@ -18,6 +18,36 @@ import androidx.compose.ui.unit.dp
 internal enum class Glyph(path: String, strokeWidth: Float = 1.9f) {
     Down("M6 9L12 15L18 9"),
     Next("M9 6L15 12L9 18"),
+    Check("M4 12L9 17L20 6", 2.4f),
+    Close("M5 5L19 19 M5 19L19 5"),
+    Stop("M6 6H18V18H6Z", 2.5f),
+    Play("M6 4L20 12L6 20Z"),
+    Info("M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12 M12 11V17 M12 7V7.2"),
+    Cloud("M7 19H17A5 5 0 1 0 17 9A7 7 0 0 0 3.5 10.5A4.7 4.7 0 0 0 7 19Z"),
+    Sync("M20 4V10H14 M4 20V14H10 M20 10A8.3 8.3 0 0 0 5 7 M4 14A8.3 8.3 0 0 0 19 17"),
+    SignIn("M14 3H20V21H14 M3 12H15 M10 7L15 12L10 17"),
+    SignOut("M10 3H4V21H10 M9 12H21 M16 7L21 12L16 17"),
+    Import("M12 3V15 M7 10L12 15L17 10 M3 15V19Q3 21 5 21H19Q21 21 21 19V15"),
+    Export("M12 15V3 M7 8L12 3L17 8 M3 15V19Q3 21 5 21H19Q21 21 21 19V15"),
+    Backup("M3 4H21V9H3Z M5 9V20H19V9 M10 13H14"),
+    Restore("M3 4V10H9 M3 10A9 9 0 1 1 5 18 M12 7V12L16 14"),
+    Terrain("M2 19L8 7L11 12L15 4L22 19Z M5.5 12L8 13L10 11 M12.5 9L15 10L17 8"),
+    Road("M8 3L3 21 M16 3L21 21 M12 3V6 M12 10V13 M12 18V21"),
+    Map("M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21Z M9 3V18 M15 6V21"),
+    Path(
+        "M8 5H16A3.5 3.5 0 0 1 16 12H8A3.5 3.5 0 0 0 8 19H16 M8 5A2.5 2.5 0 1 1 3 5A2.5 2.5 0 1 1 8 5 M21 19A2.5 2.5 0 1 1 16 19A2.5 2.5 0 1 1 21 19"
+    ),
+    Density(
+        "M10 7A3 3 0 1 1 4 7A3 3 0 1 1 10 7 M21 14A5 5 0 1 1 11 14A5 5 0 1 1 21 14 M7 18A2 2 0 1 1 3 18A2 2 0 1 1 7 18"
+    ),
+    Brush("M9 12L18 3Q20 1 22 4L13 15 M9 12Q5 12 5 16Q5 19 2 20Q12 23 13 15Z"),
+    Erase("M10 20H7L2 15L14 3L22 11L13 20H10 M6 11L14 19 M13 20H22"),
+    Line("M7 17L17 7 M8 19A3 3 0 1 1 2 19A3 3 0 1 1 8 19 M22 5A3 3 0 1 1 16 5A3 3 0 1 1 22 5"),
+    Lasso(
+        "M6 16C-1 12 2 4 12 4C25 4 25 17 12 17H10 M10 17A2.5 2.5 0 1 1 5 17A2.5 2.5 0 1 1 10 17 M8 19Q9 22 13 21"
+    ),
+    Move("M12 2V22 M8 6L12 2L16 6 M8 18L12 22L16 18 M2 12H22 M6 8L2 12L6 16 M18 8L22 12L18 16"),
+    Shield("M12 2L21 6V11Q20 18 12 22Q4 18 3 11V6Z M8 12L11 15L16 9"),
     Layers("M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17"),
     Calendar(
         "M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5Z M8 3V7 M16 3V7 M3 10H21 M8 14H9 M13 14H16 M8 17H9"
@@ -40,7 +70,7 @@ internal enum class Glyph(path: String, strokeWidth: Float = 1.9f) {
     Account("M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7Z M4 21V19Q4 14 12 14Q20 14 20 19V21"),
     Trash("M3 6H21 M9 6V3H15V6 M5 6L6 20Q6 21 8 21H16Q18 21 18 20L19 6 M10 10V17 M14 10V17");
 
-    val vector =
+    val vector by lazy {
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(
                 pathData = addPathNodes(path),
@@ -50,6 +80,7 @@ internal enum class Glyph(path: String, strokeWidth: Float = 1.9f) {
                 strokeLineJoin = StrokeJoin.Round,
             )
             .build()
+    }
 }
 
 @Composable
