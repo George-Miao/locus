@@ -1,12 +1,5 @@
-.direnv/
-.omp/
-.ruff_cache/
-.zed/
-__pycache__/
-pcb/build/
-pcb/.venv/
-pcb/kicad/*.kicad_prl
-pcb/kicad/~*.lck
-pcb/kicad/*-backups/
-pcb/kicad/fp-info-cache
-pcb/kicad/.history/
+/.direnv/
+/result
+/target/
+/.env
+/tls/
