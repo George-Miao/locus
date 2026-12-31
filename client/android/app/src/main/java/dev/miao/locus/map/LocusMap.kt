@@ -116,7 +116,7 @@ class LocusMap(private val activity: Activity) {
     private val root = FrameLayout(activity)
     private var sheet by mutableStateOf<MapSheet?>(null)
 
-    lateinit var onViewport: (Viewport) -> Unit
+    internal lateinit var onViewport: (TrailWindow) -> Unit
     lateinit var onSave: (String, List<Shape>) -> Unit
     lateinit var preview: (List<Shape>) -> List<Coordinates>
     lateinit var onEditing: (Boolean) -> Unit
@@ -167,7 +167,7 @@ class LocusMap(private val activity: Activity) {
     private var loaded = false
     private var markerJob: Job? = null
     private var styleJob: Job? = null
-    private var lastViewport: Viewport? = null
+    private var lastViewport: TrailWindow? = null
     private val timeout = Runnable { if (!loaded && googleSelected()) fallback() }
     private val network =
         object : ConnectivityManager.NetworkCallback() {
@@ -211,7 +211,7 @@ class LocusMap(private val activity: Activity) {
             root.setBackgroundColor(if (night) 0xff112a39.toInt() else 0xffb0dce7.toInt())
             if (canvas.night != night) {
                 canvas.night = night
-                canvas.invalidate()
+                idle()
                 google?.setMapColorScheme(mapColorScheme)
                 refreshStyle()
             }
@@ -277,6 +277,20 @@ class LocusMap(private val activity: Activity) {
         catalog.Dialogs()
     }
 
+    internal var overview: Trail?
+        get() = canvas.overview
+        set(value) {
+            canvas.overview = value
+            canvas.invalidate()
+        }
+
+    internal fun widerView(): TrailWindow? {
+        val frame = lastViewport ?: return null
+        if (frame.global || overview?.window?.nearbyOverview(camera, canvas.night) == true)
+            return null
+        return frame.wider()
+    }
+
     internal fun show(trail: Trail?, latest: Coordinates?) {
         canvas.latest = latest
         canvas.trail = trail
@@ -315,19 +329,19 @@ class LocusMap(private val activity: Activity) {
 
     private fun moved(lat: Double, lon: Double, zoom: Double) {
         camera.move(lat, lon, zoom)
-        canvas.invalidate()
-        editor?.invalidate()
+        updateViewport(settled = false)
     }
 
-    private fun idle() {
+    private fun idle() = updateViewport(settled = true)
+
+    private fun updateViewport(settled: Boolean) {
         canvas.invalidate()
         editor?.invalidate()
         if (camera.width <= 0 || camera.height <= 0) return
-        val viewport = camera.viewport()
-        if (viewport != lastViewport) {
-            lastViewport = viewport
-            onViewport(viewport)
-        }
+        if (lastViewport?.reusable(camera, canvas.night, settled) == true) return
+        val viewport = TrailWindow(camera, canvas.night)
+        lastViewport = viewport
+        onViewport(viewport)
     }
 
     fun layers() {

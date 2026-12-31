@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
     private var remote by mutableStateOf(false)
     private var raw = false
     private var period: Period? = null
-    private var viewport: Viewport? = null
+    private var viewport: TrailWindow? = null
     private var rendering: Job? = null
     private val renderWorker = Dispatchers.IO.limitedParallelism(1)
     private var locating by mutableStateOf<CancellationSignal?>(null)
@@ -119,8 +119,9 @@ class MainActivity : ComponentActivity() {
             editing = it
         }
         map.onViewport = {
+            // Keep one load in flight and one latest destination, not a queue of camera frames.
             viewport = it
-            refresh()
+            if (rendering?.isActive != true) refresh(panning = true)
         }
         map.preview = { previewShapes(it.shapes().toString()) }
         map.onSave = { kind, shapes ->
@@ -175,13 +176,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun refresh() {
-        val area = viewport ?: return
+    private fun refresh(panning: Boolean = false) {
+        if (viewport == null) return
         val id = profile
         val account = remote
-        val query = area.query(period, raw)
         val showLatest = !account && period == null
         rendering?.cancel()
+        if (!panning) map.overview = null
         val label =
             when {
                 raw && period != null -> "Raw fixes · Date range"
@@ -196,19 +197,28 @@ class MainActivity : ComponentActivity() {
                 loading = true
             }
             try {
-                val (time, trail, latest) =
-                    withContext(renderWorker) {
-                        val local = History.db(this@MainActivity, id)
-                        val result =
-                            if (account) Sync.map(this@MainActivity, id, query)
-                            else 0L to History.local(local, query.toString())
-                        val latest = if (showLatest) History.latest(local) else null
-                        val points = dots(result.second)
-                        val trail = if (points.isEmpty()) null else Trail(points, area.zoom)
-                        Triple(result.first, trail, latest)
-                    }
-                map.show(trail, latest)
-                if (account) status = listOfNotNull(label, timestamp(time)).joinToString("\n")
+                do {
+                    val frame = checkNotNull(viewport)
+                    val query = frame.area.query(period, raw)
+                    val (time, trail, latest) =
+                        withContext(renderWorker) {
+                            val local = History.db(this@MainActivity, id)
+                            val result =
+                                if (account) Sync.map(this@MainActivity, id, query)
+                                else 0L to History.local(local, query.toString())
+                            ensureActive()
+                            val latest = if (showLatest) History.latest(local) else null
+                            val points = dots(result.second)
+                            ensureActive()
+                            Triple(result.first, Trail(points, frame), latest)
+                        }
+                    map.show(trail, latest)
+                    if (account) status = listOfNotNull(label, timestamp(time)).joinToString("\n")
+                    if (frame !== viewport) continue
+                    indicator.cancel()
+                    loading = false
+                    if (!account) prefetchOverview(id, frame)
+                } while (frame !== viewport)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -225,6 +235,27 @@ class MainActivity : ComponentActivity() {
                 indicator.cancel()
                 loading = false
             }
+        }
+    }
+
+    // A failed local prefetch must not clear the detail that's already on screen.
+    private suspend fun prefetchOverview(id: String, frame: TrailWindow) {
+        val region = map.widerView() ?: return
+        try {
+            val key = region.area.query(period, raw).toString()
+            val points =
+                withContext(renderWorker) {
+                    val snapshot = History.local(History.db(this@MainActivity, id), key)
+                    ensureActive()
+                    dots(snapshot)
+                }
+            if (frame !== viewport) return
+            val overview = withContext(renderWorker) { Trail(points, region) }
+            if (frame === viewport) map.overview = overview
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("Locus", "Map overview unavailable: ${e.javaClass.simpleName}")
         }
     }
 
