@@ -41,31 +41,22 @@ internal fun BoxScope.MapControls(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Surface(onClick = onSource, shape = RoundedCornerShape(20.dp), shadowElevation = 4.dp) {
-            Row(
-                Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                TrailMark()
-                Column {
+                LocusLogo(19.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
                     Text(
-                        "Locus",
-                        fontSize = 18.sp,
-                        lineHeight = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.5).sp,
+                        if (remote) "Account" else "Device",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        Text(
-                            if (remote) "Account" else "Device",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.onSurfaceVariant,
-                        )
-                        Symbol(Glyph.Down, size = 14.dp)
-                    }
+                    Symbol(Glyph.Down, size = 14.dp)
                 }
             }
         }
@@ -174,7 +165,7 @@ internal class MenuItem(val icon: Glyph, val label: String, val action: () -> Un
 
 @Composable
 internal fun MenuSheet(entries: List<MenuItem>, dismiss: () -> Unit) {
-    Sheet("Locus", dismiss) {
+    Sheet(dismiss, title = { LocusLogo(26.dp) }) {
         item { AppearancePicker() }
         items(entries) { item ->
             val destructive = item.icon == Glyph.Trash
@@ -195,7 +186,17 @@ internal fun ActionSheet(
     onDismiss: () -> Unit,
     subtitle: @Composable (() -> Unit)? = null,
 ) {
-    Sheet(title, onDismiss) {
+    Sheet(
+        onDismiss,
+        title = {
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.5).sp,
+            )
+        },
+    ) {
         if (subtitle != null)
             item { Box(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) { subtitle() } }
         items(items) { (label, action) ->
@@ -209,7 +210,11 @@ internal fun ActionSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sheet(title: String, dismiss: () -> Unit, body: LazyListScope.() -> Unit) {
+private fun Sheet(
+    dismiss: () -> Unit,
+    title: @Composable () -> Unit,
+    body: LazyListScope.() -> Unit,
+) {
     ModalBottomSheet(
         onDismissRequest = dismiss,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -217,13 +222,7 @@ private fun Sheet(title: String, dismiss: () -> Unit, body: LazyListScope.() -> 
     ) {
         LazyColumn(contentPadding = PaddingValues(bottom = 18.dp)) {
             item {
-                Text(
-                    title,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.5).sp,
-                )
+                Box(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)) { title() }
             }
             body()
         }

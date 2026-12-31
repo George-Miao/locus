@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" />
     <application android:label="Locus" android:allowBackup="false" android:usesCleartextTraffic="false"
-        android:theme="@android:style/Theme.Material.NoActionBar" android:icon="@drawable/locus">
+        android:theme="@android:style/Theme.Material.NoActionBar" android:icon="@mipmap/locus">
         <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsKey}" />
         <activity android:name=".MainActivity" android:exported="true" android:configChanges="uiMode">
             <intent-filter>

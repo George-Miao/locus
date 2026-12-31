@@ -58,7 +58,7 @@ internal class RecordingNotifications(private val context: Context) {
 
     private fun message(channel: String, title: String, text: String) =
         Notification.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setSmallIcon(R.drawable.locus_pin)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))

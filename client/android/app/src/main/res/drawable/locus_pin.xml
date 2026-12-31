@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:translateX="-30.5" android:translateY="-4">
+        <path android:fillColor="#B6F4DD" android:fillType="evenOdd" android:pathData="@string/locus_pin" />
+    </group>
+</vector>

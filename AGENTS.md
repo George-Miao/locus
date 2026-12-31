@@ -1,8 +1,9 @@
 # Locus
 
 - Android must record and display history offline without an account. The self-hosted server is optional.
-- Use Jetpack Compose Material 3 with `LocusTheme` for Android UI. Keep map SDKs and drawing gestures inside `AndroidView`.
-- Keep protocol, compression, visit counts and edit semantics in `core/`. `gradle -p client/android :app:assembleDebug` builds the app and local UniFFI bindings together. No Maps key is required.
+- Use Jetpack Compose Material 3 with `LocusTheme` for Android UI. Keep map SDKs and drawing gestures inside `AndroidView`. Only Google Road and Terrain need `MAPS_API_KEY`.
+- Keep the shared logo in `asset/logo.svg`. Android uses the `letters` and `pin` paths.
+- Keep protocol, compression, visit counts and edit semantics in `core/`. `gradle -p client/android :app:assembleDebug` builds the app and local UniFFI bindings together.
 - A reversible eraser affects density only. Permanent deletion applies to raw history, future uploads and backup merges. Never add device counts to an account snapshot.
 - Preserve released history and sync compatibility. For Android releases, match `versionName` to the Cargo workspace version, increment `versionCode`, then tag the verified `main` commit `vX.Y.Z`. GitHub Actions publishes the signed APK, bindings AAR and checksums.
 - Identify samples by account, stream and sequence, not timestamps. Offline retries must never restore deleted history.

@@ -1,18 +1,17 @@
 package dev.miao.locus
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -59,13 +58,11 @@ internal fun Symbol(icon: Glyph, description: String? = null, size: Dp = 22.dp) 
 }
 
 @Composable
-internal fun TrailMark() {
-    val ink = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(28.dp)) {
-        val u = size.width / 28f
-        drawCircle(ink, 3.7f * u, Offset(4 * u, 21 * u))
-        drawCircle(ink, 2.8f * u, Offset(9 * u, 12 * u))
-        drawCircle(ink, 2.8f * u, Offset(17 * u, 16 * u))
-        drawCircle(Color(0xFFFF9754), 4 * u, Offset(23 * u, 6 * u))
-    }
+internal fun LocusLogo(height: Dp) {
+    Icon(
+        painterResource(R.drawable.locus_wordmark),
+        contentDescription = "Locus",
+        modifier = Modifier.size(width = height * (182f / 46f), height = height),
+        tint = MaterialTheme.colorScheme.primary,
+    )
 }

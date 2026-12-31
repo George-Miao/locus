@@ -1,4 +1,6 @@
 import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.xpath.XPathFactory
 
 plugins {
     id("com.android.application") version "9.3.1"
@@ -23,10 +25,24 @@ android {
         manifestPlaceholders["appAuthRedirectScheme"] = applicationId!!
         manifestPlaceholders["mapsKey"] = providers.environmentVariable("MAPS_API_KEY")
             .orNull ?: local.getProperty("MAPS_API_KEY", "")
+
+        // Share the original silkscreen outlines with the wordmark and launcher icon.
+        val logo = DocumentBuilderFactory.newDefaultInstance().newDocumentBuilder()
+            .parse(rootProject.file("../../asset/logo.svg"))
+        val xpath = XPathFactory.newInstance().newXPath()
+        for (id in listOf("letters", "pin")) {
+            val path = xpath.evaluate("//path[@id='$id']/@d", logo)
+            require(path.isNotBlank()) { "Missing $id in asset/logo.svg" }
+            resValue("string", "locus_$id", path)
+        }
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("x86_64", "arm64-v8a") }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        resValues = true
+    }
     androidResources { noCompress += "pmtiles" }
 }
 
