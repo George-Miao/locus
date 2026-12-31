@@ -1,9 +1,0 @@
-(fp_lib_table
-  (version 7)
-  (lib (name "Locus-GNSS") (type "KiCad") (uri "${KIPRJMOD}/Locus-GNSS.pretty") (options "") (descr "MAX-F10S and passive L1/L5 chip antenna"))
-  (lib (name "Locus-Power") (type "KiCad") (uri "${KIPRJMOD}/Locus-Power.pretty") (options "") (descr "Power and USB source footprints"))
-  (lib (name "Locus-MCU") (type "KiCad") (uri "${KIPRJMOD}/Locus-MCU.pretty") (options "") (descr "NINA-B306 source footprint"))
-  (lib (name "Locus-Storage") (type "KiCad") (uri "${KIPRJMOD}/Locus-Storage.pretty") (options "") (descr "Internal microSD source footprint"))
-  (lib (name "Locus-Display") (type "KiCad") (uri "${KIPRJMOD}/Locus-Display.pretty") (options "") (descr "Fitted FH12 connector"))
-  (lib (name "Locus-FR4") (type "KiCad") (uri "${KIPRJMOD}/Locus-FR4.pretty") (options "") (descr "JLCPCB FR-4 print geometry from KiCad libraries"))
-)

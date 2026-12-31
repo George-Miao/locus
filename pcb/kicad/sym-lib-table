@@ -1,8 +1,0 @@
-(sym_lib_table
-  (version 7)
-  (lib (name "Locus-GNSS") (type "KiCad") (uri "${KIPRJMOD}/Locus-GNSS.kicad_sym") (options "") (descr "Locus MAX-F10S and passive L1/L5 antenna circuit"))
-  (lib (name "Locus-Display") (type "KiCad") (uri "${KIPRJMOD}/Locus-Display.kicad_sym") (options "") (descr "Locus SSD1681 V2 panel circuit"))
-  (lib (name "Locus-Power") (type "KiCad") (uri "${KIPRJMOD}/Locus-Power.kicad_sym") (options "") (descr "Locus power and USB circuit"))
-  (lib (name "Locus-MCU") (type "KiCad") (uri "${KIPRJMOD}/Locus-MCU.kicad_sym") (options "") (descr "Locus NINA-B306 MCU circuit"))
-  (lib (name "Locus-Storage") (type "KiCad") (uri "${KIPRJMOD}/Locus-Storage.kicad_sym") (options "") (descr "Locus internal microSD circuit"))
-)
