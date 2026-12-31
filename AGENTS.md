@@ -9,5 +9,6 @@
 - Use Compio with `io_uring` only on Linux. Keep polling disabled, including through transitive features.
 - Keep one default `numtide/devshell` in `flake.nix`. Run `locus-emulator` as an omp background service. It uses the host GPU, sets Android to bright mode and launches Locus. Use `locus-run` to redeploy and `locus-log` for logs. Set `ANDROID_SERIAL` for multiple devices.
 - For database changes run `cargo test -p locus-server --test history` in that shell. It starts a temporary PostGIS cluster.
+- For Locus Go hardware, enter the root shell, then `cd locus-go`. Follow `locus-go/AGENTS.md`. Both CAD servers resolve paths relative to `locus-go/`.
 
 Update this file when project constraints or workflows change. Replace stale guidance rather than appending a change log.
