@@ -20,8 +20,8 @@ android {
         applicationId = "dev.miao.locus"
         minSdk = 28
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.2.1"
+        versionCode = 5
+        versionName = "0.2.2"
         manifestPlaceholders["appAuthRedirectScheme"] = applicationId!!
         manifestPlaceholders["mapsKey"] = providers.environmentVariable("MAPS_API_KEY")
             .orNull ?: local.getProperty("MAPS_API_KEY", "")
