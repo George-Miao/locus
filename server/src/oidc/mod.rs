@@ -12,6 +12,7 @@ use jsonwebtoken::jwk::{
     AlgorithmParameters, EllipticCurve, Jwk, JwkSet, KeyAlgorithm, KeyOperations, PublicKeyUse,
 };
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
+use rustls::crypto::aws_lc_rs;
 use rustls::{ClientConfig, RootCertStore};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -117,13 +118,7 @@ impl Oidc {
             loaded != 0 || std::env::var_os("SSL_CERT_FILE").is_none(),
             RootsSnafu
         );
-        let config =
-            ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-                .with_safe_default_protocol_versions()
-                .context(TlsSnafu)?
-                .with_root_certificates(roots)
-                .with_no_client_auth();
-        let client = client(config)?;
+        let client = client(roots)?;
         let keys = Keys::discover(&provider, &client).await?;
         Ok(Self {
             provider,
@@ -281,7 +276,12 @@ fn https(input: &str) -> Result<Url, Error> {
     Ok(url)
 }
 
-fn client(config: ClientConfig) -> Result<Client, Error> {
+fn client(roots: RootCertStore) -> Result<Client, Error> {
+    let config = ClientConfig::builder_with_provider(aws_lc_rs::default_provider().into())
+        .with_safe_default_protocol_versions()
+        .context(TlsSnafu)?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
     Ok(Client::builder()
         .use_rustls(Arc::new(config))
         .no_proxy()

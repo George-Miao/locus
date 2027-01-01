@@ -15,6 +15,7 @@ use compio_postgres::{
 };
 use locus_server::Store;
 use rustls::ServerConfig;
+use rustls::crypto::aws_lc_rs;
 use rustls::pki_types::pem::{self, PemObject};
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use serde::Serialize;
@@ -176,13 +177,12 @@ impl Tls {
                 .context(ReadSnafu { path: &self.key })?,
         );
         let key = PrivateKeyDer::from_pem_slice(&pem).context(PemSnafu { path: &self.key })?;
-        let config =
-            ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-                .with_safe_default_protocol_versions()
-                .context(TlsSnafu)?
-                .with_no_client_auth()
-                .with_single_cert(chain, key)
-                .context(TlsSnafu)?;
+        let config = ServerConfig::builder_with_provider(aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .context(TlsSnafu)?
+            .with_no_client_auth()
+            .with_single_cert(chain, key)
+            .context(TlsSnafu)?;
         Ok(TlsAcceptor::from(Arc::new(config)))
     }
 }

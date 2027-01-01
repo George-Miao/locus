@@ -1,12 +1,11 @@
 use std::cell::RefCell;
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use futures_util::lock::Mutex;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
-use rustls::{ClientConfig, RootCertStore};
+use rustls::RootCertStore;
 use serde_json::{Value, json};
 
 use super::{Denied, Keys, Oidc, Provider, client, https};
@@ -30,15 +29,9 @@ fn issuer() -> Oidc {
     let provider = provider();
     let jwks = serde_json::from_value(json!({"keys":[public()]})).unwrap();
     let cache = RefCell::new(Keys::new(&provider, jwks).unwrap());
-    let config =
-        ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_root_certificates(RootCertStore::empty())
-            .with_no_client_auth();
     Oidc {
         provider,
-        client: client(config).unwrap(),
+        client: client(RootCertStore::empty()).unwrap(),
         cache,
         refresh: Mutex::new(Instant::now() + Duration::from_secs(600)),
     }
