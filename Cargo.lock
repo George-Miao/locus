@@ -1587,7 +1587,7 @@ dependencies = [
 
 [[package]]
 name = "locus-android"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "hex",
  "locus-core",
@@ -1598,7 +1598,7 @@ dependencies = [
 
 [[package]]
 name = "locus-core"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -1608,7 +1608,7 @@ dependencies = [
 
 [[package]]
 name = "locus-server"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "async-lock",
  "async-stream",
