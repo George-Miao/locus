@@ -16,6 +16,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,7 +126,7 @@ class LocusMap(private val activity: Activity) {
     private val prefs = activity.getSharedPreferences("atlas", Activity.MODE_PRIVATE)
     private val camera = AtlasCamera(activity.resources.displayMetrics.density)
     private val canvas = AtlasCanvas(activity, camera)
-    internal val location = MapLocation(canvas, ::center, ::message)
+    internal val location = MapLocation(canvas, scope, ::center, ::message)
     private val manager =
         activity.getSystemService(Activity.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val configured =
@@ -198,7 +201,12 @@ class LocusMap(private val activity: Activity) {
     }
 
     @Composable
-    internal fun Content(modifier: Modifier, insets: IntSize) {
+    internal fun Content(
+        modifier: Modifier,
+        insets: IntSize,
+        raw: Boolean,
+        onRaw: (Boolean) -> Unit,
+    ) {
         val panel = editor
         val night = LocalDark.current
         val bottom = WindowInsets.safeDrawing.getBottom(LocalDensity.current)
@@ -254,7 +262,7 @@ class LocusMap(private val activity: Activity) {
             panel?.Toolbar()
         }
         when (sheet) {
-            MapSheet.LAYERS -> LayerPicker()
+            MapSheet.LAYERS -> LayerPicker(raw, onRaw)
             MapSheet.EDIT ->
                 ActionSheet(
                     "Edit coverage",
@@ -344,10 +352,18 @@ class LocusMap(private val activity: Activity) {
         sheet = MapSheet.LAYERS
     }
 
+    internal fun settings() =
+        listOf(
+            MenuItem(Glyph.Import, "Offline regions", action = catalog::manage),
+            MenuItem(Glyph.Files, "Import PMTiles", action = catalog::openFile),
+            MenuItem(Glyph.Tune, "Catalog URL", action = catalog::configure),
+            MenuItem(Glyph.Info, "Map credits", action = catalog::credits),
+        )
+
     @Composable
-    private fun LayerPicker() {
-        val options = buildList {
-            for (layer in Layer.entries) {
+    private fun LayerPicker(raw: Boolean, onRaw: (Boolean) -> Unit) {
+        val options =
+            Layer.entries.map { layer ->
                 val unavailable = !configured && layer != Layer.OFFLINE
                 val detail =
                     when {
@@ -355,20 +371,30 @@ class LocusMap(private val activity: Activity) {
                         layer == preferred && layer != active -> "Preferred"
                         else -> null
                     }
-                add(
-                    MenuItem(layer.icon, layer.label, detail, selected = layer == active) {
-                        if (unavailable) message("This build has no Google Maps key")
-                        else select(layer)
-                    }
-                )
+                MenuItem(layer.icon, layer.label, detail, selected = layer == active) {
+                    if (unavailable) message("This build has no Google Maps key") else select(layer)
+                }
             }
-            add(MenuItem(Glyph.Import, "Offline regions", action = catalog::manage))
-            add(MenuItem(Glyph.Files, "Import PMTiles", action = catalog::openFile))
-            add(MenuItem(Glyph.Tune, "Catalog URL", action = catalog::configure))
-            add(MenuItem(Glyph.Info, "Map credits", action = catalog::credits))
-        }
         ActionSheet("Layers", options, onDismiss = { sheet = null }) {
-            VisitLegend()
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = !raw,
+                    onClick = { onRaw(false) },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    icon = { Symbol(Glyph.Density, size = 18.dp) },
+                ) {
+                    Text("Visit density")
+                }
+                SegmentedButton(
+                    selected = raw,
+                    onClick = { onRaw(true) },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    icon = { Symbol(Glyph.Path, size = 18.dp) },
+                ) {
+                    Text("Raw fixes")
+                }
+            }
+            if (!raw) VisitLegend()
         }
     }
 

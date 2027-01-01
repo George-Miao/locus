@@ -13,15 +13,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,50 +48,89 @@ internal fun Hint(label: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun IconAction(icon: Glyph, label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Hint(label) {
-        IconButton(onClick = onClick, enabled = enabled) { Symbol(icon, label, 24.dp) }
+internal fun IconAction(
+    icon: Glyph,
+    label: String,
+    enabled: Boolean = true,
+    activeState: String? = null,
+    onClick: () -> Unit,
+) {
+    Hint(if (activeState == null) label else "$label · $activeState") {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier =
+                Modifier.semantics { if (activeState != null) stateDescription = activeState },
+            colors =
+                if (activeState == null) IconButtonDefaults.iconButtonColors()
+                else IconButtonDefaults.filledTonalIconButtonColors(),
+        ) {
+            Symbol(icon, label, 24.dp)
+        }
     }
 }
 
 @Composable
-private fun LocateButton(searching: Boolean, bars: Int, onClick: () -> Unit) {
-    val label = if (searching) "Cancel location search" else "Locate"
+private fun LocateButton(searching: Boolean, onClick: () -> Unit) {
+    if (!searching) {
+        IconAction(Glyph.Locate, "Locate", onClick = onClick)
+        return
+    }
+    val label = "Cancel location search"
+    Hint(label) {
+        IconButton(onClick = onClick) {
+            CircularProgressIndicator(
+                Modifier.size(22.dp).semantics { contentDescription = label },
+                strokeWidth = 2.dp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GpsStatus(bars: Int, country: String?) {
     val signal = if (bars == 0) "GPS signal unavailable" else "GPS signal: $bars of 4"
     val colors = MaterialTheme.colorScheme
     val active = if (bars <= 2) colors.tertiary else colors.primary
     val inactive = colors.onSurface.copy(alpha = 0.26f)
-    Hint("$label · $signal") {
-        IconButton(
-            onClick = onClick,
-            modifier = Modifier.size(48.dp).semantics { stateDescription = signal },
+    Surface(shape = CircleShape, shadowElevation = 3.dp) {
+        Row(
+            Modifier.height(34.dp).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (searching)
-                    CircularProgressIndicator(
-                        Modifier.size(22.dp).semantics { contentDescription = label },
-                        strokeWidth = 2.dp,
+            Canvas(Modifier.size(18.dp, 16.dp).semantics { contentDescription = signal }) {
+                val step = size.width / 4
+                val stroke = step * 0.68f
+                val bottom = size.height - stroke / 2
+                repeat(4) { index ->
+                    val x = step * (index + 0.5f)
+                    val height = (size.height - stroke) * (index + 1) / 4
+                    drawLine(
+                        if (index < bars) active else inactive,
+                        Offset(x, bottom),
+                        Offset(x, bottom - height),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
                     )
-                else Symbol(Glyph.Locate, label, 22.dp)
-                Canvas(Modifier.size(16.dp, 14.dp)) {
-                    val step = size.width / 4
-                    val stroke = step * 0.68f
-                    val bottom = size.height - stroke / 2
-                    repeat(4) { index ->
-                        val x = step * (index + 0.5f)
-                        val height = (size.height - stroke) * (index + 1) / 4
-                        drawLine(
-                            if (index < bars) active else inactive,
-                            Offset(x, bottom),
-                            Offset(x, bottom - height),
-                            strokeWidth = stroke,
-                            cap = StrokeCap.Round,
-                        )
-                    }
                 }
+            }
+            if (country == null) Symbol(Glyph.Globe, "Country unknown", 18.dp)
+            else {
+                val flag =
+                    remember(country) {
+                        buildString {
+                            for (letter in country) appendCodePoint(0x1F1E6 + (letter - 'A'))
+                        }
+                    }
+                Text(
+                    flag,
+                    Modifier.clearAndSetSemantics {
+                        contentDescription =
+                            Locale.Builder().setRegion(country).build().displayCountry
+                    },
+                    fontSize = with(LocalDensity.current) { 20.dp.toSp() },
+                )
             }
         }
     }
@@ -108,9 +149,12 @@ private fun sideControls(): Boolean {
 internal fun BoxScope.MapControls(
     remote: Boolean,
     status: String?,
+    raw: Boolean,
+    filtered: Boolean,
     recording: Boolean,
     locating: Boolean,
     gpsBars: Int,
+    country: String?,
     loading: Boolean,
     onInsets: (IntSize) -> Unit,
     onSource: () -> Unit,
@@ -121,19 +165,18 @@ internal fun BoxScope.MapControls(
     onEdit: () -> Unit,
     onMore: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     val rail = sideControls()
     val edge = if (rail) 20.dp else 16.dp
     val top = if (rail) 20.dp else 12.dp
-    val filterStatus: @Composable () -> Unit = {
+    val sourceStatus: @Composable () -> Unit = {
         if (status != null) {
-            Surface(onClick = onFilter, shape = RoundedCornerShape(18.dp), shadowElevation = 3.dp) {
+            Surface(shape = RoundedCornerShape(18.dp), shadowElevation = 3.dp) {
                 Row(
-                    Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 6.dp),
+                    Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Symbol(Glyph.Calendar, size = 18.dp)
+                    Symbol(if (remote) Glyph.Cloud else Glyph.Info, size = 18.dp)
                     Text(status, style = MaterialTheme.typography.labelLarge)
                 }
             }
@@ -159,7 +202,8 @@ internal fun BoxScope.MapControls(
                 }
             }
         }
-        if (rail) filterStatus()
+        GpsStatus(gpsBars, country)
+        if (rail) sourceStatus()
     }
     Surface(
         modifier =
@@ -168,36 +212,30 @@ internal fun BoxScope.MapControls(
         shape = CircleShape,
         shadowElevation = 4.dp,
     ) {
-        IconAction(Glyph.Layers, "Layers", onClick = onLayers)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            IconAction(
+                Glyph.Layers,
+                "Layers",
+                activeState = if (raw) "Raw fixes" else null,
+                onClick = onLayers,
+            )
+            HorizontalDivider(Modifier.width(24.dp))
+            IconAction(
+                Glyph.Filter,
+                "Filter",
+                activeState = if (filtered) "Date range" else null,
+                onClick = onFilter,
+            )
+        }
     }
     val actions: @Composable () -> Unit = {
-        IconAction(Glyph.Calendar, "History filters", onClick = onFilter)
         IconAction(Glyph.Edit, "Edit coverage", onClick = onEdit)
-        val label = if (recording) "Stop recording" else "Start recording"
-        Hint(label) {
-            FilledIconButton(
-                onClick = onRecord,
-                modifier = Modifier.size(54.dp),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (recording) colors.tertiary else colors.primary
-                    ),
-            ) {
-                if (recording) Symbol(Glyph.Stop, label, 26.dp)
-                else {
-                    val ink = LocalContentColor.current
-                    Canvas(Modifier.size(26.dp).semantics { contentDescription = label }) {
-                        drawCircle(
-                            ink,
-                            radius = size.width * 0.45f,
-                            style = Stroke(2.dp.toPx()),
-                        )
-                        drawCircle(ink, radius = size.width * 0.25f)
-                    }
-                }
-            }
-        }
-        LocateButton(locating, gpsBars, onLocate)
+        RecordingButton(
+            recording,
+            if (rail) RecordingLayout.Rail else RecordingLayout.Bar,
+            onRecord,
+        )
+        LocateButton(locating, onLocate)
         IconAction(Glyph.More, "More", onClick = onMore)
     }
     if (rail) {
@@ -220,14 +258,14 @@ internal fun BoxScope.MapControls(
     } else {
         Column(
             Modifier.align(Alignment.BottomCenter)
-                .widthIn(max = 440.dp)
+                .widthIn(max = 352.dp)
                 .fillMaxWidth()
                 .onSizeChanged { onInsets(IntSize(0, it.height)) }
                 .padding(start = edge, end = edge, bottom = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            filterStatus()
+            sourceStatus()
             Surface(shape = CircleShape, shadowElevation = 6.dp) {
                 Box {
                     Row(

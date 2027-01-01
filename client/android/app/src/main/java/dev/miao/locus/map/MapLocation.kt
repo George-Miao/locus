@@ -1,21 +1,30 @@
 package dev.miao.locus
 
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.content.pm.PackageManager
 import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationManager
 import android.location.LocationManager.FUSED_PROVIDER
 import android.location.LocationManager.GPS_PROVIDER
 import android.location.LocationManager.NETWORK_PROVIDER
+import android.location.LocationManager.PASSIVE_PROVIDER
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.telephony.TelephonyManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.location.LocationListenerCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.locus.bindings.Coordinates
 
 private const val FRESH_NS = 10_000_000_000L
@@ -122,6 +131,7 @@ internal class GpsSignal : GnssStatus.Callback() {
 
 internal class MapLocation(
     private val canvas: AtlasCanvas,
+    private val scope: CoroutineScope,
     center: (Coordinates) -> Unit,
     private val message: (String) -> Unit,
 ) {
@@ -129,6 +139,13 @@ internal class MapLocation(
     private val main = Handler(Looper.getMainLooper())
     private val focus = LocationFocus(canvas, center)
     private val listener = LocationListenerCompat(focus::update)
+    private val countries = Countries(canvas.context.assets)
+    private val passive = LocationListenerCompat(::identifyCountry)
+    private var countryFix: Location? = null
+    private var lookup: Job? = null
+    var country by mutableStateOf<String?>(null)
+        private set
+
     val signal = GpsSignal()
     val searching
         get() = focus.searching
@@ -143,18 +160,49 @@ internal class MapLocation(
         if (searching && point != null) focus.locate(null)
     }
 
+    private fun identifyCountry(fix: Location) {
+        if (!fix.betterThan(countryFix)) return
+        countryFix = fix
+        lookup?.cancel()
+        lookup = scope.launch {
+            country = withContext(Dispatchers.IO) { countries.at(fix.latitude, fix.longitude) }
+        }
+    }
+
+    private fun networkCountry(): String? {
+        val context = canvas.context
+        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) return null
+        return context
+            .getSystemService(TelephonyManager::class.java)
+            ?.networkCountryIso
+            ?.takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } }
+            ?.uppercase()
+    }
+
     fun resume() {
-        // Status callbacks alone don't turn on the GPS receiver.
-        if (canvas.context.granted(ACCESS_FINE_LOCATION)) {
+        val context = canvas.context
+        // Neither passive fixes nor GNSS status callbacks start the receiver.
+        if (context.granted(ACCESS_COARSE_LOCATION)) {
             try {
-                manager.registerGnssStatusCallback(signal, main)
+                if (context.granted(ACCESS_FINE_LOCATION))
+                    manager.registerGnssStatusCallback(signal, main)
+                manager.requestLocationUpdates(PASSIVE_PROVIDER, 0L, 100f, passive, main.looper)
+                val last = manager.getLastKnownLocation(PASSIVE_PROVIDER)
+                if (last != null) {
+                    identifyCountry(last)
+                    return
+                }
             } catch (_: SecurityException) {
                 signal.onStopped()
             }
         }
+        country = networkCountry()
     }
 
     fun pause() {
+        manager.removeUpdates(passive)
+        lookup?.cancel()
+        countryFix = null
         manager.unregisterGnssStatusCallback(signal)
         signal.onStopped()
         cancel()
@@ -189,6 +237,7 @@ internal class MapLocation(
                 val cached = manager.getLastKnownLocation(provider) ?: continue
                 if (cached.elapsedRealtimeNanos >= cutoff && cached.betterThan(best)) best = cached
             }
+            best?.let(::identifyCountry)
             focus.locate(best)
             val source = providers.firstOrNull()
             if (source == null) {

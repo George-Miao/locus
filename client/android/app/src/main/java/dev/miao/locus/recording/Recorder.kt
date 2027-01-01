@@ -188,7 +188,7 @@ class RecordingReceiver : BroadcastReceiver() {
                     val result = goAsync()
                     Recorder.end(
                         context,
-                        reason = "Phone restarted. Tap Start to record again.",
+                        reason = "Phone restarted. Recording did not resume.",
                         completed = result::finish,
                     )
                 }

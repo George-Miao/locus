@@ -48,8 +48,8 @@ class MainActivity : ComponentActivity() {
     private var panel by mutableStateOf<Panel?>(null)
     private var profile = ""
     private var remote by mutableStateOf(false)
-    private var raw = false
-    private var period: Period? = null
+    private var raw by mutableStateOf(false)
+    private var period by mutableStateOf<Period?>(null)
     private var viewport: TrailWindow? = null
     private var rendering: Job? = null
     private val renderWorker = Dispatchers.IO.limitedParallelism(1)
@@ -93,15 +93,23 @@ class MainActivity : ComponentActivity() {
             LocusTheme(darkBackdrop = true) {
                 BackHandler(enabled = editing) { map.cancelEdit() }
                 var insets by remember { mutableStateOf(IntSize.Zero) }
-                map.Content(Modifier.fillMaxSize(), insets)
+                map.Content(Modifier.fillMaxSize(), insets, raw) {
+                    if (raw != it) {
+                        raw = it
+                        refresh()
+                    }
+                }
                 if (!editing) {
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         MapControls(
                             remote = remote,
                             status = status,
+                            raw = raw,
+                            filtered = period != null,
                             recording = recordingActive,
                             locating = map.location.searching,
                             gpsBars = map.location.signal.bars,
+                            country = map.location.country,
                             loading = loading && transfers.current == null && busy == null,
                             onInsets = { insets = it },
                             onSource = ::selectSource,
@@ -145,15 +153,10 @@ class MainActivity : ComponentActivity() {
         val account = remote
         val showLatest = !account && period == null
         rendering?.cancel()
-        if (!panning) map.overview = null
-        val label =
-            when {
-                raw && period != null -> "Raw fixes · Date range"
-                raw -> "Raw fixes"
-                period != null -> "Date range"
-                else -> null
-            }
-        status = label
+        if (!panning) {
+            map.overview = null
+            status = null
+        }
         rendering = lifecycleScope.launch {
             val indicator = launch {
                 delay(300)
@@ -176,7 +179,7 @@ class MainActivity : ComponentActivity() {
                             Triple(result.first, Trail(points, frame), latest)
                         }
                     map.show(trail, latest)
-                    if (account) status = listOfNotNull(label, timestamp(time)).joinToString("\n")
+                    status = if (account) timestamp(time) else null
                     if (frame !== viewport) continue
                     indicator.cancel()
                     loading = false
@@ -255,7 +258,7 @@ class MainActivity : ComponentActivity() {
                 listOf(
                     MenuItem(Glyph.Files, "Files", action = ::files),
                     MenuItem(Glyph.Undo, "Undo", action = ::undo),
-                    MenuItem(Glyph.Calendar, "History", action = ::filters),
+                    MenuItem(Glyph.Settings, "Settings") { sheet("Settings", map.settings()) },
                     MenuItem(Glyph.Tune, "Recording") { Recorder.settings(this) },
                     MenuItem(Glyph.Account, "Accounts", action = ::accounts),
                     MenuItem(Glyph.Trash, "Delete") {
@@ -288,7 +291,7 @@ class MainActivity : ComponentActivity() {
 
     private fun filters() =
         sheet(
-            "History",
+            "Filter",
             listOf(
                 MenuItem(Glyph.Restore, "All time", selected = period == null) {
                     period = null
@@ -304,14 +307,6 @@ class MainActivity : ComponentActivity() {
                         period = it
                         refresh()
                     }
-                },
-                MenuItem(Glyph.Density, "Visit density", selected = !raw) {
-                    raw = false
-                    refresh()
-                },
-                MenuItem(Glyph.Path, "Raw fixes", selected = raw) {
-                    raw = true
-                    refresh()
                 },
             ),
         )

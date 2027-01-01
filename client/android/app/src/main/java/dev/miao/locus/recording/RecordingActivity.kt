@@ -234,13 +234,8 @@ class RecordingActivity : ComponentActivity(), SharedPreferences.OnSharedPrefere
 
     @Composable
     private fun Controls(state: RecordingState) {
-        Button(
-            onClick = { if (state.active) Recorder.stop(this) else requestStart() },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Symbol(if (state.active) Glyph.Stop else Glyph.Play, size = 18.dp)
-            Spacer(Modifier.width(8.dp))
-            Text(if (state.active) "Stop" else "Start")
+        RecordingButton(state.active, RecordingLayout.Settings) {
+            if (state.active) Recorder.stop(this) else requestStart()
         }
         if (state.showPermissions) {
             OutlinedButton(onClick = ::appSettings, modifier = Modifier.fillMaxWidth()) {

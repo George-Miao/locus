@@ -21,6 +21,16 @@ class LocationTest {
         }
 
     @Test
+    fun countryFollowsTheFixAcrossBordersIslandsAndEnclaves() {
+        val countries = Countries(instrumentation.targetContext.assets)
+        assertEquals("US", countries.at(37.422, -122.084))
+        assertEquals("JP", countries.at(35.681, 139.767))
+        assertEquals("ZA", countries.at(-29.12, 26.22))
+        assertEquals("LS", countries.at(-29.5, 28.2))
+        assertNull(countries.at(0.0, -140.0))
+    }
+
+    @Test
     fun locateReusesTheDisplayedPointWhenProvidersGoQuiet() {
         instrumentation.runOnMainSync {
             val canvas = AtlasCanvas(instrumentation.targetContext, AtlasCamera(1f))
