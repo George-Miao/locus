@@ -1,0 +1,56 @@
+name: Server
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build server image
+        run: |
+          version=$(cargo metadata --locked --format-version 1 --no-deps | jq -er '.packages[] | select(.name == "locus-server").version')
+          if [[ $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "::error::Version mismatch: server=$version ref=$GITHUB_REF_NAME"
+            exit 1
+          fi
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -f server/Dockerfile -t "$image:$GITHUB_REF_NAME" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$GITHUB_REF_NAME" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish to GHCR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_REF_NAME"
+
+  latest:
+    needs: publish
+    if: "!contains(github.ref_name, '-')"
+    concurrency: server-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Promote the highest stable version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="docker://ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          newest=$(skopeo list-tags "$image" | jq -r '.Tags[]' |
+            grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)
+          skopeo copy --preserve-digests "$image:$newest" "$image:latest"

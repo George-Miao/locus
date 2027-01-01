@@ -5,7 +5,7 @@
 - Keep the shared logo in `asset/logo.svg`. Android uses the `letters` and `pin` paths.
 - Keep protocol, compression, visit counts and edit semantics in `core/`. `gradle -p client/android :app:assembleDebug` builds the app and local UniFFI bindings together.
 - A reversible eraser affects density only. Permanent deletion applies to raw history, future uploads and backup merges. Never add device counts to an account snapshot.
-- Preserve released history and sync compatibility. Match `versionName` to the Cargo workspace version, increment `versionCode`, then tag the verified `main` commit `vX.Y.Z`. Releases require the `MAPS_API_KEY` Actions secret. Restrict it to Maps SDK for Android, `dev.miao.locus` and the release certificate.
+- Preserve released history and sync compatibility. Match `versionName` to the Cargo workspace version, increment `versionCode`, then tag the verified `main` commit `vX.Y.Z`. Tags publish Android artifacts to GitHub Releases and the server to GHCR. Only the highest stable version gets `latest`. Restrict the `MAPS_API_KEY` Actions secret to Maps SDK for Android, `dev.miao.locus` and the release certificate.
 - Identify samples by account, stream and sequence, not timestamps. Offline retries must never restore deleted history.
 - Use SNAFU for Rust errors, Cyper for HTTP clients and Cyper Axum for the server. Keep HTTP responses and UniFFI exception variants stable.
 - Use Compio with `io_uring` only on Linux. Keep polling disabled, including through transitive features.
