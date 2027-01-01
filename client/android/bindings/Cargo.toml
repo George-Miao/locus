@@ -11,5 +11,5 @@ crate-type = ["cdylib"]
 locus-core.workspace = true
 hex = "0.4"
 serde_json = "1"
-thiserror.workspace = true
+snafu.workspace = true
 uniffi.workspace = true

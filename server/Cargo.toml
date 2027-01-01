@@ -5,21 +5,28 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+async-lock = "3"
+async-stream = "0.3"
+axum = { version = "0.8", default-features = false }
 base64 = "0.22"
 compio = { version = "0.19.2", features = ["macros", "net", "time", "fs", "ring"] }
 compio-postgres = { version = "0.3.1", default-features = false }
+cyper = { version = "0.9", default-features = false, features = ["rustls", "stream"] }
+cyper-axum = "0.9"
 futures-util = "0.3"
 hex = "0.4"
-httparse = "1"
 jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto"] }
 locus-core.workspace = true
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8"
+send_wrapper = { version = "0.6", features = ["futures"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 signal-hook = "0.4"
-thiserror.workspace = true
+snafu.workspace = true
+socket2 = "0.6"
+tower = { version = "0.5", features = ["util"] }
 url = "2"
 webpki-roots = "1"
 

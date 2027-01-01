@@ -9,6 +9,7 @@ mod statements;
 use compio_postgres::types::Parameter as P;
 use compio_postgres::{Connection, Executor, Transaction, WireTransport};
 use locus_core::{codec, history, sync};
+use snafu::{Snafu, ensure};
 use statements::Statements;
 
 pub use self::archive::BackupPage;
@@ -22,45 +23,47 @@ pub struct Account<'a> {
     pub subject: &'a str,
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Snafu)]
 pub enum Error {
-    #[error(transparent)]
-    Database(#[from] compio_postgres::Error),
+    #[snafu(transparent)]
+    Database { source: compio_postgres::Error },
 
-    #[error(transparent)]
-    Row(#[from] compio_postgres::types::CodecError),
+    #[snafu(transparent)]
+    Row {
+        source: compio_postgres::types::CodecError,
+    },
 
-    #[error(transparent)]
-    Upload(#[from] sync::Error),
+    #[snafu(transparent)]
+    Upload { source: sync::Error },
 
-    #[error(transparent)]
-    Chunk(#[from] codec::Error),
+    #[snafu(transparent)]
+    Chunk { source: codec::Error },
 
-    #[error(transparent)]
-    History(#[from] history::Error),
+    #[snafu(transparent)]
+    History { source: history::Error },
 
-    #[error(transparent)]
-    Json(#[from] serde_json::Error),
+    #[snafu(transparent)]
+    Json { source: serde_json::Error },
 
-    #[error("missing sequences starting at {0}")]
-    Gap(i64),
+    #[snafu(display("missing sequences starting at {next}"))]
+    Gap { next: i64 },
 
-    #[error("overlapping or conflicting upload, next sequence is {0}")]
-    Conflict(i64),
+    #[snafu(display("overlapping or conflicting upload, next sequence is {next}"))]
+    Conflict { next: i64 },
 
-    #[error("history changed; restart from the first page")]
+    #[snafu(display("history changed; restart from the first page"))]
     Stale,
 
-    #[error("an edit ID cannot be reused with a different operation")]
+    #[snafu(display("an edit ID cannot be reused with a different operation"))]
     EditConflict,
 
-    #[error("expected a 32-character lowercase hexadecimal stream ID")]
+    #[snafu(display("expected a 32-character lowercase hexadecimal stream ID"))]
     Stream,
 
-    #[error("import ID must be a positive signed 64-bit number")]
+    #[snafu(display("import ID must be a positive signed 64-bit number"))]
     Import,
 
-    #[error("invalid page cursor")]
+    #[snafu(display("invalid page cursor"))]
     Cursor,
 }
 
@@ -77,11 +80,9 @@ struct Snapshot {
 
 impl Snapshot {
     fn check(self, after: i64, revision: Option<i64>) -> Result<(), Error> {
-        if after < 0 {
-            return Err(Error::Cursor);
-        }
-        if (after != 0 || revision.is_some()) && revision != Some(self.revision) {
-            return Err(Error::Stale);
+        ensure!(after >= 0, CursorSnafu);
+        if after != 0 || revision.is_some() {
+            ensure!(revision == Some(self.revision), StaleSnafu);
         }
         Ok(())
     }
@@ -132,10 +133,8 @@ impl<T: WireTransport> Store<T> {
 
 fn stream(id: &str) -> Result<[u8; 16], Error> {
     let mut bytes = [0; 16];
-    if id.bytes().any(|c| c.is_ascii_uppercase()) {
-        return Err(Error::Stream);
-    }
-    hex::decode_to_slice(id, &mut bytes).map_err(|_| Error::Stream)?;
+    ensure!(!id.bytes().any(|c| c.is_ascii_uppercase()), StreamSnafu);
+    ensure!(hex::decode_to_slice(id, &mut bytes).is_ok(), StreamSnafu);
     Ok(bytes)
 }
 

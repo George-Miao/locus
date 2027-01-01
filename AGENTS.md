@@ -7,6 +7,7 @@
 - A reversible eraser affects density only. Permanent deletion applies to raw history, future uploads and backup merges. Never add device counts to an account snapshot.
 - Preserve released history and sync compatibility. Match `versionName` to the Cargo workspace version, increment `versionCode`, then tag the verified `main` commit `vX.Y.Z`. Releases require the `MAPS_API_KEY` Actions secret. Restrict it to Maps SDK for Android, `dev.miao.locus` and the release certificate.
 - Identify samples by account, stream and sequence, not timestamps. Offline retries must never restore deleted history.
+- Use SNAFU for Rust errors, Cyper for HTTP clients and Cyper Axum for the server. Keep HTTP responses and UniFFI exception variants stable.
 - Use Compio with `io_uring` only on Linux. Keep polling disabled, including through transitive features.
 - Keep one default `numtide/devshell` in `flake.nix`. Run `locus-emulator` as an omp background service. It uses the host GPU, sets Android to bright mode and launches Locus. Use `locus-run` to redeploy and `locus-log` for logs. Set `ANDROID_SERIAL` for multiple devices.
 - For database changes run `cargo test -p locus-server --test history` in that shell. It starts a temporary PostGIS cluster.

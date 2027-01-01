@@ -3,11 +3,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use compio::net::TcpStream;
-use compio::time::timeout;
-use compio::tls::TlsConnector;
+use axum::http::{StatusCode, header};
+use compio::time::{Elapsed, timeout};
+use cyper::{Client, redirect};
+use futures_util::TryStreamExt;
 use futures_util::lock::Mutex;
-use httparse::{EMPTY_HEADER, Response, Status};
 use jsonwebtoken::jwk::{
     AlgorithmParameters, EllipticCurve, Jwk, JwkSet, KeyAlgorithm, KeyOperations, PublicKeyUse,
 };
@@ -15,11 +15,10 @@ use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
 use rustls::{ClientConfig, RootCertStore};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use url::{Position, Url};
+use snafu::{OptionExt, Report, ResultExt, Snafu, ensure};
+use url::Url;
 
-use crate::Error;
 use crate::config::Provider;
-use crate::http::{self, Framing, Message};
 
 const MAX_DOCUMENT: usize = 1024 * 1024;
 const LIFETIME: Duration = Duration::from_secs(600);
@@ -41,7 +40,7 @@ struct Claims {
 
 pub(super) struct Oidc {
     pub provider: Provider,
-    client: TlsConnector,
+    client: Client,
     cache: RefCell<Keys>,
     refresh: Mutex<Instant>,
 }
@@ -56,30 +55,75 @@ struct Key {
     validation: Validation,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Snafu)]
+pub(super) enum Error {
+    #[snafu(display("invalid OIDC endpoint URL"))]
+    Url { source: url::ParseError },
+
+    #[snafu(display("OIDC endpoints require HTTPS without credentials or fragments"))]
+    Endpoint,
+
+    #[snafu(display("OIDC issuer may not include a query"))]
+    Query,
+
+    #[snafu(display("SSL_CERT_FILE did not provide any usable certificates"))]
+    Roots,
+
+    #[snafu(display("could not configure OIDC TLS"))]
+    Tls { source: rustls::Error },
+
+    #[snafu(display("OIDC discovery issuer does not match LOCUS_ISSUER"))]
+    Issuer,
+
+    #[snafu(display("OIDC duplicate signing key ID"))]
+    DuplicateKey,
+
+    #[snafu(display("OIDC provider has no supported public signing keys with IDs"))]
+    NoKeys,
+
+    #[snafu(display("OIDC request timed out"))]
+    Timeout { source: Elapsed },
+
+    #[snafu(context(false), display("OIDC request failed"))]
+    Request { source: cyper::Error },
+
+    #[snafu(display("OIDC document exceeds {MAX_DOCUMENT} bytes"))]
+    TooLarge,
+
+    #[snafu(display("OIDC endpoint did not return HTTP 200"))]
+    Status,
+
+    #[snafu(display("invalid OIDC response document"))]
+    Document { source: serde_json::Error },
+}
+
+#[derive(Debug, Eq, PartialEq, Snafu)]
 pub(super) enum Denied {
+    #[snafu(display("invalid access token"))]
     Invalid,
+
+    #[snafu(display("OIDC signing keys unavailable"))]
     Unavailable,
 }
 
 impl Oidc {
     pub async fn open(provider: Provider) -> Result<Self, Error> {
         let issuer = https(&provider.issuer)?;
-        if issuer.query().is_some() {
-            return Err("OIDC issuer may not include a query".into());
-        }
+        ensure!(issuer.query().is_none(), QuerySnafu);
         let mut roots = RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
         let native = rustls_native_certs::load_native_certs();
         let (loaded, _) = roots.add_parsable_certificates(native.certs);
-        if loaded == 0 && std::env::var_os("SSL_CERT_FILE").is_some() {
-            return Err("SSL_CERT_FILE did not provide any usable certificates".into());
-        }
+        ensure!(
+            loaded != 0 || std::env::var_os("SSL_CERT_FILE").is_none(),
+            RootsSnafu
+        );
         let config =
             ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-                .with_safe_default_protocol_versions()?
+                .with_safe_default_protocol_versions()
+                .context(TlsSnafu)?
                 .with_root_certificates(roots)
                 .with_no_client_auth();
-        let client = TlsConnector::from(Arc::new(config));
+        let client = client(config)?;
         let keys = Keys::discover(&provider, &client).await?;
         Ok(Self {
             provider,
@@ -94,7 +138,7 @@ impl Oidc {
         let kid = header
             .kid
             .filter(|id| !id.is_empty())
-            .ok_or(Denied::Invalid)?;
+            .context(InvalidSnafu)?;
         if header.crit.is_some()
             || header.typ.is_some_and(|s| {
                 !["JWT", "at+jwt", "application/at+jwt"]
@@ -102,7 +146,7 @@ impl Oidc {
                     .any(|t| s.eq_ignore_ascii_case(t))
             })
         {
-            return Err(Denied::Invalid);
+            return InvalidSnafu.fail();
         }
         // A key miss can signal rotation, but untrusted key IDs cannot cause
         // unbounded network requests or stall holders of current keys.
@@ -113,17 +157,15 @@ impl Oidc {
                 match Keys::discover(&self.provider, &self.client).await {
                     Ok(keys) => self.cache.replace(keys),
                     Err(err) => {
-                        eprintln!("OIDC discovery failed: {err}");
-                        return Err(Denied::Unavailable);
+                        eprintln!("OIDC discovery failed: {}", Report::from_error(err));
+                        return UnavailableSnafu.fail();
                     }
                 };
             }
         }
         let cache = self.cache.borrow();
-        if Instant::now() >= cache.expires {
-            return Err(Denied::Unavailable);
-        }
-        let key = cache.keys.get(&kid).ok_or(Denied::Invalid)?;
+        ensure!(Instant::now() < cache.expires, UnavailableSnafu);
+        let key = cache.keys.get(&kid).context(InvalidSnafu)?;
         let claims = decode::<Claims>(token, &key.key, &key.validation)
             .map_err(|_| Denied::Invalid)?
             .claims;
@@ -136,7 +178,7 @@ impl Oidc {
                 !s.eq_ignore_ascii_case("bearer") && !s.eq_ignore_ascii_case("at+jwt")
             })
         {
-            return Err(Denied::Invalid);
+            return InvalidSnafu.fail();
         }
         Ok(claims.sub)
     }
@@ -147,15 +189,13 @@ impl Keys {
         Instant::now() >= self.expires || !self.keys.contains_key(kid)
     }
 
-    async fn discover(provider: &Provider, client: &TlsConnector) -> Result<Self, Error> {
+    async fn discover(provider: &Provider, client: &Client) -> Result<Self, Error> {
         let url = format!(
             "{}/.well-known/openid-configuration",
             provider.issuer.trim_end_matches('/')
         );
         let doc: Discovery = fetch(client, &url).await?;
-        if doc.issuer != provider.issuer {
-            return Err("OIDC discovery issuer does not match LOCUS_ISSUER".into());
-        }
+        ensure!(doc.issuer == provider.issuer, IssuerSnafu);
         Self::new(provider, fetch(client, &doc.jwks_uri).await?)
     }
 
@@ -168,13 +208,9 @@ impl Keys {
             let Some(id) = jwk.common.key_id.filter(|s| !s.is_empty()) else {
                 continue;
             };
-            if keys.insert(id, key).is_some() {
-                return Err("OIDC duplicate signing key ID".into());
-            }
+            ensure!(keys.insert(id, key).is_none(), DuplicateKeySnafu);
         }
-        if keys.is_empty() {
-            return Err("OIDC provider has no supported public signing keys with IDs".into());
-        }
+        ensure!(!keys.is_empty(), NoKeysSnafu);
         Ok(Self {
             keys,
             expires: Instant::now() + LIFETIME,
@@ -233,47 +269,44 @@ impl Key {
 }
 
 fn https(input: &str) -> Result<Url, Error> {
-    let url = Url::parse(input)?;
+    let url = Url::parse(input).context(UrlSnafu)?;
     if url.scheme() != "https"
         || url.host().is_none()
         || !url.username().is_empty()
         || url.password().is_some()
         || url.fragment().is_some()
     {
-        return Err("OIDC endpoints require HTTPS without credentials or fragments".into());
+        return EndpointSnafu.fail();
     }
     Ok(url)
 }
 
-async fn fetch<T: DeserializeOwned>(client: &TlsConnector, input: &str) -> Result<T, Error> {
-    let url = https(input)?;
+fn client(config: ClientConfig) -> Result<Client, Error> {
+    Ok(Client::builder()
+        .use_rustls(Arc::new(config))
+        .no_proxy()
+        .redirect(redirect::Policy::none())
+        .build()?)
+}
+
+async fn fetch<T: DeserializeOwned>(client: &Client, input: &str) -> Result<T, Error> {
+    let request = client
+        .get(https(input)?)?
+        .header(header::ACCEPT, "application/json, application/jwk-set+json")?;
     timeout(Duration::from_secs(8), async {
-        let host = url
-            .host_str()
-            .ok_or("missing OIDC host")?
-            .trim_matches(['[', ']']);
-        let stream = TcpStream::connect((host, url.port().unwrap_or(443))).await?;
-        let mut stream = client.connect(host, stream).await?;
-        let request = format!(
-            "GET {} HTTP/1.1\r\nHost: {}\r\nAccept: application/json, \
-             application/jwk-set+json\r\nConnection: close\r\n\r\n",
-            &url[Position::BeforePath..],
-            &url[Position::BeforeHost..Position::AfterPort],
-        );
-        http::write(&mut stream, request.into_bytes()).await?;
-        let mut msg = Message::read(&mut stream).await?;
-        let mut headers = [EMPTY_HEADER; 64];
-        let mut response = Response::new(&mut headers);
-        if response.parse(msg.head())? != Status::Complete(msg.head().len())
-            || response.code != Some(200)
-        {
-            return Err("OIDC endpoint did not return HTTP 200".into());
+        let mut response = request.send().await?;
+        ensure!(response.status() == StatusCode::OK, StatusSnafu);
+        let size = response.content_length().unwrap_or(0);
+        ensure!(size <= MAX_DOCUMENT as u64, TooLargeSnafu);
+        let mut body = Vec::with_capacity(size as usize);
+        while let Some(chunk) = response.try_next().await? {
+            ensure!(chunk.len() <= MAX_DOCUMENT - body.len(), TooLargeSnafu);
+            body.extend_from_slice(&chunk);
         }
-        let framing = Framing::parse(response.headers, Framing::UntilClose, MAX_DOCUMENT)?;
-        let body = msg.body(&mut stream, framing, MAX_DOCUMENT).await?;
-        Ok(serde_json::from_slice(body)?)
+        serde_json::from_slice(&body).context(DocumentSnafu)
     })
-    .await?
+    .await
+    .context(TimeoutSnafu)?
 }
 
 #[cfg(test)]

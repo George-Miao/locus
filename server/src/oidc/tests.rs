@@ -4,13 +4,12 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use compio::tls::TlsConnector;
 use futures_util::lock::Mutex;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use rustls::{ClientConfig, RootCertStore};
 use serde_json::{Value, json};
 
-use super::{Denied, Keys, Oidc, Provider, https};
+use super::{Denied, Keys, Oidc, Provider, client, https};
 
 fn provider() -> Provider {
     Provider {
@@ -39,7 +38,7 @@ fn issuer() -> Oidc {
             .with_no_client_auth();
     Oidc {
         provider,
-        client: TlsConnector::from(Arc::new(config)),
+        client: client(config).unwrap(),
         cache,
         refresh: Mutex::new(Instant::now() + Duration::from_secs(600)),
     }

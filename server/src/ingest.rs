@@ -5,7 +5,9 @@ use locus_core::sync::{Disposition, Origin, Upload};
 use locus_core::{Fix, codec};
 use sha2::{Digest, Sha256};
 
-use crate::{Account, Error, Statements, Store, degrees, stream};
+use crate::{
+    Account, ConflictSnafu, Error, GapSnafu, ImportSnafu, Statements, Store, degrees, stream,
+};
 
 impl<T: WireTransport> Store<T> {
     /// Return the durable next sequence only after receipt and data commit
@@ -17,7 +19,7 @@ impl<T: WireTransport> Store<T> {
             .import
             .is_some_and(|id| id == 0 || id > i64::MAX as u64)
         {
-            return Err(Error::Import);
+            return ImportSnafu.fail();
         }
         let digest = Sha256::digest(bytes);
         self.with_account(user, async |sql, tx, owner| {
@@ -34,13 +36,13 @@ impl<T: WireTransport> Store<T> {
                 P::bytea(import.as_ref().map_or(&[], |id| id.as_slice())),
             ];
             match batch.disposition(next) {
-                Disposition::Gap => return Err(Error::Gap(next)),
-                Disposition::Overlap => return Err(Error::Conflict(next)),
+                Disposition::Gap => return GapSnafu { next }.fail(),
+                Disposition::Overlap => return ConflictSnafu { next }.fail(),
                 Disposition::CheckReceipt => {
                     return if sql.matches(tx, &params, &batch).await? {
                         Ok(next)
                     } else {
-                        Err(Error::Conflict(next))
+                        ConflictSnafu { next }.fail()
                     };
                 }
                 Disposition::Append => {}

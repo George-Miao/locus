@@ -1,20 +1,20 @@
 use locus_core::density::{self, Visit};
 use locus_core::{Fix, InvalidPoint, InvalidPolygon, Point, Polygon, codec};
 
-#[derive(Debug, thiserror::Error, uniffi::Error)]
+#[derive(Debug, snafu::Snafu, uniffi::Error)]
 #[uniffi(flat_error)]
 pub(crate) enum HistoryError {
-    #[error(transparent)]
-    Coordinates(#[from] InvalidPoint),
+    #[snafu(transparent)]
+    Coordinates { source: InvalidPoint },
 
-    #[error(transparent)]
-    Chunk(#[from] codec::Error),
+    #[snafu(transparent)]
+    Chunk { source: codec::Error },
 
-    #[error(transparent)]
-    Viewport(#[from] InvalidPolygon),
+    #[snafu(transparent)]
+    Viewport { source: InvalidPolygon },
 
-    #[error(transparent)]
-    Density(#[from] density::Error),
+    #[snafu(transparent)]
+    Density { source: density::Error },
 }
 
 #[uniffi::export]

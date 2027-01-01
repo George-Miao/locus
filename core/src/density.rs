@@ -22,7 +22,7 @@ use std::collections::{BinaryHeap, HashMap};
 use std::ops::RangeInclusive;
 
 use serde::{Deserialize, Serialize};
-use thiserror::Error;
+use snafu::{Snafu, ensure};
 
 pub use self::grid::{Cell, MAX_ZOOM};
 use crate::{Fix, Point};
@@ -47,12 +47,12 @@ fn singleton(count: &u64) -> bool {
     *count == 1
 }
 
-#[derive(Clone, Copy, Debug, Eq, Error, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Snafu)]
 pub enum Error {
-    #[error("density zoom range must be nonempty and within 0..={MAX_ZOOM}")]
+    #[snafu(display("density zoom range must be nonempty and within 0..={MAX_ZOOM}"))]
     Zoom,
 
-    #[error("series {series} goes backwards from {previous_ms} to {time_ms} ms")]
+    #[snafu(display("series {series} goes backwards from {previous_ms} to {time_ms} ms"))]
     Unordered {
         series: usize,
         previous_ms: i64,
@@ -81,9 +81,7 @@ pub fn rebuild(
     series: impl IntoIterator<Item = impl IntoIterator<Item = Fix>>,
     undated: impl IntoIterator<Item = Point>,
 ) -> Result<Vec<Visit>, Error> {
-    if zooms.is_empty() || *zooms.end() > MAX_ZOOM {
-        return Err(Error::Zoom);
-    }
+    ensure!(!zooms.is_empty() && *zooms.end() <= MAX_ZOOM, ZoomSnafu);
     let (min, max) = zooms.into_inner();
     let mut density = Density {
         min,
@@ -180,13 +178,14 @@ pub(crate) fn observe(
         let mut fix = run.next().expect("queued runs have a pending fix");
         let next = run.peek();
         if let Some(next) = next {
-            if next.time_ms < time_ms {
-                return Err(Error::Unordered {
+            ensure!(
+                next.time_ms >= time_ms,
+                UnorderedSnafu {
                     series: index,
                     previous_ms: time_ms,
                     time_ms: next.time_ms,
-                });
-            }
+                }
+            );
             pending.push(Reverse((next.time_ms, index)));
         }
         let Some(radius) = accuracy(&fix, *imported) else {

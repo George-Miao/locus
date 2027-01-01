@@ -3,6 +3,8 @@
 
 use std::ops::Range;
 
+use snafu::{OptionExt, Snafu, ensure};
+
 use crate::{Fix, codec};
 
 /// Maximum number of sequence positions in one upload, including skips.
@@ -24,16 +26,16 @@ pub struct Origin {
     pub import: Option<u64>,
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Snafu)]
 pub enum Error {
-    #[error("invalid upload header or sample count")]
+    #[snafu(display("invalid upload header or sample count"))]
     Header,
 
-    #[error("sequence range outside storage limits")]
+    #[snafu(display("sequence range outside storage limits"))]
     Range,
 
-    #[error(transparent)]
-    Chunk(#[from] codec::Error),
+    #[snafu(transparent)]
+    Chunk { source: codec::Error },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -54,13 +56,9 @@ pub struct Upload<'a> {
 }
 
 fn extent(first: i64, count: usize) -> Result<Range<i64>, Error> {
-    if !(1..=MAX_SAMPLES).contains(&count) {
-        return Err(Error::Header);
-    }
-    if first < 0 {
-        return Err(Error::Range);
-    }
-    Ok(first..first.checked_add(count as i64).ok_or(Error::Range)?)
+    ensure!((1..=MAX_SAMPLES).contains(&count), HeaderSnafu);
+    ensure!(first >= 0, RangeSnafu);
+    Ok(first..first.checked_add(count as i64).context(RangeSnafu)?)
 }
 
 /// Divide pending fixes in acquisition order, sealing at the next five-minute
@@ -116,7 +114,7 @@ impl Origin {
 }
 
 fn take<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], Error> {
-    let (head, tail) = bytes.split_first_chunk::<N>().ok_or(Error::Header)?;
+    let (head, tail) = bytes.split_first_chunk::<N>().context(HeaderSnafu)?;
     *bytes = tail;
     Ok(*head)
 }
@@ -128,24 +126,18 @@ impl<'a> Upload<'a> {
         let count = usize::from(u16::from_le_bytes(take(&mut bytes)?));
         let range = extent(first, count)?;
         let [flags] = take(&mut bytes)?;
-        if flags > 3 {
-            return Err(Error::Header);
-        }
+        ensure!(flags <= 3, HeaderSnafu);
         let import = if flags & 1 != 0 {
             Some(u64::from_le_bytes(take(&mut bytes)?))
         } else {
             None
         };
         let fixes = if flags & 2 != 0 {
-            if !bytes.is_empty() {
-                return Err(Error::Header);
-            }
+            ensure!(bytes.is_empty(), HeaderSnafu);
             Vec::new()
         } else {
             let fixes = codec::decode(bytes)?;
-            if fixes.len() != count {
-                return Err(Error::Header);
-            }
+            ensure!(fixes.len() == count, HeaderSnafu);
             fixes
         };
         Ok(Self {

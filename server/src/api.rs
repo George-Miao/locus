@@ -1,20 +1,24 @@
-use std::io;
+use std::rc::Rc;
 use std::time::Duration;
 
-use compio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
-use compio::time::timeout;
+use axum::Router;
+use axum::body::{HttpBody, to_bytes};
+use axum::extract::{Request, State};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Version, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use compio::time::{Elapsed, timeout};
 use compio_postgres::TcpTransport;
 use futures_util::future::select_all;
 use futures_util::lock::Mutex;
-use httparse::{EMPTY_HEADER, Request, Status};
 use locus_core::history::{Edit, Query};
 use locus_server::{Account, Error as StoreError, Store};
+use send_wrapper::SendWrapper;
 use serde::{Deserialize, Serialize};
 use serde_json::{from_slice, to_vec};
+use snafu::{OptionExt, ResultExt, Snafu, ensure};
 
-use crate::Error;
-use crate::config::Database;
-use crate::http::{self, Framing, Message, header};
+use crate::config::{self, Database};
 use crate::oidc::{Denied, Oidc};
 
 const MAX_BODY: usize = 8 * 1024 * 1024;
@@ -23,10 +27,21 @@ const WORKERS: usize = 4;
 type History = Store<TcpTransport>;
 type Reply = Result<Vec<u8>, Failure>;
 
+// Cyper Axum polls and drops all services on the owning Compio thread.
+type Shared = SendWrapper<Rc<Api>>;
+
 pub(super) struct Api {
     oidc: Oidc,
     database: Database,
     workers: [Mutex<Option<History>>; WORKERS],
+}
+
+#[derive(Clone, Copy)]
+enum Endpoint {
+    Config,
+    Me,
+    History(Route),
+    Unknown,
 }
 
 #[derive(Clone, Copy)]
@@ -62,18 +77,50 @@ struct Receipt {
     next: i64,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Snafu)]
 enum Failure {
     BadRequest,
     Unauthorized,
     NotFound,
-    Conflict(Option<i64>),
-    Unavailable,
-    Internal,
+
+    #[snafu(transparent)]
+    Access {
+        source: Denied,
+    },
+
+    #[snafu(transparent)]
+    Timeout {
+        source: Elapsed,
+    },
+
+    #[snafu(transparent)]
+    Body {
+        source: axum::Error,
+    },
+
+    #[snafu(transparent)]
+    Connect {
+        source: config::Error,
+    },
+
+    #[snafu(transparent)]
+    Store {
+        source: StoreError,
+    },
+
+    #[snafu(context(false), display("invalid JSON request"))]
+    Request {
+        source: serde_json::Error,
+    },
+
+    #[snafu(display("could not serialize the response"))]
+    Response {
+        source: serde_json::Error,
+    },
 }
 
 impl Api {
-    pub async fn open(oidc: Oidc, database: Database) -> Result<Self, Error> {
+    pub async fn open(oidc: Oidc, database: Database) -> Result<Self, config::Error> {
         // Finish schema initialization before concurrent connections can open.
         let first = database.connect().await?;
         let mut workers = std::array::from_fn(|_| Mutex::new(None));
@@ -85,75 +132,71 @@ impl Api {
         })
     }
 
-    pub async fn serve(&self, mut stream: impl AsyncRead + AsyncWrite) -> io::Result<()> {
-        let result = self.request(&mut stream).await;
-        let (status, bytes) = match result {
-            Ok(body) => ("200 OK", body),
-            Err(error) => error.response(),
+    pub fn router(self) -> Router {
+        let handle = |endpoint| {
+            move |State(api): State<Shared>, request: Request| {
+                SendWrapper::new(async move {
+                    let result = timeout(Duration::from_secs(180), api.request(endpoint, request))
+                        .await
+                        .unwrap_or_else(|err| Err(err.into()));
+                    response(result)
+                })
+            }
         };
-        let challenge = if status == "401 Unauthorized" {
-            "WWW-Authenticate: Bearer\r\n"
-        } else {
-            ""
-        };
-        let head = format!(
-            "HTTP/1.1 {status}\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: \
-             application/json\r\n{challenge}Content-Length: {}\r\n\r\n",
-            bytes.len()
-        );
-        stream.write_all(head.into_bytes()).await.0?;
-        http::write(&mut stream, bytes).await?;
-        stream.shutdown().await
+        let command = |route| post(handle(Endpoint::History(route)));
+        Router::new()
+            .route("/config", get(handle(Endpoint::Config)))
+            .route("/me", get(handle(Endpoint::Me)))
+            .route("/upload", command(Route::Upload))
+            .route("/edit", command(Route::Edit))
+            .route("/changes", command(Route::Changes))
+            .route("/map", command(Route::Map))
+            .route("/search", command(Route::Search))
+            .route("/backup", command(Route::Backup))
+            .route("/progress", command(Route::Progress))
+            .fallback(handle(Endpoint::Unknown))
+            .method_not_allowed_fallback(handle(Endpoint::Unknown))
+            .with_state(SendWrapper::new(Rc::new(self)))
     }
 
-    async fn request(&self, stream: &mut (impl AsyncRead + AsyncWrite)) -> Reply {
-        let mut msg = timeout(Duration::from_secs(10), Message::read(stream))
-            .await
-            .map_err(|_| Failure::BadRequest)??;
-        let mut headers = [EMPTY_HEADER; 64];
-        let mut req = Request::new(&mut headers);
-        let status = req.parse(msg.head()).map_err(|_| Failure::BadRequest)?;
-        if status != Status::Complete(msg.head().len())
-            || req.version == Some(1) && header(req.headers, "Host")?.is_none_or(str::is_empty)
-        {
-            return Err(Failure::BadRequest);
+    async fn request(&self, mut endpoint: Endpoint, request: Request) -> Reply {
+        let (parts, body) = request.into_parts();
+        let headers = &parts.headers;
+        if parts.version == Version::HTTP_11 {
+            ensure!(
+                single(headers, header::HOST)?.is_some_and(|v| !v.is_empty()),
+                BadRequestSnafu
+            );
         }
-        let framing = Framing::parse(req.headers, Framing::Length(0), MAX_BODY)?;
-        if req.method == Some("GET") && framing != Framing::Length(0) {
-            return Err(Failure::BadRequest);
+        let size = body.size_hint();
+        ensure!(size.lower() <= MAX_BODY as u64, BadRequestSnafu);
+        if parts.method == Method::GET {
+            ensure!(size.exact() == Some(0), BadRequestSnafu);
         }
-        if (req.method, req.path) == (Some("GET"), Some("/config")) {
+        if parts.method == Method::HEAD || parts.uri.query().is_some() {
+            endpoint = Endpoint::Unknown;
+        }
+        if matches!(endpoint, Endpoint::Config) {
             return json(&self.oidc.provider);
         }
-        let bearer = header(req.headers, "Authorization")?
+        let (_, token) = single(headers, header::AUTHORIZATION)?
             .and_then(|s| s.split_once(' '))
             .filter(|(scheme, _)| scheme.eq_ignore_ascii_case("Bearer"))
-            .ok_or(Failure::Unauthorized)?;
-        let subject = self.oidc.subject(bearer.1.trim_start_matches(' ')).await?;
+            .context(UnauthorizedSnafu)?;
+        let subject = self.oidc.subject(token.trim_start_matches(' ')).await?;
         let issuer = &self.oidc.provider.issuer;
         let subject = subject.as_str();
-        let route = match (req.method, req.path) {
-            (Some("GET"), Some("/me")) => return json(&Identity { issuer, subject }),
-            (Some("POST"), Some("/upload")) => Route::Upload,
-            (Some("POST"), Some("/edit")) => Route::Edit,
-            (Some("POST"), Some("/changes")) => Route::Changes,
-            (Some("POST"), Some("/map")) => Route::Map,
-            (Some("POST"), Some("/search")) => Route::Search,
-            (Some("POST"), Some("/backup")) => Route::Backup,
-            (Some("POST"), Some("/progress")) => Route::Progress,
-            _ => return Err(Failure::NotFound),
+        let route = match endpoint {
+            Endpoint::Me => return json(&Identity { issuer, subject }),
+            Endpoint::History(route) => route,
+            _ => return NotFoundSnafu.fail(),
         };
-        if let Some(expect) = header(req.headers, "Expect")? {
-            if !expect.eq_ignore_ascii_case("100-continue") {
-                return Err(Failure::BadRequest);
-            }
-            stream.write_all("HTTP/1.1 100 Continue\r\n\r\n").await.0?;
-            stream.flush().await?;
+        if let Some(expect) = single(headers, header::EXPECT)? {
+            ensure!(expect.eq_ignore_ascii_case("100-continue"), BadRequestSnafu);
         }
-        let body = timeout(Duration::from_secs(60), msg.body(stream, framing, MAX_BODY))
+        let body = timeout(Duration::from_secs(60), to_bytes(body, MAX_BODY)).await??;
+        self.execute(route, Account { issuer, subject }, &body)
             .await
-            .map_err(|_| Failure::BadRequest)??;
-        self.execute(route, Account { issuer, subject }, body).await
     }
 
     async fn execute(&self, route: Route, user: Account<'_>, body: &[u8]) -> Reply {
@@ -165,14 +208,16 @@ impl Api {
         // must never put an indeterminate connection back into circulation.
         let mut db = match slot.take() {
             Some(db) => db,
-            None => self
-                .database
-                .connect()
-                .await
-                .map_err(|_| Failure::Unavailable)?,
+            None => self.database.connect().await?,
         };
         let result = route.run(&mut db, user, body).await;
-        if !matches!(result, Err(Failure::Internal | Failure::Unavailable)) {
+        if !matches!(
+            result,
+            Err(Failure::Response { .. }
+                | Failure::Store {
+                    source: StoreError::Database { .. } | StoreError::Row { .. },
+                })
+        ) {
             *slot = Some(db);
         }
         result
@@ -209,56 +254,111 @@ impl Route {
     }
 }
 
+fn single(headers: &HeaderMap, name: header::HeaderName) -> Result<Option<&str>, Failure> {
+    let mut values = headers.get_all(name).iter();
+    let value = values.next();
+    ensure!(values.next().is_none(), BadRequestSnafu);
+    value
+        .map(|v| v.to_str().ok().context(BadRequestSnafu))
+        .transpose()
+}
+
+fn response(result: Reply) -> Response {
+    let (status, bytes) = match result {
+        Ok(bytes) => (StatusCode::OK, bytes),
+        Err(err) => err.response(),
+    };
+    let mut response = (status, bytes).into_response();
+    let headers = response.headers_mut();
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    headers.insert(header::CONNECTION, HeaderValue::from_static("close"));
+    if status == StatusCode::UNAUTHORIZED {
+        headers.insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+    }
+    response
+}
+
 fn json(value: &impl Serialize) -> Reply {
-    to_vec(value).map_err(|_| Failure::Internal)
+    to_vec(value).context(ResponseSnafu)
 }
 
 impl Failure {
-    fn response(self) -> (&'static str, Vec<u8>) {
+    fn response(self) -> (StatusCode, Vec<u8>) {
         let status = match self {
-            Self::BadRequest => "400 Bad Request",
-            Self::Unauthorized => "401 Unauthorized",
-            Self::NotFound => "404 Not Found",
-            Self::Conflict(Some(next)) => {
-                return ("409 Conflict", format!("{{\"next\":{next}}}").into_bytes());
+            Self::Unauthorized
+            | Self::Access {
+                source: Denied::Invalid,
+            } => StatusCode::UNAUTHORIZED,
+            Self::NotFound => StatusCode::NOT_FOUND,
+            Self::Store {
+                source: StoreError::Gap { next } | StoreError::Conflict { next },
+            } => {
+                return (
+                    StatusCode::CONFLICT,
+                    format!("{{\"next\":{next}}}").into_bytes(),
+                );
             }
-            Self::Conflict(None) => "409 Conflict",
-            Self::Unavailable => "503 Service Unavailable",
-            Self::Internal => "500 Internal Server Error",
+            Self::Store {
+                source: StoreError::Stale,
+            } => StatusCode::CONFLICT,
+            Self::Access {
+                source: Denied::Unavailable,
+            }
+            | Self::Connect { .. }
+            | Self::Store {
+                source: StoreError::Database { .. },
+            } => StatusCode::SERVICE_UNAVAILABLE,
+            Self::Response { .. }
+            | Self::Store {
+                source: StoreError::Row { .. },
+            } => StatusCode::INTERNAL_SERVER_ERROR,
+            Self::BadRequest
+            | Self::Timeout { .. }
+            | Self::Body { .. }
+            | Self::Request { .. }
+            | Self::Store { .. } => StatusCode::BAD_REQUEST,
         };
         (status, b"{}".to_vec())
     }
 }
 
-impl From<Denied> for Failure {
-    fn from(error: Denied) -> Self {
-        match error {
-            Denied::Invalid => Self::Unauthorized,
-            Denied::Unavailable => Self::Unavailable,
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conflicts_only_return_a_cursor_for_upload_retries() {
+        for error in [
+            StoreError::Gap { next: 8 },
+            StoreError::Conflict { next: 8 },
+        ] {
+            assert_eq!(
+                Failure::from(error).response(),
+                (StatusCode::CONFLICT, br#"{"next":8}"#.to_vec())
+            );
         }
+        assert_eq!(
+            Failure::from(StoreError::Stale).response(),
+            (StatusCode::CONFLICT, b"{}".to_vec())
+        );
     }
-}
 
-impl From<io::Error> for Failure {
-    fn from(_: io::Error) -> Self {
-        Self::BadRequest
-    }
-}
-
-impl From<serde_json::Error> for Failure {
-    fn from(_: serde_json::Error) -> Self {
-        Self::BadRequest
-    }
-}
-
-impl From<StoreError> for Failure {
-    fn from(error: StoreError) -> Self {
-        match error {
-            StoreError::Gap(next) | StoreError::Conflict(next) => Self::Conflict(Some(next)),
-            StoreError::Stale => Self::Conflict(None),
-            StoreError::Database(_) => Self::Unavailable,
-            StoreError::Row(_) => Self::Internal,
-            _ => Self::BadRequest,
-        }
+    #[test]
+    fn request_and_response_failures_keep_diagnostics_private() {
+        let request = Failure::from(from_slice::<u32>(b"null").unwrap_err());
+        let non_string_keys = std::collections::BTreeMap::from([((1, 2), true)]);
+        let response = json(&non_string_keys).unwrap_err();
+        assert_eq!(
+            request.response(),
+            (StatusCode::BAD_REQUEST, b"{}".to_vec())
+        );
+        assert_eq!(
+            response.response(),
+            (StatusCode::INTERNAL_SERVER_ERROR, b"{}".to_vec())
+        );
     }
 }

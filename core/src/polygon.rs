@@ -5,8 +5,10 @@ use crate::Point;
 const HALF: i64 = 1_800_000_000;
 const TURN: i64 = 2 * HALF;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
-#[error("expected a convex ring of 3 to 256 distinct points spanning less than 180 degrees")]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, snafu::Snafu)]
+#[snafu(display(
+    "expected a convex ring of 3 to 256 distinct points spanning less than 180 degrees"
+))]
 pub struct InvalidPolygon;
 
 /// A convex viewport, with longitude unwrapped around the first vertex.

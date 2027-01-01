@@ -11,6 +11,7 @@ mod tracks;
 mod tests;
 
 use serde::{Deserialize, Serialize};
+use snafu::{Snafu, ensure};
 
 pub use self::coverage::Coverage;
 pub use self::layers::visible_coverage;
@@ -20,34 +21,34 @@ use crate::density::{self, MAX_ZOOM};
 use crate::sync::{self, Origin, Stream};
 use crate::{Fix, InvalidPoint, InvalidPolygon, Point, Polygon};
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Snafu)]
 pub enum Error {
-    #[error("invalid edit kind, identifier or fields")]
+    #[snafu(display("invalid edit kind, identifier or fields"))]
     Edit,
 
-    #[error("expected a valid stroke or a nonempty lasso spanning less than 180 degrees")]
+    #[snafu(display("expected a valid stroke or a nonempty lasso spanning less than 180 degrees"))]
     Shape,
 
-    #[error("edit exceeds the point, cell or scan limit")]
+    #[snafu(display("edit exceeds the point, cell or scan limit"))]
     Limit,
 
-    #[error("invalid map zoom, time range, stream or cursor")]
+    #[snafu(display("invalid map zoom, time range, stream or cursor"))]
     Query,
 
-    #[error("conflicting sequence ranges within a stream")]
+    #[snafu(display("conflicting sequence ranges within a stream"))]
     Overlap,
 
-    #[error(transparent)]
-    Point(#[from] InvalidPoint),
+    #[snafu(transparent)]
+    Point { source: InvalidPoint },
 
-    #[error(transparent)]
-    Polygon(#[from] InvalidPolygon),
+    #[snafu(transparent)]
+    Polygon { source: InvalidPolygon },
 
-    #[error(transparent)]
-    Upload(#[from] sync::Error),
+    #[snafu(transparent)]
+    Upload { source: sync::Error },
 
-    #[error(transparent)]
-    Density(#[from] density::Error),
+    #[snafu(transparent)]
+    Density { source: density::Error },
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
@@ -160,7 +161,7 @@ impl Edit {
             || (!matches!(kind, "import" | "remove")
                 && (self.stream.is_some() || self.import.is_some()))
         {
-            return Err(Error::Edit);
+            return EditSnafu.fail();
         }
         let valid = match kind {
             "paint" | "erase" => !self.shapes.is_empty(),
@@ -176,9 +177,7 @@ impl Edit {
             }
             _ => false,
         };
-        if !valid {
-            return Err(Error::Edit);
-        }
+        ensure!(valid, EditSnafu);
         shape::check(&self.shapes)
     }
 
@@ -271,7 +270,7 @@ impl Query {
             || self.revision.is_some_and(|n| n < 0)
             || self.streams.iter().any(|id| stream(id).is_none())
         {
-            return Err(Error::Query);
+            return QuerySnafu.fail();
         }
         Ok(())
     }

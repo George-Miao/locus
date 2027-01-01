@@ -3,23 +3,24 @@ use std::sync::Mutex;
 use locus_core::Fix;
 use locus_core::history::{self, Coord, Coverage, Edit, Query, Shape};
 use locus_core::sync::{self, Origin, Stream, Upload};
+use snafu::{ResultExt, Snafu};
 
 use crate::Coordinates;
 
-#[derive(Debug, thiserror::Error, uniffi::Error)]
+#[derive(Debug, Snafu, uniffi::Error)]
 #[uniffi(flat_error)]
 enum JournalError {
-    #[error(transparent)]
-    History(#[from] history::Error),
+    #[snafu(transparent)]
+    History { source: history::Error },
 
-    #[error(transparent)]
-    Frame(#[from] sync::Error),
+    #[snafu(transparent)]
+    Frame { source: sync::Error },
 
-    #[error(transparent)]
-    Json(#[from] serde_json::Error),
+    #[snafu(transparent)]
+    Json { source: serde_json::Error },
 
-    #[error("invalid stream id")]
-    Stream,
+    #[snafu(display("invalid stream id"))]
+    Stream { source: hex::FromHexError },
 }
 
 #[derive(uniffi::Record)]
@@ -49,7 +50,7 @@ fn seal_frames(
     fixes: Vec<Fix>,
 ) -> Result<Vec<Vec<u8>>, JournalError> {
     let mut id = [0; 16];
-    hex::decode_to_slice(stream, &mut id).map_err(|_| JournalError::Stream)?;
+    hex::decode_to_slice(stream, &mut id).context(StreamSnafu)?;
     let origin = Origin {
         stream: Stream(id),
         import: import_id.map(|id| id as u64),

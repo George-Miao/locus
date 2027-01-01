@@ -1,56 +1,51 @@
 mod api;
 mod config;
-mod http;
+mod listener;
 mod oidc;
 
-use std::cell::RefCell;
 use std::io;
+use std::net::SocketAddr;
 use std::time::Duration;
 
 use api::Api;
-use compio::net::{TcpListener, TcpStream};
-use compio::time::{sleep, timeout};
-use compio::tls::TlsAcceptor;
-use config::{Config, Tls};
-use futures_util::StreamExt;
+use compio::net::TcpListener;
+use compio::time::{Elapsed, timeout};
+use config::Config;
 use oidc::Oidc;
+use snafu::{ResultExt, Snafu};
 
-type Error = Box<dyn std::error::Error>;
+#[derive(Debug, Snafu)]
+enum Error {
+    #[snafu(transparent)]
+    Config { source: config::Error },
 
-struct Server {
-    api: Api,
-    tls: Option<(Tls, RefCell<TlsAcceptor>)>,
-}
+    #[snafu(transparent)]
+    Oidc { source: oidc::Error },
 
-impl Server {
-    async fn serve(&self, stream: TcpStream) -> io::Result<()> {
-        let Some((tls, current)) = &self.tls else {
-            return self.api.serve(stream).await;
-        };
-        if tls.refresh() {
-            match tls.acceptor().await {
-                Ok(next) => {
-                    current.replace(next);
-                    eprintln!("reloaded TLS certificate");
-                }
-                Err(err) => eprintln!("retained current TLS certificate: {err}"),
-            }
-        }
-        let acceptor = current.borrow().clone();
-        let stream = timeout(Duration::from_secs(10), acceptor.accept(stream))
-            .await
-            .map_err(|_| io::ErrorKind::TimedOut)??;
-        self.api.serve(stream).await
-    }
+    #[snafu(display("timed out opening the history store"))]
+    DatabaseTimeout { source: Elapsed },
+
+    #[snafu(display("could not listen on {address}"))]
+    Bind {
+        address: SocketAddr,
+        source: io::Error,
+    },
+
+    #[snafu(display("could not determine the listening address"))]
+    LocalAddress { source: io::Error },
+
+    #[snafu(display("could not serve the Locus API"))]
+    Serve { source: io::Error },
 }
 
 #[compio::main]
+#[snafu::report]
 async fn main() -> Result<(), Error> {
     let config = Config::load()?;
     let tls = match config.tls {
         Some(files) => {
             let acceptor = files.acceptor().await?;
-            Some((files, RefCell::new(acceptor)))
+            Some((files, acceptor))
         }
         None => {
             eprintln!("HTTP mode: restrict access to the trusted TLS reverse proxy");
@@ -58,26 +53,15 @@ async fn main() -> Result<(), Error> {
         }
     };
     let oidc = Oidc::open(config.oidc).await?;
-    let api = timeout(Duration::from_secs(30), Api::open(oidc, config.database)).await??;
-    let server = Server { api, tls };
-    let listener = TcpListener::bind(config.listen).await?;
-    eprintln!("Locus listening on {}", listener.local_addr()?);
-    let server = &server;
-    listener
-        .incoming()
-        .for_each_concurrent(64, |incoming| async move {
-            match incoming {
-                Ok(stream) => {
-                    // Dropping the connection cancels stalled transfers and
-                    // queries.
-                    let _ = timeout(Duration::from_secs(180), server.serve(stream)).await;
-                }
-                Err(err) => {
-                    eprintln!("accept failed: {err}");
-                    sleep(Duration::from_secs(1)).await;
-                }
-            }
-        })
-        .await;
-    Ok(())
+    let api = timeout(Duration::from_secs(30), Api::open(oidc, config.database))
+        .await
+        .context(DatabaseTimeoutSnafu)??;
+    let listener = TcpListener::bind(config.listen).await.context(BindSnafu {
+        address: config.listen,
+    })?;
+    let address = listener.local_addr().context(LocalAddressSnafu)?;
+    eprintln!("Locus listening on {address}");
+    listener::serve(listener, address, tls, api.router())
+        .await
+        .context(ServeSnafu)
 }

@@ -5,8 +5,8 @@ pub struct Point {
     pub(crate) lon_e7: i32,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
-#[error("coordinates outside WGS84 latitude or longitude limits")]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, snafu::Snafu)]
+#[snafu(display("coordinates outside WGS84 latitude or longitude limits"))]
 pub struct InvalidPoint;
 
 impl Point {

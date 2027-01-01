@@ -122,8 +122,7 @@ fn viewport() -> Query {
 }
 
 #[compio::test]
-async fn receipt_replay_polygon_query_and_offline_erasure() -> Result<(), Box<dyn std::error::Error>>
-{
+async fn receipt_replay_polygon_query_and_offline_erasure() -> Result<(), Error> {
     let cluster = Cluster::start();
     let mut db = Store::open(Connection::connect_unix(cluster.config()).await?).await?;
     let a = USER;
@@ -158,11 +157,11 @@ async fn receipt_replay_polygon_query_and_offline_erasure() -> Result<(), Box<dy
     assert_eq!(db.ingest(b, &body).await?, 4);
     assert!(matches!(
         db.ingest(a, &origin.skip(5, 1)?).await,
-        Err(Error::Gap(4))
+        Err(Error::Gap { next: 4 })
     ));
     assert!(matches!(
         db.ingest(a, &origin.seal(0, &[fixes[1]])?).await,
-        Err(Error::Conflict(4))
+        Err(Error::Conflict { next: 4 })
     ));
     assert_eq!(db.query(a, &triangle).await?.fixes, fixes[..3]);
     let rule = Edit {
@@ -198,8 +197,7 @@ async fn receipt_replay_polygon_query_and_offline_erasure() -> Result<(), Box<dy
 }
 
 #[compio::test]
-async fn deletion_between_pages_invalidates_search_and_backup()
--> Result<(), Box<dyn std::error::Error>> {
+async fn deletion_between_pages_invalidates_search_and_backup() -> Result<(), Error> {
     let cluster = Cluster::start();
     let mut db = Store::open(Connection::connect_unix(cluster.config()).await?).await?;
     let mut writer = Store::open(Connection::connect_unix(cluster.config()).await?).await?;
@@ -254,7 +252,7 @@ async fn deletion_between_pages_invalidates_search_and_backup()
     loop {
         let page = db.backup(USER, cursor, query.revision).await?;
         for encoded in page.frames {
-            let frame = STANDARD.decode(encoded)?;
+            let frame = STANDARD.decode(encoded).expect("backup frames are base64");
             let upload = Upload::parse(&frame)?;
             assert_eq!(upload.origin(), source);
             assert_eq!(upload.range().start, seq);
@@ -277,8 +275,7 @@ async fn deletion_between_pages_invalidates_search_and_backup()
 }
 
 #[compio::test]
-async fn import_identity_retries_area_rules_and_late_frames()
--> Result<(), Box<dyn std::error::Error>> {
+async fn import_identity_retries_area_rules_and_late_frames() -> Result<(), Error> {
     let cluster = Cluster::start();
     let mut db = Store::open(Connection::connect_unix(cluster.config()).await?).await?;
     let a = Origin {
@@ -339,7 +336,7 @@ async fn import_identity_retries_area_rules_and_late_frames()
     let archive = db.backup(USER, 0, None).await?;
     let mut skipped = 0;
     for encoded in archive.frames {
-        let bytes = STANDARD.decode(encoded)?;
+        let bytes = STANDARD.decode(encoded).expect("backup frames are base64");
         let upload = Upload::parse(&bytes)?;
         if upload.origin() == a {
             assert!(upload.fixes().is_empty());
@@ -352,8 +349,7 @@ async fn import_identity_retries_area_rules_and_late_frames()
 }
 
 #[compio::test]
-async fn density_rebuilds_from_all_selected_observations() -> Result<(), Box<dyn std::error::Error>>
-{
+async fn density_rebuilds_from_all_selected_observations() -> Result<(), Error> {
     let cluster = Cluster::start();
     let mut db = Store::open(Connection::connect_unix(cluster.config()).await?).await?;
     let local = Origin {

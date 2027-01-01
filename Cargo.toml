@@ -8,5 +8,5 @@ edition = "2024"
 
 [workspace.dependencies]
 locus-core = { path = "core" }
-thiserror = "2"
+snafu = "0.9"
 uniffi = { version = "=0.33.0", default-features = false, features = ["macro-scaffolding"] }
